@@ -1,0 +1,76 @@
+// One place for every fact and link the site shows about the project. Update it with each release.
+
+export const site = {
+  name: "MoukhlijMatExtract",
+  short: "MME",
+  tagline: "Extract · Rank · Classify",
+  description:
+    "Open-source software that mines the scientific literature for solid-state battery data — solid electrolytes, cathodes and anodes — and keeps every value traceable to its source.",
+  version: "1.1.0",
+  released: "2026-11-08",
+  license: "AGPL-3.0-or-later",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://moukhlijmatextract.vercel.app",
+  repo: "https://github.com/YounesMoukhlij/MoukhlijMatExtract",
+  pypi: "https://pypi.org/project/moukhlijmatextract/",
+  // `pip install moukhlijmatextract` is how users install MME. Set to false only if the site goes live before the
+  // package is on PyPI: the install page then says so.
+  pypiPublished: true,
+  // The worked example for pip users (built by `npm run sync` from the repository's examples/).
+  exampleKit: "/downloads/mme-worked-example.zip",
+  // Set once Zenodo has minted the software DOI, e.g. "10.5281/zenodo.1234567".
+  doi: null as string | null,
+  // The institution, named the same way everywhere on the site.
+  institution: {
+    lab: "Laboratory of Materials Science, Mathematics and Environment",
+    labShort: "LS2ME",
+    faculty: "Multidisciplinary Faculty of Khouribga",
+    facultyShort: "FPK",
+    university: "Sultan Moulay Slimane University",
+    universityShort: "USMS",
+    universityLocal: "Université Sultan Moulay Slimane",
+    city: "Khouribga",
+    country: "Morocco",
+  },
+  author: {
+    name: "Younes Moukhlij",
+    role: "PhD student in solid-state electrolytes, creator of MME",
+    affiliation: "Multidisciplinary Faculty of Khouribga (FPK), Sultan Moulay Slimane University (USMS)",
+    affiliationShort: "FPK · USMS",
+    school: "1337 Coding School",
+    email: "younes.moukhlij@usms.ac.ma",
+    orcid: "0009-0005-7348-7942",
+  },
+} as const;
+
+export const repoFile = (path: string) => `${site.repo}/blob/main/${path.replace(/^\.?\//, "")}`;
+export const repoTree = (path: string) => `${site.repo}/tree/main/${path.replace(/^\.?\//, "")}`;
+
+export const nav = [
+  { href: "/about", label: "About us" },
+  { href: "/method", label: "Method" },
+  { href: "/validation", label: "Validation" },
+  { href: "/docs", label: "Docs", menu: true },
+  { href: "/reviewers", label: "For reviewers" },
+] as const;
+
+export const docsMenu = [
+  { href: "/docs/manual", label: "Manual", note: "install, run, read the outputs" },
+  { href: "/docs/commands", label: "Command reference", note: "every option of every command" },
+  { href: "/docs/data-dictionary", label: "Data dictionary", note: "every column of every table" },
+  { href: "/docs/limitations", label: "Known limitations", note: "with the measurements" },
+  { href: "/changelog", label: "Changelog", note: "release by release" },
+  { href: "/cite", label: "Cite MME", note: "BibTeX, APA, CFF" },
+] as const;
+
+// Counted from the repository at version 1.1.0 (+ unreleased changes), 2026-11-17.
+export const facts = {
+  tests: 705,
+  testFiles: 32,
+  sourceLines: 32_800,
+  searchSources: 25,
+  fetchSources: 17,
+  families: 20,
+  domains: 3,
+  commands: 9,
+  ciTargets: 3, // operating systems: Linux (Python 3.11–3.13), macOS and Windows (Python 3.13)
+};

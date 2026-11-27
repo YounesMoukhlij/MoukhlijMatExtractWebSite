@@ -1,0 +1,36 @@
+# MoukhlijMatExtract — the worked example
+
+Two open-access papers and the values MoukhlijMatExtract 1.1.0 extracts from them. Run them through every part of
+MME to check an installation, with no network and no papers of your own.
+
+## Run it
+
+Install MME (`pip install moukhlijmatextract`, then `python -m spacy download en_core_web_sm`), unzip this folder,
+and from inside it:
+
+```bash
+mme-local    extract -i "$PWD/papers" -o "$PWD/output/database" --offline
+mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"
+mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"
+```
+
+MME's commands work from `~/MoukhlijMatExtract`, so a relative path is read from there: `$PWD/` gives the full
+path of this folder (in PowerShell too). It takes about a minute.
+
+## What should come out
+
+`expected_values.csv` lists the 11 activation energies and ionic conductivities version 1.1.0 extracts from the
+two papers (`output/database/activation_energy.csv` and `ionic_conductivity.csv`). The list is what the program
+gives, not a corrected answer: two values are given to the wrong material, and the documentation says why.
+
+## The papers
+
+Both are published under the Creative Commons Attribution 4.0 license (https://creativecommons.org/licenses/by/4.0/)
+and are included unchanged.
+
+- A. Sakuda, A. Yamauchi, S. Yubuchi, N. Kitamura, Y. Idemoto, A. Hayashi, M. Tatsumisago, *Mechanochemically
+  Prepared Li2S–P2S5–LiBH4 Solid Electrolytes with an Argyrodite Structure*, ACS Omega 3, 5453–5458 (2018).
+  https://doi.org/10.1021/acsomega.8b00377
+- R. Wagner, G. J. Redhammer, D. Rettenwander, G. Tippelt, A. Welzl, S. Taibl, J. Fleig, A. Franz,
+  W. Lottermoser, G. Amthauer, *Fast Li-Ion-Conducting Garnet-Related Li7–3xFexLa3Zr2O12 with Uncommon I4̅3d
+  Structure*, Chem. Mater. 28, 5943–5951 (2016). https://doi.org/10.1021/acs.chemmater.6b02516

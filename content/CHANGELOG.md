@@ -1,0 +1,842 @@
+# Changelog
+
+All notable changes to MoukhlijMatExtract are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased] — after 1.1.0
+
+### Added
+
+- **Citation snowballing** (`search.snowball`, `mme-web run --snowball`, "Follow the citations of the papers kept" in
+  Search settings…).
+  - **Backward:** the papers kept so far give, through OpenAlex, the papers they cite.
+  - **Forward:** they also give the papers citing them, the most cited first, up to `search.snowball_citing`.
+  - **Screening:** what is new is screened like any other paper and says how it was found (`snowball: cites W…`).
+  - **Repeats:** a paper snowballed is not asked again for 30 days.
+  - **Window:** the search shows the step as ③ Citations.
+- **Coverage of the corpus** (`mme-web coverage`, **Coverage…** in the Web scraping window, `make coverage`).
+  - **By job:** papers found, screened, proposed, downloaded (with the share), left without a legal copy, and
+    extracted.
+  - **By publisher:** the same counts.
+  - **Files:** `WebScraping/coverage/coverage.md` and two CSV tables, ready for an article's limitations.
+  - **Safety:** the ledgers are only read.
+- **Keeping a database current.**
+  - **`mme-web run --update`:** searches only from the year of the job's last search.
+  - **`mme-web update`:** does the same for every job run before (`make update`).
+  - **Scheduling:** the manual shows how to schedule it monthly.
+- **A database against the curated ones** (`mme-eval reference --against <results folder>`).
+  - **What is compared:** each room-temperature material of OBELiX and of the Liverpool dataset, met in the
+    database from any paper. Your median conductivity is set against theirs.
+  - **What it gives:** how many of their materials the database holds, and the share agreeing within 0.1, 0.5 and
+    1 decade.
+  - **First result:** on a copy of the web database, 84 of OBELiX's 464 materials; 63 % within 0.5 decade, 82 %
+    within 1 decade.
+- **Materials Project entries beside the ranking** (`mme-rank --materials-project`, with a free `MP_API_KEY` set in
+  the API keys window).
+  - **What it writes:** `materials_project.csv`, with each ranked material's stability, band gap, space group and
+    link.
+  - **Matching:** by reduced formula.
+  - **The ranking itself:** unchanged.
+- **Screening that learns from your decisions.**
+  - **Training:** after 10 decisions by hand (3 yes and 3 no at least), a model of them gives each paper still
+    waiting its chance of a yes (the `model` column, `model_yes` in `candidates.csv`).
+  - **Order:** the review list puts the most uncertain first.
+  - **Accuracy:** on your own decisions (5-fold), it is written in the log.
+  - **Limits:** it decides nothing.
+  - **Who decided:** the ledger records which decisions were a person's (`decided_by`).
+- **Crash reports.**
+  - **Where:** an error the program did not expect is written to `~/MoukhlijMatExtract/logs/crash_<date>.log`, and
+    the message says where.
+  - **What it holds:** the version, the command, Python, Tk, the system and the traceback.
+  - **Coverage:** every command and every window.
+- **A publishing workflow** (`.github/workflows/publish.yml`).
+  - **Trigger:** a tag `vX.Y.Z` builds and checks the package (it stops if the tag is not the version), uploads it
+    to TestPyPI, then to PyPI once approved.
+  - **Before it can upload:** it needs the trusted publisher set on PyPI (docs/PUBLISHING.md § 6).
+- **Every shipped job file checked by the tests.**
+  - **Loading:** it loads, with queries and words to screen with.
+  - **Folders:** its own folders and DOI list.
+  - **Queries:** no query twice.
+  - **E-mail:** no personal e-mail.
+  - **Version:** the version is checked to be the same in `pyproject.toml` and `CITATION.cff`.
+
+- **Every command in one, and its manual.**
+  - **`mme`:** `mme help` lists every command, `mme commands` prints every option of every command, and
+    `mme <part> …` runs a part (`mme local`, `mme web run`, `mme rank`, `mme eval score` …). It is installed with
+    the package, so a copy without the project folder has every command.
+  - **`docs/COMMANDS.md`:** every command with all of its options, written from each command's own `--help`
+    (`make commands`).
+  - **`docs/MANUAL.md`:** the complete manual for users and reviewers. It covers installing, the three domains,
+    every step, the outputs, measuring the accuracy, reproducing a result and the legal sources.
+  - **New make options and targets:** `DOMAIN=`, `KIND=`, `ALL_PAPERS=`; `make web-cathode`, `web-anode`,
+    `rank-cathode`, `rank-anode`, `local-cathode`, `local-anode`, `commands`, `manual`, `mme-help`.
+  - **Tests** check that every option of every command can be given through its make target, and that the
+    reference and the manual name only what exists.
+
+- **Three domains: electrolytes, cathodes and anodes.** Each has its own job file, ranking criteria and database.
+  - **Job files:** `configs/sse.yaml`, `configs/cathode.yaml`, `configs/anode.yaml`. Each has its own search, download
+    folder and DOI list. The cathode and anode starters ship with the package and are made next to `sse.yaml` on the
+    first run.
+  - **`extract.domain`** in a job file, and `mme-local --domain`: what the database is about, recorded in the run
+    manifest. A cathode database keeps cathodes and flags solid electrolytes, interphase salts, alloys and
+    lithiated carbon. An anode database keeps alloys, carbons, titanates and conversion oxides, and flags solid
+    electrolytes and interphase salts.
+  - **`mme-rank --domain cathode | anode`** ranks with `criteria_cathode.toml` / `criteria_anode.toml`: low, moderate
+    and high barrier. Their limits are starting points to set for a study.
+  - The electrode jobs also extract capacity, capacity retention, voltage and rate capability.
+
+- **`energy_kind`** in the activation-energy table: what kind of energy each "activation energy" is.
+  - The kinds: `arrhenius` (the slope of long-range transport: impedance, molecular dynamics, PFG-NMR),
+    `migration_barrier` (a static barrier of one hop: NEB), `bvse`, `local_hop` (NMR relaxation, QENS), `vtf`,
+    or no ion migration at all (`rotation`, `charge_transfer`, `electron_transfer`), else `unspecified`.
+  - It is read from the value's own clause first, then from the method named just before it or the one method
+    of the paper. `basis` says which (`kind: stated (NEB)`, `kind: assumed (…)`).
+  - Papers give one name to all of these, and they are different quantities: a static barrier leaves out the
+    defect formation energy and is lower than the Arrhenius activation energy of the same material
+    (`LocalExtraction/energy.py`).
+  - `mme-rank --kind arrhenius` ranks one kind only.
+  - A database of an earlier version gets the column, from each row's own sentence, when it is brought up to date.
+- **Activation energies of something other than ion migration are flagged** (`plausibility: check: …`), so the
+  ranking leaves them out by default:
+  - anion rotations (marked before, but still ranked);
+  - the exchange current or charge transfer at an interface, and ion transfer across one ("through the
+    interface", "the PEO|LATP interface", "the SEI and CT processes");
+  - electron transfer;
+  - reactions ("the nucleation activation energy", "the activation energy of crystallization").
+- **Values of materials that are no candidate electrolyte are flagged** (`LocalExtraction/scope.py`); the ranking
+  leaves them out by default (`--include-flagged` brings them back):
+  - interphase compounds and simple salts (LiF, Li2CO3, CaO …);
+  - alloys and lithiated carbon;
+  - transition-metal electrode materials (LiCoO2, LiFePO4, Li3V2(PO4)3 …);
+  - molecules (H2O);
+  - composites with a polymer, a gel or a framework, when the value's own clause says so;
+  - doped samples stored under the undoped formula ("the Al-doped LLZO" as Li7La3Zr2O12).
+- **Cs+ and Rb+** are recognised as mobile ions.
+- `docs/LIMITATIONS.md` § 2 gives a first measurement of the precision of the activation energies on papers that
+  were not used to write the rules (37–41 % fully correct, 57–62 % counting doubtful cases), and what limits it.
+- **Papers to download by hand.**
+  - **The list:** every download lists the papers it could not get in `to_download_by_hand.csv` (papers folder),
+    with the link, the reason and what to do.
+  - **The window:** a window shows the same list (*Papers not downloaded automatically*), and the result card
+    reopens it.
+  - **The intake:** a PDF saved from the link into `by_hand/` is taken in by the next download — matched by DOI and
+    title — with its source recorded.
+- **Sites that refuse programs:** a site that answers HTTP 403 three times in a row is not asked again in the run,
+  and its papers lose no try. Redirectors (`doi.org`) are never blocked.
+- **`configs/garnet_nasicon.yaml`:** a job for garnet and NASICON solid electrolytes only.
+- **`docs/EVALUATION_PROTOCOL.md`:** the held-out evaluation for the garnet/NASICON study, written before the draw.
+  `scripts/audit/heldout_source.py` makes the copy of a database without the papers already used.
+- **`docs/MANUAL.md` § 12:** the environment variables the commands read.
+
+- **Checking the values by hand — the Verify tab** (windows 1 and 2):
+  - **What it shows:** each activation energy beside the page of the PDF it was read from, its sentence marked.
+  - **The order:** the values the Arrhenius cross-check disputes first, then those the extraction flagged, then
+    the lowest energies.
+  - **Verdicts:** correct (c), wrong (w), or corrected (e: material, number, kind, component, origin,
+    attribution), with an undo.
+  - **Where they are kept:** `~/MoukhlijMatExtract/Verification/<database>.csv` (`LocalExtraction/verification.py`),
+    outside the database, so a rebuild never loses them.
+  - **In the ranking:** a value marked wrong takes no part, a corrected one takes part as corrected, and
+    `--verified-only` (the window's "Verified values only") ranks the checked values alone. The checks are part of
+    the ranking's fingerprint.
+- **The windows show what a reader needs to judge a value:**
+  - **The Activation energies tab:** each value's kind of energy, component, origin, attribution, mobile ion,
+    confidence, the extraction's flag ("look at it?", in orange), the hand check and the Arrhenius result. The
+    line above counts the values to look at, those checked by hand and those the Arrhenius check disputes.
+    Double-clicking a row shows everything about it.
+  - **The card of an extraction:** says how many new values need a look, which kinds of energy were found, and
+    goes on to the Verify tab.
+  - **The main window:** each database's line says how many of its values were checked by hand.
+- **The Arrhenius cross-check** (`LocalExtraction/arrhenius.py`):
+  - **What it does:** a paper's conductivities at several temperatures give an activation energy (ln σT and ln σ
+    fits). It is compared with the value the paper reports.
+  - **When it is uncertain:** cited values, room temperature alone, and conductivities that fall with temperature
+    are left unchecked.
+  - **Where it shows:** "Arrhenius fit disagrees" among a material's checks, `arrhenius_check` beside each value,
+    and `python -m LocalExtraction.arrhenius <database>`.
+  - **On the current web database:** 11 values checkable, 6 inconsistent — among them a NASICON value read as
+    2.4 eV where its paper's conductivities give 0.30 eV.
+- **How sure each rank is:**
+  - **Rank intervals:** 1,000 resamplings of every material's values (fixed seed; `--bootstrap N`) give
+    `rank_95`, the 95 % interval of each rank, and `p_top10`, the share of resamplings that put it in the top 10.
+  - **Evidence tier:** A (3 values or more from 2 papers or more), B (2 values or more) or C (a single value).
+  - **Where they show:** in every table, the report and the window, and on the card ("5 of the first 10 stay in
+    the top 10 in 90 % of the resamplings").
+
+### Fixed
+
+- **No personal e-mail in a shipped job file:** `configs/garnet_nasicon.yaml` carried a contact e-mail. Every user
+  would have sent their OpenAlex, Crossref and Unpaywall requests under it. A test now checks each shipped job
+  file.
+- **Two materials of one table are two values to check.** A value is now known by its paper, page, sentence, number
+  and material. Before, the rows of a table share its caption as their sentence, so two materials with the same
+  energy shared one check: marking one wrong also left the other out of the ranking, and the Verify tab listed
+  only one of them (17 of 915 values were hidden on a real database). No check made before is affected: the
+  identity changes only for values that were checked by hand.
+- **The Verify tab in a small window:** the counts line has a line of its own (beside the filters it wrapped into
+  a column one letter wide that pushed the list out of view); the list and the page share the width; the buttons
+  keep their room when the window is short. The Web scraping window's minimum size is now 960 × 760, so the tabs
+  under the step buttons are never left without room.
+- **The Ranking window in a short window:** a divider separates the settings and the card of the last ranking from
+  the ranked materials. The tables keep half the height, and the Rank button stays in view. At 1000 × 640 the
+  table had no room left.
+- **Classification:** the buttons have a line of their own and the database boxes wrap four to a line, so a
+  database per job file no longer pushes "Open the results folder" out of the window.
+- **The main window:** each part's description wraps to the room it has, rather than being cut at the card's
+  edge. The smallest size holds all four cards and the footer, as far as the screen allows.
+- **A file that is not a PDF** (an HTML page saved as `.pdf`, a download cut short at its start) is reported as
+  "it does not open as a PDF — the file is damaged or is not a PDF; download it again" instead of PyMuPDF's
+  internal message.
+- **About & methods** states the exact rule for a PDF that is not the paper (two pages or 1,500 characters at
+  least; the title in the first three pages when the text has 800 characters or more; scans are not checked).
+- **README:** the first start is described as it happens. The main window offers to make the folder; a terminal
+  command makes it on its own.
+- **Fetch DOIs:** a job's extra keywords are anchored on its main topic only when most of its queries are about it.
+  The garnet/NASICON job no longer appends "garnet" to every NASICON keyword.
+- **One DOI list per job:** `mme-dois --job X` saves into X's `doi_list`, and `mme-web run --dois` reads it.
+  Before, both used the shared `dois.csv`, so two jobs' DOIs mixed.
+- **A job file named on the command line** (`--job configs/my_job.yaml`) is found in the folder the command was
+  started from when it is not in `~/MoukhlijMatExtract`.
+- **No waiting on services that are down:** a paper refused only by services that did not answer at all is left
+  for the next run. Before, the watcher's rounds waited up to 32 minutes for it.
+- **The same papers give the same files:** tables and `database.json` are written in paper order, not in the order
+  the workers finished the papers, so a release's checksums can be reproduced.
+- **The tracked job files** no longer carry a personal e-mail (the window's `MME_EMAIL` is used).
+- **One database per job:** without `--output`, `mme-web` and the Web scraping window extract a job's papers into
+  the job's own results folder, beside its PDF folder: `WebScraping/web_output` for `WebScraping/papers`,
+  `WebScraping/web_output_<name>` for `WebScraping/papers_<name>`. Before, every job went into
+  `WebScraping/web_output`, so a second job's papers were added to the first job's database. A folder chosen by hand,
+  or with `--output`, is kept.
+- **The windows (full review of the GUI):**
+  - **Papers saved by hand:** “3 · Download” now runs when the only work left is a PDF in the `by_hand` folder.
+    Before, it said "nothing to download" and never took the PDF in. The card counts the PDFs taken in.
+  - **Rankings and classes written from a window are recorded** like those of `mme-rank` and `mme-classify`:
+    `.mme_done.json` and `run_manifest.json`. Before, a command run with the settings of an earlier ranking said
+    "Already ranked — skipped" over the files a window had rewritten with other filters.
+  - **The ranking window has the filters of `mme-rank`:** the kind of energy (`--kind`), the flagged values
+    (`--include-flagged`) and the classes of a domain (`--domain`). It can now make the ranking of the screening
+    (experimental, own work, Arrhenius values).
+  - **Evaluate…:** each results folder has its own workbook and scores. A job's database
+    (`web_output_<name>`) uses `annotation_web_<name>.xlsx` and `scores_web_<name>/`. Before, the scores of one
+    database were shown, and could be scored again, as those of another.
+  - **Search settings:** “Reset to defaults” keeps the job's name, PDF folder, DOI list and domain. Before, it
+    put back the default job's, so a saved reset made the job share the default DOI list. The form shows the job's
+    own PDF folder, not the default one.
+  - **Delete outputs…** in the Web scraping window offers the job's own DOI list, PDF folder and results folder.
+  - The ranking and classification windows offer the other jobs' databases (`WebScraping/web_output_<name>`)
+    without ticking them.
+  - The list of papers to get by hand is among the window's CSV files. No message box opens when every paper a
+    download missed was got on a later round.
+  - **Papers refused for too many requests (HTTP 429)** are now tried again at the end of the download one
+    after another, spaced by the slowest pace a service asked for (Semantic Scholar: 30 s), instead of in
+    parallel. A line of the Web scraping window says how many wait, which services refused them, the pace they
+    asked for and the round. The line stays on the download's card, and what is still refused is left for the
+    next download.
+  - **Re-screen with the settings…** (the Candidates tab) and `mme-web run --rescreen` decide again the papers
+    screened before and not downloaded yet, with the job's settings of now. Before, a setting changed after a
+    search ("Also keep papers no free copy is known for", a word) applied only to papers found later.
+    `configs/garnet_nasicon.yaml` now keeps the papers no free copy is known for (`propose_closed: true`).
+  - **Screening finds a formula however a title writes it:** with spaces (`Li 7 La 3 Zr 2 O 12`, as Crossref gives
+    sub-scripted titles), with subscript digits (`Li₇La₃Zr₂O₁₂`) or with `<sub>` tags. A part of a formula
+    (`La3Zr2O12`, `Si2PO12`) also finds the doped members of its family (`Li6.4Ga0.2La3Zr2O12`). Formula words keep
+    their case. Other words match exactly as before (checked on 53,618 papers: no difference). Screening is about 7
+    times faster, which a re-screen of tens of thousands of papers needs.
+  - **`configs/garnet_nasicon.yaml`:** 60 more garnet and NASICON topic words (LLZ, LLZNO, LALZO, LGLZO, LZP, LCZP,
+    LAGTP, the names with British spellings, doped formulas and the parts of each family's formula). Measured on the
+    47,845 papers of the garnet/NASICON ledger (a copy): a re-screen alone proposes 720 more papers (screened before
+    with an older word list), the formula matching 35 more, the new words 25 more, and `propose_closed` 2,127 more.
+  - **`configs/garnet_nasicon.yaml`, more searches:** 86 more queries (304 in all): the other garnets (Ta, Nb, Te,
+    Hf, Sn and alkaline-earth members), each dopant of LLZO and the cubic phase, processing that changes transport,
+    stability in air (Li+/H+ exchange, Li2CO3), the NASICON sodium dopants and Na-rich phases, the lithium members
+    other than LATP and LAGP, the crystal chemistry of NASICON transport, and the methods used on both families
+    (NMR, muon spin relaxation, tracer diffusion, BVSE, neutron diffraction). Four more formula parts for the
+    screening (La3Zr1, Te2O12, Zr2Si, Ge2(PO4)3): 9 more papers proposed on the same ledger.
+  - **One job per family of solid electrolytes:**
+    - The 12 families: garnet, NASICON, LISICON / thio-LISICON, LGPS-type, argyrodite, thiophosphate glasses and
+      glass-ceramics, perovskite (LLTO), anti-perovskite, halide / oxyhalide, complex hydride / closo-borate,
+      β-alumina, and LiPON / oxide glasses.
+    - Each family has its own queries (86–273: hand-written ones about its chemistry, and each of its main names with
+      every transport measurement and method), its own topic words (names, abbreviations, formulas and the parts of
+      formulas that find the doped members), and exclusion words for its usual noise (halide-perovskite solar cells,
+      hydrogen storage, mineral garnets, …).
+    - Each family has its own DOI list, PDF folder and database.
+    - They ship in `WebScraping/averageScrap/families/` and are copied into `~/MoukhlijMatExtract/configs/` when
+      missing. `scripts/families/make_family_jobs.py` writes them from one description per family.
+    - `configs/garnet_nasicon.yaml` now holds every garnet and NASICON query: 532.
+    - **Eight more families** (20 in all):
+      - `nitride` (Li3N, nitridophosphates, nitridosilicates, amides and imides);
+      - `fluoride` (Li/Na fluorides, oxyfluorides, the fluoride-ion conductors);
+      - `mixed_anion` (oxysulfides, sulfide-halides such as Li7P2S8I, nitride-halides);
+      - `oxide_chemistry` (niobates, tantalates, zirconates, aluminates, borates, silicates, germanates, tungstates,
+        molybdates);
+      - `oxide_structure` (spinel, pyrochlore, scheelite, brownmillerite, olivine-related);
+      - `polymer` (PEO and other polyethers, polycarbonates, gels, single-ion and block-copolymer electrolytes);
+      - `hybrid` (polymer-ceramic composites, MOF, COF, plastic crystals, ionogels);
+      - `multivalent` (Mg²⁺, Ca²⁺, Zn²⁺, Al³⁺, Sc³⁺ conductors).
+    - **Each family job also asks for:**
+      - the older names of fast ion conduction ("fast ion conductor", "superionic conductor");
+      - the transport mechanisms (concerted migration, vacancy and interstitial mechanisms, paddle-wheel, percolation,
+        bottleneck size), with matching property words.
+    - **Each job states its kind**, so crystal-structure types, chemical families, composition systems, material
+      classes and mobile-ion groupings stay apart. It also states its prototype and space groups.
+      `docs/FAMILIES.md` lists them all.
+    - **Screening:** a formula word is no longer found inside another element. `Li3N` does not match `Li3NbO4`.
+      Spaces before a word are kept when formulas are joined back together. On the garnet/NASICON ledger, one paper
+      fewer is proposed.
+    - **`configs/` and `docs/` in the user's folder.**
+      - The repository's `configs/` (all 16 job files) and `docs/` (the user's documents) are the only copies.
+        The build copies them into the package (`setup.py`, `MANIFEST.in`), and the duplicate `default_*_job.yaml`
+        files and the `families/` folder are gone.
+      - On start, every command and window copies them into `~/MoukhlijMatExtract/configs` and
+        `~/MoukhlijMatExtract/docs`. A job file is made only when missing, never written over; a document is brought
+        up to date. `docs/PUBLISHING.md`, for the maintainer, is not copied.
+    - **The main window looks after that folder:**
+      - A line under “Create / Open the main results folder” says what is missing, if anything: the folder, job
+        files, documents.
+      - **Restore the job files** makes them again; a job file you edited is kept.
+      - **Open the documents** opens `docs/`.
+      - At start, and before a part opens, a small window warns when the folder or its job files are missing, and
+        offers to make them. Answering “No” leaves the part closed.
+    - **`~/MoukhlijMatExtract` deleted while a window is open:** the next step of the Web scraping or Local extraction
+      window says so and offers to make it again (the folders, job files and documents), then goes on in it. The web
+      window opens a new ledger there. Before, the step worked on in the deleted folder, and its ledger was lost.
+    - **`make` keeps the developer's `.venv` up to date:** when `pyproject.toml` or `setup.py` changes (a new part),
+      the next `make gui`, `make web`, … registers the package again (`pip install --no-deps -e .`, nothing
+      downloaded), so `mme-gui` keeps working from any folder.
+    - **A fresh install gets every job file:** “Create the main results folder” (hub), the Web scraping window,
+      `mme-web` and `mme-dois` all make `~/MoukhlijMatExtract/configs/` with every shipped job. A shipped job named
+      before it exists (`mme-web run --job configs/halide.yaml`) is made first, and is extracted into its own
+      `web_output_halide`.
+  - **A new look for every window:**
+    - a header band with the program's emblem (a crystal unit cell), the window's title, what it does and the version;
+    - bordered cards with a status line for each part in the hub ("database: 647 papers, …");
+    - striped tables with bold headings;
+    - a footer that states what the program commits to (legal sources only, each value traced to its sentence and
+      page, each run recorded).
+  - **About & methods** (hub, every window and their footer) shows, from the program itself:
+    - the version, the commit and the licence;
+    - how to cite it (from `CITATION.cff`, with BibTeX);
+    - the method step by step, and the rules on sources and records;
+    - the accuracy measured on this computer, from the evaluations scored here (with their 95 % intervals), and
+      "not measured yet" when there are none;
+    - the environment, as a run records it, with a button to copy it for a Methods section.
+  - **The Activity tab holds every line of a step:** what the engine logs while a step of the window runs (Fetch
+    DOIs, the search, the download, the extraction) is shown there as well as in the strip at the bottom.
+
+- `make help` no longer lists options `mme-eval reference` does not have (`ESTIMATE=`, `GOLD=`, `PDFS=`, `OUT=`).
+- `mme-local gui --domain` is passed to the window's extraction.
+
+The fixes below come from a hand check of 60 random activation energies of the legal web database
+(November 2026). 14 of its 23 errors are fixed. On 30 other papers, extracted with the old and the new code,
+one row of 123 changed, for the better.
+- **Measured vs computed:**
+  - A measured value quoted in a sentence about a computed one ("The calculated E_a of 0.27 eV agrees with
+    the 0.28 eV derived from impedance measurements") is now experimental: a value inside a comparison takes
+    its origin from the comparison when that names a method.
+  - "Calculated to be" and "calculated as" no longer make a value computed; discs count as specimens.
+- **Previous work:** "previous AIMD", "previous predictions" and "previously calculated" now mark a value as cited.
+- **Which material a value is for:**
+  - A material named only to compare with ("compared with the result of Li10SnP2S12") no longer takes the
+    paper's own value.
+  - A citation right after a value closes its statement: in a table run into text, the next row's material
+    no longer takes the value before it ("… Ea ~ 0.35 eV [17] Li6.5La3Zr1.75Te0.25O12 …").
+  - The Kröger–Vink symbol of a vacancy ("VLi", "VNa") is no longer read as a formula ("LiV").
+- **Surface values:** a computed value whose sentence names only a surface (or only a grain boundary) is given
+  that component instead of the bulk.
+- **Numbers that are not results are dropped:** the spread of a distribution ("σ ≈ 0.69 eV"), a discrepancy, and
+  the bounds of a prior ("p(Ea) ∼ U(0, 0.5 eV)").
+- **More comparisons are recognised** ("compares favourably with … the LLZO garnet", "lower than typical values
+  reported for undoped LLZO"), so the material compared with no longer takes the value.
+- **Formulas:**
+  - Square brackets inside a formula are read ("Li6.5[P0.25Si0.25Ge0.25Sb0.25]S5I").
+  - A formula split by a space is joined ("Li1.3 Ga0.3Ti1.7(PO4)3", "Li1.3Ga0.3Ti1.7 (PO4)3").
+  - The inside of a formula that cannot be read whole ("SeO3" of "LiM(SeO3)2") is no longer taken for a material.
+- **NMR relaxation** ("SLR rates", "spin-lattice", relaxometry) counts as a measurement; a value given for "X = Cl,
+  Br" no longer falls back on the paragraph's material.
+
+## [1.1.0]
+
+### Added
+
+- **Tables printed without ruling lines** — most journals' — are read: found under their "Table N" caption,
+  their columns from the alignment of the text (`LocalExtraction/tables.py`), a header on two lines joined.
+  On 120 random papers of the web database the values read from tables went from 13 to 62. The text of a
+  table is no longer read again as sentences, where its cells ran together. Units in square brackets or
+  after a slash ("σ [S cm−1]", "Ea / eV"), a subscript put after the unit ("E (eV) a"), and a column of
+  materials headed "Samples", "Nominal composition", "Chemical formula" … are read; a formula a cell spaces
+  out ("(Li 0.375 Sr 0.4375)(Ta0.75Zr0.25)O 3-δ") is put together.
+- **`needs_check`** in every quantity table: "no", or "yes: <reasons>" — out of range, unusual formula,
+  doped sample, material from another sentence, table text, low confidence — for the values most worth a
+  person's look (`LocalExtraction/review.py`). A database of an earlier version gets the column when it is
+  brought up to date; nothing is extracted again.
+- **Evaluate…** in the Local extraction and Web scraping windows, next to the extraction: the three steps of
+  `mme-eval` on that window's results — make the workbook (papers drawn at random), check the values (the
+  user's part), compute precision, recall and F1 — with the last scores shown when it opens, and a re-score of
+  a newer extraction against the same checks. `mme-eval sheet` / `score` and the window share
+  `Evaluation/steps.py`, so they give the same numbers.
+- **The computer stays awake while a long step runs.** A download of thousands of papers, or an
+  extraction, stopped each time the computer went to sleep while idle (a run of one day took several).
+  Downloading, extracting and the web search now keep it from sleeping (macOS: caffeinate; Windows:
+  SetThreadExecutionState; Linux: systemd-inhibit), and let it sleep again when they end; the screen may
+  still turn off.
+
+- **A worked example** (`examples/`, `make demo`): two open-access CC BY papers, taken through extraction,
+  ranking and classification with no network; `examples/expected_values.csv` lists the values this version
+  extracts, and a test checks them.
+- **Mixtures inside mixtures** — "(100−x)(0.75Li2S·0.25P2S5)·xLiBH4", "50(0.75Li2S·0.25P2S5)·50LiBH4",
+  "xLiI·(100−x)(…)" — are read as one material: at a stated x, that member with its composition.
+- **A value of x pages after the series** ("The x = 50 samples …") goes to that member when the paper has
+  named only one series this x fits (`material_link` = `paper_series`).
+- **Only legally obtained papers in a published dataset.** `mme-release` releases a web paper when the record
+  of the legal source it was downloaded from is kept with it, and the authors' own PDFs (part 1); it leaves
+  out — of the databases, and of the ranking and the classification, made again without them — any paper
+  the log of an earlier downloader records as coming from a shadow library, and any downloaded PDF with no
+  record of its source, listing them by DOI in `excluded.csv` and in the datasheet (`--keep-unrecorded`
+  keeps them, for a private copy).
+- **docs/LIMITATIONS.md**: what the program does not do well, with the measurements (recall against the
+  curated databases, values only in figures, compositions, units, components, provenance, platforms).
+- **CI on Windows and macOS**, and a job that installs the built wheel in a clean environment and runs every
+  command from outside the source folder, and checks that no `.env`, ledger or test is shipped.
+- **mme-eval reference** (`make eval-reference`): recall against curated databases — OBELiX and the
+  Liverpool Ionics Dataset, downloaded at run time from their publishers — on their own papers: their
+  legal open copies are fetched into `Evaluation/reference/papers/` (PDFs added by hand are read too),
+  extracted apart from the user's databases, and each curated entry is looked for among the extracted
+  ionic conductivities (composition, value within 0.1 decade / 2 %, temperature). Report and every entry.
+- **mme-eval score --predictions** (`PREDICTIONS=`): other tools' values (ChemDataExtractor, …) for
+  the annotated papers, scored the same way, side by side in `comparison.md`, with the F1 difference, its
+  interval and a p-value from a paired bootstrap.
+- **Reproducibility.** `requirements.lock`: the exact versions the results were made with (`make lock`,
+  `make install-locked`). `run_manifest.json` in every results folder — extraction, ranking,
+  classification, evaluation, release: one entry per run with the command, settings, software version and
+  git commit, spaCy language model, Tesseract, Python and package versions, counts, and the rows and
+  SHA-256 of every file. `papers.csv` gains `extracted_with` (the version and language model that read
+  each paper). A missing language model is now said aloud instead of silently falling back.
+- **The data dictionary**: every table and column described in `LocalExtraction/schema.py`, written next to
+  each database (`data_dictionary.csv`, a `data_dictionary` sheet of `database.xlsx`) and as
+  `docs/DATA_DICTIONARY.md` (`make dictionary`); a test fails when a column is not described or the
+  document is out of date.
+- **mme-release** (`python -m Release`, `make release`): the dataset in one folder and one `.zip`, ready
+  for Zenodo — every value of every paper; the text copied from a paper only where its license lets
+  anyone share it (CC BY, CC0, public domain), elsewhere the reason and the page to read it on; the data
+  dictionary, the run manifests, `requirements.lock`, a datasheet (README.md, after "Datasheets for
+  Datasets", its collection section filled in from the job file) and `SHA256SUMS`. `--finish` seals a
+  release again once its README is completed; `--keep-text` keeps every text (not for a public deposit).
+- `.zenodo.json` (the software's record for Zenodo); Python 3.13 in the classifiers and CI.
+- **`mobile_ion`** in the tables of the four transport quantities: the species that moves (Li+, Na+, …,
+  O2-, electron, or another element such as Co of a cathode's cross-diffusion), read off the value's
+  sentence, else from the composition and the paper's main ion, with its `basis` ("ion: stated (…)" /
+  "assumed (…)"), counted in `n_assumed`.
+- **`plausibility`** in the same tables: `in range`, or `check: …` for a value outside the range known for
+  ion conductors (0.05–1.5 eV, 1e-12–0.1 S/cm, …) or carried by another species than a conducting ion.
+  **The ranking leaves those values out** (a 0.01 eV misreading ranked first; the activation energy of
+  Co diffusion in LLZO was ranked as LLZO's); `mme-rank --include-flagged` (`make rank INCLUDE_FLAGGED=1`)
+  keeps them. The ranking's filters now read "all values in range" by default.
+- **`equation_basis`** in `equations.csv`: `written in the paper`, or — for a sentence that only names the
+  law ("Arrhenius plots of …", 9 rows in 10 before) — the law's standard form, the sentence kept in
+  `context_sentence`. Rows already in a database are answered the same way when it is next written.
+- Because of these three columns, a database written by an earlier version is rebuilt on its next run
+  (as for every new column: the old files are kept in `previous_<date>/`), which also applies the formula
+  fix above to every paper.
+- **mme-eval — the accuracy of the extraction** (`python -m Evaluation`, `make eval-sheet`, `eval-score`,
+  `eval-agree`). `sheet` draws papers at random (seeded, with and without extracted values) and writes an
+  annotation workbook: every extracted value to mark correct / partly / wrong with drop-down lists, a sheet
+  for the values missed, a link to each PDF, a guide; it never replaces a workbook already there. `score`
+  gives precision, recall and F1 per property and overall at the value and the record (value + material)
+  level, with 95 % bootstrap intervals over papers, the accuracy of the component and origin, the
+  calibration of the confidence column (ECE, Brier), precision by text / table, the errors named, and
+  every false positive and negative with its sentence; with `--source` it scores a newer run against the
+  same reference. `agree` gives Cohen's kappa and the F1 between two annotators. Values are compared with
+  a tolerance (1 % for activation energies, 2 % on a log scale for conductivities and diffusion
+  coefficients), materials by composition (Li6PS5Cl = Li12P2S10Cl2), units converted (meV, kJ/mol, mS/cm,
+  S/m, m²/s, …).
+- **☰ Manual** — a button beside Requirements in the main window: every command with all its options
+  (`mme-gui`, `mme-local`, `mme-dois`, `mme-web`, `mme-rank`, `mme-classify` and their windows), each with
+  its `python -m` form and its `make` shortcut, typical runs, the `make` shortcuts read from the Makefile,
+  a list of sections to jump to, Find and Copy all. The options are read from each command's own `--help`
+  in the background (the window opens at once, then fills in; once read they stay for the session), so
+  the manual cannot fall out of step with the program.
+- **Open the results folder** and **Browse the CSV files…** in the window of every part (Local extraction,
+  Web scraping, Ranking, Classification). The browser lists every CSV file of the part's results folder
+  and its subfolders (for web scraping, also the review list and the DOI list), with size and date; a
+  file is read on a working thread — the window never waits — and shown a page at a time (100 to 5,000
+  rows; first, previous, next, last, go to row), so big files browse as quickly as small ones; a search
+  over every column and a sort by any column (numbers as numbers) run on a working thread too; the
+  selected row is shown in full. Files are only read. In the Ranking window the two buttons replace
+  "Open the folder", which could be used only once a ranking had been written in the same session.
+- **After 2 · Search, download the papers proposed** — a box in the Web scraping window: the search goes on
+  by itself into the download and, with **then extract them**, into the extraction (one click from the
+  search to the database). Stopped or failed, the search goes no further; with nothing proposed, the log
+  says so (no window to close).
+- **Every command, with every option, in the Makefile**: `make help` lists them; an option is written
+  `NAME=value` after the target (`make local WORKERS=8 OFFLINE=1`, `make rank COMPONENT="grain boundary"
+  TOP=20`), a switch `NAME=1`; only what is on the make command line counts. New targets: `local-rebuild`,
+  `web-check`, `web-fetch`, `web-extract`, `web-dois`, `version`, and `<part>-help` for each command's own
+  help; `make test` takes `K=`, `TESTS=`, `VERBOSE=1`, `FAST=1`, `ARGS=`.
+- **Clear the log**, at the top of the *Activity* tab of the Web scraping and Local extraction windows:
+  empties the activity log and the log strip at the bottom of the window. Only what is shown is
+  cleared — no result, ledger or file is touched — and what a step writes next appears as before.
+- **1 · Fetch DOIs, then 2 · Search** (the steps renumbered: 3 · Download, 4 · Extract). Fetch DOIs is a
+  button of its own, before Search; it saves the DOIs, and the window shows how many are saved and when
+  they were fetched ("2 · Search uses: 40,825 DOIs saved … · 233 keywords saved"). 2 · Search fetches
+  none itself: it searches with the saved keywords and the saved DOIs — checked like the keyword results
+  — and says so when no DOI is saved yet (it then offers to search with the keywords only). Its steps
+  show under the buttons: ▶ the one under way, ✓ those done. In the terminal, `mme-web` still does both
+  in one command when `search.collect_dois: true`, and prints its steps. Stop (or Ctrl-C) during Fetch
+  DOIs keeps what it collected; Fetch DOIs no longer takes over Ctrl-C inside another step.
+- **The watcher** (web scraping): a search of one keyword in one source, or the download of one DOI,
+  that a site refused — too many requests (HTTP 429), busy (5xx), no answer — is no longer taken for an
+  answer. It goes on a watch list kept in the ledger, is checked again after 2, 5, 10 then 15 minutes
+  (the status line counts down; Pause and Stop work during the wait), and what is still refused is
+  checked first by the next run. A refused try does not count against a paper's three tries; six
+  refusals of one check give it up. Each step ends with the watcher's report — keywords and searches
+  checked, DOIs checked and how they ended, what a later try brought, what still waits, for this run
+  and in total — in the log and on the card (*keywords checked*, *DOIs checked*, *waiting*).
+  Fetch DOIs re-asks its refused keyword searches the same way and reports its totals.
+  This also fixes a paper whose lookups were all refused being marked *closed — no legal copy*: it
+  is now *waiting*.
+- **Eleven more places to search, three more to find a copy** (web scraping, now 25 search sources and
+  17 copy sources; each tested against the live service, November 2026):
+  - without a key: **Zenodo**, **DataCite** (repository and research-centre DOIs), **PLOS**, **NASA NTRS**,
+    **Figshare** (university repositories; supporting-information files left out), **OSF Preprints**
+    (ECSarXiv, engrXiv, …, through SHARE), **LA Referencia** (Latin America and Spain), **theses.fr**
+    (French doctoral theses, with their full text in HAL when public);
+  - on request: **The Lens** (`LENS_API_TOKEN`: institutional subscription or non-commercial trial),
+    **Dimensions** (`DIMENSIONS_API_KEY`: free for research, on application), **BASE**
+    (`BASE_ACCESS=yes` once BASE has registered your network). Their lines are in the `.env` file, empty,
+    with where each is had; a source without its key is skipped, as before;
+  - copies: the **publisher's page** of an open-access journal (MDPI, Frontiers, PLOS, BMC, Nature
+    Communications, RSC Advances, …; robots.txt of the publisher respected), **Zenodo** and
+    **DataCite** (repository copies registered under the article's DOI);
+  - a repository page found by a second source is kept beside the first source's page (new ledger
+    column `copy_pages`, added to an existing ledger by itself) and tried as `repository`;
+  - licences written with a version (`cc-by-4.0`, `cc0-1.0`) are spelled like the others (`cc-by`, `cc0`).
+  Not added, and why, is in `WebScraping/averageScrap/README.md` (bot checks, no interface for programs,
+  paid databases, shadow libraries).
+- **Pause / Resume** next to Stop in every window (local extraction; web search, download and extract).
+  What is under way finishes, then the step waits; nothing is cut halfway through a download.
+- **Waiting for the internet**: when a web request fails and the computer is offline, the step says
+  "No internet connection — waiting for it to come back", checks every 10 s, then sends the same
+  request again — instead of every paper of the outage failing at once (and a site's robots.txt that
+  could not be read while offline closing that site for the rest of the run). Local extraction still
+  works offline: its metadata lookups do not wait.
+- **Buttons that answer the mouse**, in every window: a button lights up (blue tint) under the mouse with a
+  hand pointer, turns deep blue while pressed, and fades when it cannot be used. The button of the step
+  that is running stays blue until the step ends (Pause stays blue while paused), so the window always
+  shows which button was pressed. The colours follow the system's light or dark appearance; every other
+  widget keeps its native look.
+- **When papers are not found**, the download says why in a message. If Unpaywall refused the contact
+  e-mail (a made-up or mistyped address — it answers HTTP 422; before, this was silent and every paper
+  came out "not found"), it says so and offers to open **API keys…** to set your own academic or
+  professional address. Otherwise it lists the papers without a legal copy and what can still help: the
+  Elsevier and Wiley keys, the university network or VPN, the library or the authors. (Another real
+  e-mail would not help: the open sources answer every real address the same.)
+- The hub (`mme-gui`) ends with an "About" section: what the project does, who made it, how to
+  cite it, its version and license, and links to the repository and the author's e-mail.
+- A **Delete outputs…** button for each part, in the hub (`mme-gui`) and in each part's window.
+  It lists what the part wrote (with file counts and sizes), deletes only what is ticked, and
+  moves it to the Trash (new dependency: `Send2Trash`). Inputs (your PDFs, the job file, the API
+  keys) are never offered; a part that is running — or the web window holding its ledger open —
+  cannot be emptied until it is done.
+- Work already done is skipped, with a message, instead of being done again:
+  - `mme-local` / the extraction of `mme-web` print `Already extracted: <file> — skipped.` for each
+    PDF already in the database.
+  - `mme-web` skips a search a source answered in the last 30 days (`--refresh` runs it again),
+    an `ids_file` entry already in the ledger, and prints `Already fetched` for each paper already
+    downloaded. A PDF already in `WebScraping/papers/` (also one named after its DOI) is used
+    instead of being downloaded again.
+  - `mme-rank` and `mme-classify` print `Already ranked` / `Already classified` and stop when the
+    databases, options and code have not changed since the last run (a `.mme_done.json` in the
+    output folder records it); `--force` runs them anyway.
+- `mme-gui --help` and `mme-gui --version`, like the other commands (before, they opened the window).
+- The README describes the project and holds a full user manual: installation (PyPI or source, in a
+  virtual environment), each of the four steps from the window and from the terminal with their
+  options, the output files, the ranking classes, and troubleshooting.
+
+- **Search settings…** — the settings of the web search (`configs/sse.yaml`) as a form, in the Web
+  scraping window (it replaces **Edit…**). It offers only what
+  may be changed, each number within bounds (results per source 1–1000, downloads at once 1–8, largest
+  PDF 1–500 MB, minimum score 0–20), sources and properties as boxes to tick, marks a source whose key
+  is missing, keeps the file's comments and `# headings`, and has **Reset to defaults**. The folder of
+  the PDFs and the job's name are shown as fixed. A window whose step is running opens it once the step is done.
+
+- A **results browser**: **Results…** next to each part in `mme-gui` (and **Browse every table** in
+  the extraction windows and on the results cards) opens every table of the part — the list of tables
+  with their row counts, every column of the chosen one, a search over all columns, sorting, and every
+  cell of the selected row; for the web part also the candidates of the search; for
+  the ranking each component's tables; for the classification its summaries.
+- A **results card** at the end of every step of every window: the outcome (done, with problems, stopped,
+  failed, nothing new), the time it took, tiles with the numbers, the main findings (the lowest
+  activation energies, the top materials, the largest classes — each with its article) and buttons for
+  the next step. The window rings when a step ends.
+- The **article title in every results CSV**: `title` after `paper_id` in every table of the extraction
+  databases and of the class folders; `articles` (and `source_title`) in the ranking's and the
+  classification's tables of materials. An existing database gets the
+  column from its papers.csv, without extracting again. The window's table of activation energies shows
+  the article instead of the file name.
+- The in-app guide (the **Requirements** button of `mme-gui`) tells of Search settings, Pause, the main
+  results folder, the results cards, the skipping of work already done and Delete outputs.
+- **Create / Open the main results folder** in the main window (`mme-gui`): it makes
+  `~/MoukhlijMatExtract` with every part's folders, then opens it. The main window no longer makes the
+  folder by itself when it starts; opening a part still does.
+
+### Changed
+
+- **Web scraping uses open sources only.** The web window searches, reviews, downloads the legal
+  open-access copies and extracts them; the **2 · Web scraping** button opens it directly. The DOI collector
+  (Fetch DOIs, `mme-dois`, `make doi`), which asks only open indexes (OpenAlex, Crossref, Semantic Scholar,
+  arXiv), is its **1 · Fetch DOIs** step. The `[scrape]` extra and the need for Google Chrome are gone.
+- **License: GNU AGPL-3.0-or-later** (was MIT). MoukhlijMatExtract reads PDFs with PyMuPDF, which is
+  licensed under the AGPL-3.0; a program built on it must be shared under the same terms, so the MIT label
+  did not hold. `LICENSE`, `pyproject.toml`, `CITATION.cff`, `.zenodo.json`, the README and the windows say so.
+
+- `mme-eval sheet` draws only the papers `mme-release` would publish (a recorded legal copy, or the authors'
+  own PDFs), so precision and recall describe the deposited dataset; `--all-papers` draws from every paper.
+- The ChemDataExtractor baseline reads each PDF in its own process, two at a time (about 3 GB each), stops a
+  paper after an hour (`--timeout`) and goes on where a stopped run left off.
+- **The ranking ranks each transport component on its own** — bulk, grain boundary and total — each
+  with its own ranks and classes, written to `results/bulk/`, `results/grain_boundary/` and
+  `results/total/` with `results/summary.csv` beside them. Before, a material's Ea was the median of its
+  values of every component together. The window has a tab per component; the terminal shows each
+  ranking under its own heading; each report names its component. `--component` ranks one only. The
+  single mixed ranking an earlier version left at the top of `results/` is taken away.
+- Windows open at a size that fits the screen and can be made smaller; the header's controls stay
+  visible when a window narrows.
+- Hints and status lines are readable in dark mode (they were dark grey on a dark background).
+- A lookup service that does not answer at all (after its retries) is left alone for the rest of the
+  run at once, instead of after three papers: OSTI timing out cost over two minutes a paper.
+- The job loader refuses numbers outside those bounds, with the setting named.
+- Each command's help shows the command it was started with (`usage: mme-rank …`) and points to its
+  window as `mme-rank gui`, `mme-classify gui`, … (`python -m …` still works and is shown when used).
+- **Existing data: add to it, or start a new database — the user chooses.** When the results folder
+  already holds data and there are new PDFs to read, Local extraction asks: **Add the new articles to it**
+  or **Start a new database** (the present files moved to `previous_<date>/`, nothing deleted, every PDF
+  read again), or Cancel. A database of an earlier version is no longer rebuilt as the only way on: when
+  every column it lacks can be worked out from its rows (moving ion, plausibility, `extracted_with`,
+  `equation_basis`), "Add" brings its tables up to date in place — nothing extracted again, a copy kept in
+  `previous_<date>/` — and adds the new articles (`StrictExporter.upgrade`). Web extraction asks the same
+  when its database comes from an earlier version. In a terminal `mme-local` / `mme-web` ask a/n/q; a
+  script keeps the data and adds to it; `--rebuild` starts a new database without asking. The benchmark
+  (`mme-eval reference`) always re-extracts what an earlier version read.
+
+### Fixed
+
+- **A material named in a role that is never the measured sample took the value next to it**: the electrode
+  of a battery ("NCA//Li", "a LiFePO4 full cell"), a reagent ("NaH2PO4 as a new phosphate source"), the salt
+  of a CMC or chitosan electrolyte, a group of a longer name ("TpPa-SO3Li" read as LiSO3). Such a value is
+  now kept without a material.
+- **Rows of a series table whose formula could not be worked out** ("LATP-xSn (x = 0–0.4)") all took the one
+  formula of the caption, and the rows of a table of fillers took the filler's: they are left without one.
+- **The hydrogen count of a hydride** ("Li3BN2H8", "Li4BN3H10") was cut off as if it were a citation number.
+- **A multiplication sign lost by the PDF made a value up to 9 times too small.** Some publishers' fonts give
+  "×" as an invisible control character, or as nothing at all: "1.15 × 10−4 S/cm" was read as 10−4 S/cm. The
+  sign is put back between a number and its power of ten (70 conductivities of the web database were
+  affected; extract again to correct them).
+- **Formulas with fractions of two digits** ("Li3/8Sr7/16Ta3/4Hf1/4O3") were cut short ("Sr7Li0.375"); they are
+  read whole.
+- **A table column that names the series variable in brackets** ("Content of Sr (x)") now gives each row its
+  member of the caption's series (Li6.8La2.95Sr0.05Zr1.75Ta0.25O12 for x = 0.05), not the general formula.
+
+- A lone "xLiBH4" (a part of a mixture whose other parts were not read) was taken for a series, and its
+  x = 50 member for LiBH4.
+- The general formula of a series with a group times x was written "Li7-xBxPH(4.0)*(x)S6-x"; it is
+  "Li7-xBxPH4xS6-x".
+- `mme-local --version` and `mme-web --version` warned that no spaCy model is installed (and loaded it):
+  the warning now comes when an extraction starts.
+- Broken links between the READMEs (renamed headings, paths one folder short).
+- Unused imports reported by pyflakes.
+
+- `mme-release` released no paper that an earlier downloader had taken from a shadow library, even after a
+  legal copy of it was downloaded again: the legal source recorded with the copy extracted now comes first.
+- **Conductivities in S/m** (and mS/m, µS/m) were not read: "0.12 S m−1" is 0.0012 S/cm now.
+- **Composition series.** A value given for one member of a series is that compound's: with the paper's own
+  label of the series and x ("LLBZT with x = 0.1" → Ba0.1Li6.6La2.9Zr1.5Ta0.5O12), with x in a sentence
+  after the one naming the series ("For x = 0.25, …"), and in a table with a column of x values under a
+  caption naming the series.
+- **The component of a conductivity column**: "σ bulk", "σ g" (grain), "σ gb", "σ_GB", "σ tot" headers gave
+  no component (it was assumed); they give bulk, grain boundary and total now ("σT", σ × T, does not).
+- **A PDF already in the folder was taken as fetched**, whatever its source: a copy with no record of a legal
+  source (put there by hand, or by an earlier tool) is no longer; a legal copy is looked for and replaces it.
+- **Installed from PyPI, checked as a new user would** (the wheel installed into a clean environment, run
+  from another folder with an empty home): every command and option works. Fixed on the way:
+  `mme-eval sheet` crashed when the papers drawn had no extracted value; the manual showed each command as
+  `python -m LocalExtraction …` instead of `mme-local …`; `--version` was missing from four commands and
+  `mme-rank` reported "SelectingTopMaterial 1.0.0" (also written into its workbook and JSON as the program
+  that made the ranking) — every command now prints "MoukhlijMatExtract <version> (<command>)", and every
+  part records the package's version; a release made without `requirements.lock` (a pip install has none)
+  now records the installed packages, pinned, in its place.
+- **A damaged PDF entered the database empty**: a download that stopped part-way (no page can be read)
+  was recorded as a paper with no material. It is now reported as failed — "the file is damaged or
+  incomplete; download it again" — and kept out of the database.
+- **The DOI of a web PDF named after it**: when the PDF prints no DOI and its source left no record, the DOI
+  its file name gives (`10.1002_aenm.201570133.pdf`) is looked up, and kept only when the work it names has
+  its title printed on the first page.
+- **mme-release** says which database it leaves out (no papers.csv, or a rebuild not finished) and warns
+  when a database is only partly rebuilt, instead of releasing without it or with part of it silently.
+- **mme-eval score**: the columns of the summary stay aligned with long property names.
+- **Python 3.11**: `Release/release.py` used quotes nested in an f-string, which only Python 3.12+ reads
+  (the package states 3.11): `mme-release` would not start on 3.11.
+- **Ranking and Classification** say when a database they read is only partly rebuilt (a run was stopped).
+- **No window freezes** (each measured with a 50 ms heartbeat under the real event loop, every button
+  pressed): the Local extraction window loaded the PDF reader and the language model to open (3.6–5.8 s
+  frozen) — they are loaded by the run's own thread now; the hub loads pandas and each part's code behind
+  itself, so every window opens in 0.2–0.3 s (was 0.7–1.2 s); the Results window reads its tables on
+  another thread (was 1.3 s frozen for the web database, growing with it) and shows at most 5,000 rows at
+  once (a 40,000-row DOI list froze it 2.4 s; the search finds the others); the ranking runs on its own
+  thread (it froze the window while the databases were read and the files written); the unit registry is
+  built on first use. Longest freeze left: 0.8 s, while an extraction keeps the processor busy.
+- **Elsevier's first page taken for the paper**: for a paper the subscription does not cover, Elsevier's API
+  can answer with the article's first page only — dense enough to pass the PDF check. A one-page PDF from
+  Elsevier is now refused ("only the first page"), and the paper stays to be fetched another way.
+- **Closed papers refused off the university's network are said, and not given up on.** The API keys
+  window says, on the Elsevier and Wiley cards, that their keys download the closed papers only on the
+  university's network (campus or VPN) — or, for Elsevier, with the institutional token. A refusal (HTTP
+  403) reads "not entitled" with the same advice, the end of a download counts these papers and says why,
+  and Check setup says when the Elsevier key has no institutional token. Such a refusal no longer counts as
+  one of a paper's three tries: three downloads from home used to give up on papers that the university's
+  network would have got.
+- **Results window**: "Open the paper at doi.org" works on every row of a paper — a value, a material —
+  not only on the Papers table (the DOI is taken from papers.csv by paper_id).
+- **Windows**: a Tk variable freed by a worker thread (extraction, download) is released on the main
+  thread, instead of calling Tcl from that thread ("main thread is not in main loop" when a window closed
+  while a run went on).
+- **Conductivities in inverse ohms were not read**: "Ω−1 cm−1", "(Ω cm)−1", "ohm-1 cm-1", "mho/cm" — the unit
+  of most papers before ~2010 — gave no value; they are read as S/cm now. Found by comparing with OBELiX.
+- **A publisher's symbol font read as other letters** (Wiley-VCH): "2.9Õ10¢9 W¢1cm¢1" is 2.9 × 10−9 Ω−1 cm−1;
+  the times sign, the minus and Ω are put back where they stand in a value.
+- **`raw_value` was stored as Python text** — `('1.65', 'eV')` — in every value table; it is now as the
+  paper writes it (`1.65 eV`). The rows already in a database are rewritten so when it is next written.
+- **Formulas whose subscripts the PDF set apart were cut**: "Na 3 PSe 4" was read as the material `PSe`,
+  "Li 6 PS 5 Cl" as `PS`. The text is now put back together before reading ("Na3PSe4",
+  "Li6.4La3Zr1.4Ta0.6O12", "Li1.3Al0.3Ti1.7(PO4)3", "LiNbO3"), and only where it is a formula: prose, units
+  ("LiPON 2 µm"), XPS lines ("Ni 2 p") and acronyms ("SI 2") stay as they are.
+- A window test of Pause waited a fixed 0.2 s for the status to change and failed under load; it now
+  waits for the change.
+- **`mme-rank --help` and `mme-classify --help`** (and their `gui --help`) created `~/MoukhlijMatExtract`
+  and its folders before printing; the folders are now made only once the options are read.
+- **`mme-dois --help`** named itself `get_dois.py`; it now says `mme-dois` (or its `python -m` form).
+- **The commands in the Requirements guide** were shown in a proportional font: `("TkFixedFont", 11)` is
+  read by Tk as a family that does not exist. They now use the platform's fixed-width font.
+- **The Web scraping window opened in 3.75 s** with a reviewed list of 31,842 papers: it read the review
+  list's decisions one database query per row, then every paper, on the window's thread. The decisions
+  are now read in one query (1.5 s → 0.4 s, also at the start of each download), and both are read on a
+  working thread: the window is drawn in 1.2 s and the table fills just after, without freezing it.
+- **then extract them** extracted only the PDFs the same download brought: a PDF downloaded earlier and
+  never extracted (a download stopped, or run without the box) stayed out of the database. It now
+  extracts every downloaded PDF not in the database yet. (Checked with the real extraction.)
+- The window tests could abort Python ("Fatal Python error: Aborted"): a closed test window left to the
+  garbage collector was freed by a working thread of a later test, which Tk does not allow. The windows
+  are now freed on the main thread after each test, and a step still under way is stopped and waited for.
+- Options of the windows that were accepted and then ignored: `python -m WebScraping gui --job … --output …
+  --workers …` opened the window with the defaults (and `mme-web gui` skipped the *Before you start*
+  question) — both now open the same window with the options given; `mme-local gui --offline` still
+  looked every paper up in OpenAlex — it now reaches the extraction.
+- **After Stop the web window could stay on "Stopping …" with every button disabled**, until it was
+  closed and opened again. Three causes, all fixed: the window asked whether the step's thread was still
+  alive — which it is for a moment after it has said it finished — and, reading it then, kept the
+  buttons disabled for good; each log line was written into the log on its own, so a long search left
+  thousands waiting in front of the message that the step was over; and the cards and the table read
+  the whole ledger (31,000+ papers) on the window's thread after each step. Now a step says itself when
+  it is over, the log takes lines in batches and the window empties its queue by time, and the list of
+  papers is read once, by the step. Measured on a real search stopped after 10 s / 30 s: the buttons
+  are back after 1.7 s / 4.8 s (what was found is scored and saved first), the window never freezes
+  longer than 0.35 s, and the status says where things are. The local extraction window had the same
+  first fault; fixed the same way.
+- **The Web scraping window opened slowly** (5.4 s with a ledger of 31,722 papers, more on a cold
+  start): it loaded the extraction (spaCy, PyMuPDF's layout models) before anything was shown, and read
+  every paper before drawing the window. Now those load when an extraction or a download needs them,
+  the window is drawn first and the list of papers fills it right after (2.4 s in all, the same
+  measure), reading the ledger is faster, and filtering the Candidates tab or typing in its search box
+  no longer reads the ledger again at each key (1.8 s → 0.09 s).
+- **The DOI list of Fetch DOIs is part of the search**, checked like the keyword results. It was used
+  only through **Add the DOI list** (or `mme-web --dois`), and then every DOI was marked yes without
+  the topic check — tens of thousands of papers, many off topic, would have been downloaded. Now the
+  job's `search.doi_list` (`WebScraping/Fetch_DOIs/dois.csv`) is taken in by **1 · Search** and
+  `mme-web`; each new DOI gets its OpenAlex record (abstract, open copies) and the same topic score and
+  review as the keyword results, and only those on topic are proposed. A DOI-list paper not looked up
+  yet (a search stopped, OpenAlex refusing) stays new instead of being declined on its bare title; a
+  DOI OpenAlex does not know is not asked again by every search.
+- **API keys…** opened from the *Before you start* question did not answer the mouse: the question
+  holds the mouse while it waits, so Save, Cancel, the boxes and the scrolling of the keys window did
+  nothing. The keys window now takes the mouse while it is open and gives it back when it closes. Its
+  list of cards also scrolls with the mouse wheel over a card (the wheel stopped as soon as the
+  pointer moved onto one).
+- **"Too many requests" (HTTP 429)**, which arXiv answers when one network address asks too much
+  (`arxiv: the search for '…' stopped early: HTTP 429`). The client waited only 2, 4 and 8 s, then went
+  back to the same pace and ran into the limit again, query after query. Now a 429 is followed by
+  pauses of 15, 30 and 60 s (or what the site asks for), that site gets one request every 6 s and
+  more (doubled at each new 429, up to 30 s) for the rest of the run, and a source that cuts three
+  searches in a row short this way is skipped until the next run instead of costing minutes per
+  query. The message says that the search was cut short and is run again next time; what it found
+  is kept. Fetch DOIs pauses the same way.
+  **arXiv no longer stops**: at its first 429 the arXiv source goes on through OpenAlex's copy of the
+  arXiv catalogue (every arXiv paper, with its arXiv PDF) for the rest of the run — in a live test,
+  146 and 167 arXiv papers for two queries in about 3 s each — and uses arXiv's own search again
+  next run.
+- **Stop, then going on** (web window and terminal). Stop could take minutes to end a step while a
+  site was slow or rate-limiting — Fetch DOIs retried a `429 Too Many Requests` up to five times with
+  waits the button could not reach — and all the buttons stayed grey meanwhile, so the step could not
+  be started again. Now:
+  - Stop ends a step at once, also in the middle of a web request (its answer is thrown away), and
+    every wait between retries (Fetch DOIs, the metadata lookups of the extraction) is one that Pause
+    holds and Stop ends; a site's `Retry-After` is followed up to one minute.
+  - The same button goes on where the step stopped: **1 · Search** skips the searches already
+    answered and runs again the one cut short; **2 · Download** fetches the papers left; **Fetch
+    DOIs…** skips the keywords already done. A stopped search says “Search stopped” (it said
+    “Search finished”).
+  - Ctrl-C in `mme-local` and `mme-web` stops as Stop does: what was finished is saved, the next
+    stage does not start, and the same command goes on from there. A second Ctrl-C quits at once.
+    Before, the papers already queued kept downloading after Ctrl-C without being recorded, and were
+    downloaded again by the next run.
+- `mme-rank --component "grain boundary"` matched no value: the database writes `grain_boundary`. Any
+  spelling of a component is now understood.
+- A class folder with no value of one quantity (e.g. no diffusion coefficient) wrote that table with the
+  header `database,material_key`; it now has the table's own columns.
+- `mme-classify --help` gave the old folder name (`Crystal and Structure Classification/`) as the
+  default output folder; it is `Classification/`.
+- `make install` now also installs the project itself in editable mode (`pip install -e .`), so the
+  `mme-*` commands run the code of the folder, not an older copy installed earlier.
+
+## [1.0.2] — 2026-10-29
+
+### Changed
+- Every command now works inside `~/MoukhlijMatExtract`, whatever folder it is started from, and
+  creates that folder and its own sub-folders when they are missing (`mme-local`:
+  `LocalExtraction/papers` + `local_output`; `mme-web`: `WebScraping/papers` + `web_output`;
+  `mme-dois`, `mme-rank`, `mme-classify` likewise; `mme-gui`: all of them).
+- The Local extraction window shows its two folders as fixed paths with an **Open** button; they
+  can no longer be changed with **Browse…**.
+
+### Added
+- Each time the Web scraping window opens, it asks for the user's academic e-mail (required, saved
+  for next time), and points to the optional **API keys**.
+  Its steps open only once an e-mail is given.
+
+### Fixed
+- The job file shipped with the package carried the author's e-mail, which was sent to OpenAlex,
+  Crossref and Unpaywall in place of the user's own. It now ships empty, so the user's e-mail is used.
+- OpenAlex now asks for an API key to go past the first page of a search. Without one, `mme-web`
+  crashed after its first query and `mme-dois` got no DOIs from OpenAlex; both now take the first
+  100 results of each search, and the API keys window says what a free OpenAlex key adds.
+- The Classification window no longer shows a message box when it is opened before any database
+  exists; it says to run part 1 or 2 first.
+
+## [1.0.0] — 2026-10-25
+
+First public release.
+
+### Added
+- **Part 1 · LocalExtraction** — extract structured data from your own PDFs (text, tables, figures,
+  equations, OCR) into a database of linked CSVs, an Excel workbook and JSON. No data cell is left
+  empty: every value carries a `basis` saying whether it was stated, inferred or assumed.
+- **Part 2 · WebScraping** — search 14 open sources (OpenAlex, arXiv, Crossref, Semantic Scholar, …),
+  screen, fetch the legal copies and extract them; *Fetch_DOIs* collects a topic's DOIs.
+- **Part 3 · SelectingTopMaterial** — rank the materials by activation energy into Superionic /
+  Performant / Acceptable / Rejected classes.
+- **Part 4 · Classification** — sort the materials by crystal family and structure family, one
+  database per class (with bulk / grain-boundary / total sub-classes).
+- **One GUI** (`mme-gui` / `python -m mme_gui`) — a hub window with a button for each part.
+- Installable package (`pip install .`) with the `mme-gui`, `mme-local`, `mme-web`, `mme-rank`,
+  `mme-classify` and `mme-dois` commands; `make` shortcuts; and a test suite run by `make test`.
+
+[1.0.0]: https://github.com/YounesMoukhlij/MoukhlijMatExtract/releases/tag/v1.0.0

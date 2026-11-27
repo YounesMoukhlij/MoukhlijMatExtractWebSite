@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Tokens ───────────────────────────────────────────────────────────────────────────────
+   A warm light page; deep-navy "night" panels that carry the 3D scenes; a soft charge-yellow for
+   the calls to action, and an ion cyan for what moves. */
+:root {
+  color-scheme: light;
+  --paper: #f3f2ee;
+  --surface: #ffffff;
+  --surface-2: #f7f6f2;
+  --ink: #0e1116;
+  --ink-2: #474d58;
+  --muted: #7b808a;
+  --rule: #e4e1d9;
+  --rule-strong: #d3cfc5;
+  --accent: #1f56d1;
+  --accent-ink: #ffffff;
+  --accent-soft: #e9effc;
+  --accent-2: #0e8a8a;
+  --charge: #f3e68c;
+  --charge-strong: #eadb63;
+  --charge-ink: #0e1116; /* text on charge-yellow: dark in both themes */
+  --ion: #4fd8ff;
+  --night: #0a1024;
+  --night-2: #13224a;
+  --warn: #9a5b00;
+  --warn-soft: #fbf1dd;
+  --bad: #b42318;
+  --bad-soft: #fbe9e7;
+  --good: #146c2e;
+  --good-soft: #e6f4ea;
+  --code-bg: #f4f3ef;
+  --shadow: 0 1px 2px rgb(14 17 22 / 0.04), 0 12px 32px -16px rgb(14 17 22 / 0.18);
+
+  /* chart roles (validated: dataviz palette, slots 1–3) */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --grid: #e9e6df;
+  --seq-1: #cde2fb;
+  --seq-2: #9ec5f4;
+  --seq-3: #5598e7;
+  --seq-4: #256abf;
+}
+
+/* Dark: chosen with the toggle (data-theme), or the system's choice before any script runs. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b0d12;
+  --surface: #141821;
+  --surface-2: #1a1f2a;
+  --ink: #eef0f4;
+  --ink-2: #b9bfcb;
+  --muted: #8a91a0;
+  --rule: #262c38;
+  --rule-strong: #353c4b;
+  --accent: #8fb0ff;
+  --accent-ink: #0b0d12;
+  --accent-soft: #172139;
+  --accent-2: #5eead4;
+  --charge: #f3e68c;
+  --charge-strong: #eadb63;
+  --warn: #f2b65a;
+  --warn-soft: #2a2113;
+  --bad: #f97066;
+  --bad-soft: #2d1614;
+  --good: #6ce39a;
+  --good-soft: #10261a;
+  --code-bg: #171b24;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --grid: #232834;
+  --seq-1: #184f95;
+  --seq-2: #1c5cab;
+  --seq-3: #3987e5;
+  --seq-4: #86b6ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --paper: #0b0d12;
+  --surface: #141821;
+  --surface-2: #1a1f2a;
+  --ink: #eef0f4;
+  --ink-2: #b9bfcb;
+  --muted: #8a91a0;
+  --rule: #262c38;
+  --rule-strong: #353c4b;
+  --accent: #8fb0ff;
+  --accent-ink: #0b0d12;
+  --accent-soft: #172139;
+  --accent-2: #5eead4;
+  --charge: #f3e68c;
+  --charge-strong: #eadb63;
+  --warn: #f2b65a;
+  --warn-soft: #2a2113;
+  --bad: #f97066;
+  --bad-soft: #2d1614;
+  --good: #6ce39a;
+  --good-soft: #10261a;
+  --code-bg: #171b24;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --grid: #232834;
+  --seq-1: #184f95;
+  --seq-2: #1c5cab;
+  --seq-3: #3987e5;
+  --seq-4: #86b6ef;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-charge: var(--charge);
+  --color-charge-strong: var(--charge-strong);
+  --color-charge-ink: var(--charge-ink);
+  --color-ion: var(--ion);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-code: var(--code-bg);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────────────────── */
+/* A grid item may shrink below its content's width: a long command or a wide table inside it scrolls in its own
+   box instead of stretching the column past the screen. In the base layer, so a utility (min-w-*) still wins. */
+@layer base {
+  .grid > * { min-width: 0; }
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in oklab, var(--charge) 70%, transparent); color: var(--charge-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.font-display { letter-spacing: -0.025em; }
+/* The italic serif words that close a headline: "… Not by Hand". */
+.accent-italic {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* The night panels: deep navy, a soft cool light behind the crystal, a warm one low left. */
+.night-panel {
+  background:
+    radial-gradient(60% 70% at 78% 42%, rgb(170 192 235 / 0.11), transparent 70%),
+    radial-gradient(50% 60% at 8% 100%, rgb(243 230 140 / 0.10), transparent 70%),
+    linear-gradient(180deg, #0a1024 0%, #101c3f 55%, #1a2c57 100%);
+}
+.night-panel-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+
+/* In dark mode the night panels sit on an even darker page: a hairline keeps their edge. */
+[data-theme="dark"] .night-panel { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+
+.glass {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.formula sub { font-size: 0.72em; vertical-align: -0.28em; line-height: 0; }
+
+/* Commands must read exactly as they are typed: no "==" or "->" ligatures. */
+code, pre, kbd, .font-mono { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-1 { animation-delay: 0.08s; } .rise-2 { animation-delay: 0.18s; } .rise-3 { animation-delay: 0.28s; } .rise-4 { animation-delay: 0.4s; }
+
+/* ── Long-form documents (rendered markdown) ──────────────────────────────────────────── */
+.prose-mme {
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.72;
+  overflow-wrap: break-word;
+}
+.prose-mme > * + * { margin-top: 1.05em; }
+.prose-mme h2 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  margin-top: 2.6em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--rule);
+}
+.prose-mme > h2:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.prose-mme hr + h2 { border-top: 0; padding-top: 0; margin-top: 0; }
+.prose-mme h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin-top: 2em;
+}
+.prose-mme h4 { color: var(--ink); font-weight: 600; margin-top: 1.6em; }
+.prose-mme h2 a, .prose-mme h3 a { color: inherit; text-decoration: none; }
+.prose-mme strong { color: var(--ink); font-weight: 600; }
+.prose-mme a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.prose-mme a:hover { text-decoration-color: var(--accent); }
+.prose-mme ul, .prose-mme ol { padding-left: 1.35em; }
+.prose-mme ul { list-style: disc; }
+.prose-mme ol { list-style: decimal; }
+.prose-mme li + li, .prose-mme li > ul, .prose-mme li > ol { margin-top: 0.35em; }
+.prose-mme li::marker { color: var(--muted); }
+.prose-mme hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5em 0; }
+.prose-mme blockquote { border-left: 3px solid var(--charge-strong); padding: 0.2em 0 0.2em 1.1em; color: var(--ink-2); }
+.prose-mme :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--code-bg);
+  border-radius: 6px;
+  padding: 0.12em 0.4em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.prose-mme pre {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  background: var(--night);
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  color: #e6e9f2;
+}
+.prose-mme .table-wrap { overflow-x: auto; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.prose-mme table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
+.prose-mme thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.7rem 0.9rem;
+  white-space: nowrap;
+}
+.prose-mme td { padding: 0.6rem 0.9rem; border-top: 1px solid var(--rule); vertical-align: top; }
+.prose-mme tbody tr:first-child td { border-top: 0; }
+.prose-mme td code { white-space: nowrap; }
+
+/* Syntax colours (highlight.js classes), on the night code blocks. */
+.prose-mme pre .hljs-comment, .prose-mme pre .hljs-quote { color: #8792ad; font-style: italic; }
+.prose-mme pre .hljs-keyword, .prose-mme pre .hljs-built_in { color: #8fb4ff; }
+.prose-mme pre .hljs-string, .prose-mme pre .hljs-attr { color: #7fe3d0; }
+.prose-mme pre .hljs-number, .prose-mme pre .hljs-literal, .prose-mme pre .hljs-variable { color: #f3e68c; }
+
+/* ── Scroll reveal ── hidden only once JavaScript has said it will reveal them ─────────── */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; transform: none; transition: none; } }
+@media print { .js [data-reveal] { opacity: 1 !important; transform: none !important; } }
+
+/* ── Languages ─────────────────────────────────────────────────────────────────────────── */
+:root[lang="ar"] body { font-family: var(--font-arabic), var(--font-geist), system-ui, sans-serif; }
+:root[lang="ar"] .font-display { font-family: var(--font-arabic), var(--font-geist), sans-serif; }
+/* Arabic letters join: spacing them apart breaks the words */
+:root[lang="ar"] body :not(code):not(pre):not([lang="en"]):not([lang="en"] *) { letter-spacing: 0 !important; }
+:root[lang="zh"] body, :root[lang="ja"] body {
+  font-family: var(--font-geist), "PingFang SC", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK SC", "Noto Sans JP", "Microsoft YaHei", "Yu Gothic", sans-serif;
+}
+/* the italic serif accent exists in Latin only: elsewhere, the same words upright on a highlighter band */
+:root[lang="ar"] .accent-italic, :root[lang="zh"] .accent-italic, :root[lang="ja"] .accent-italic {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 600;
+  background-image: linear-gradient(transparent 64%, color-mix(in oklab, var(--charge) 55%, transparent) 64%, color-mix(in oklab, var(--charge) 55%, transparent) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root[lang="ru"] .accent-italic { font-family: Georgia, "Times New Roman", serif; }
+/* code, commands and formulas always read left to right, isolated from the sentence around them */
+code, pre, kbd, .formula { unicode-bidi: isolate; }
+pre { direction: ltr; text-align: left; }
+/* the brand mark, the footer wordmark and the monograms are Latin: they keep their italic serif in every language */
+.keep-italic .accent-italic {
+  font-family: var(--font-accent) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  background: none !important;
+}
+
+/* 3D icons (components/Icon3D.tsx): a bevelled glass key, and an extruded glyph leaning back in perspective. */
+.icon3d {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 30%;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.03) 60%, rgb(0 0 0 / 0.12));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -2px 3px rgb(0 0 0 / 0.25),
+    0 8px 16px -8px rgb(0 0 0 / 0.7);
+  perspective: 220px;
+}
+.icon3d-sm { width: 34px; height: 34px; }
+.icon3d-md { width: 44px; height: 44px; }
+.icon3d-lg { width: 56px; height: 56px; }
+.icon3d-glyph {
+  position: relative;
+  width: 58%;
+  height: 58%;
+  transform: rotateX(16deg) rotateY(-18deg);
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(0 3px 2.5px rgb(0 0 0 / 0.4));
+}
+[dir="rtl"] .icon3d-glyph { transform: rotateX(16deg) rotateY(18deg); }
+.icon3d:hover .icon3d-glyph,
+:where(a, button, li):hover > .icon3d .icon3d-glyph { transform: rotateX(0) rotateY(0); }
+.icon3d-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .icon3d-glyph { transition: none; } }
+
+/* The same icons on the paper pages: a raised paper key, and a navy glyph (light in the dark theme). */
+:root { --i3d-ink-top: #4a6ee0; --i3d-ink-bottom: #13224a; --i3d-ink-side: #b9c4dd; }
+:root[data-theme="dark"] { --i3d-ink-top: #eef2ff; --i3d-ink-bottom: #8fb0ff; --i3d-ink-side: #1b2747; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --i3d-ink-top: #eef2ff; --i3d-ink-bottom: #8fb0ff; --i3d-ink-side: #1b2747; }
+}
+.icon3d-paper {
+  border-color: var(--rule);
+  background: linear-gradient(155deg, var(--surface), var(--surface-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -2px 3px rgb(10 16 36 / 0.06),
+    0 10px 18px -12px rgb(10 16 36 / 0.45);
+}
+.icon3d-paper .icon3d-glyph { filter: drop-shadow(0 3px 2px rgb(10 16 36 / 0.18)); }
