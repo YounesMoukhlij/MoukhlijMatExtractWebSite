@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { affiliations, type Affiliation } from "@/lib/affiliations";
+import { asset } from "@/lib/site";
 
 function logoFile(id: string) {
   return ["svg", "png", "webp", "jpg"].map((ext) => `${id}.${ext}`).find((f) => existsSync(join(process.cwd(), "public", "logos", f)));
@@ -28,7 +29,7 @@ export function Emblem({
   const inner = file ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/logos/${file}`}
+      src={asset(`/logos/${file}`)}
       alt={`${a.name} (${a.short})`}
       className={`${heights[size]} w-auto object-contain dark:box-content dark:rounded-lg dark:bg-white dark:px-2 dark:py-1`}
       loading="lazy"

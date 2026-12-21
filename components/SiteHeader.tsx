@@ -26,7 +26,7 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
   }, [open, close, ref]);
 }
 
-/** The languages, each in its own name; the choice is remembered (cookie read by proxy.ts). */
+/** The languages, each in its own name; the choice is remembered (cookie read by scripts/pages-fallbacks.mjs). */
 function LanguageMenu({ onNight, align = "end" }: { onNight: boolean; align?: "start" | "end" }) {
   const { lang, t } = useI18n();
   const pathname = usePathname();

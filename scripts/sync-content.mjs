@@ -1,5 +1,5 @@
 // Copies the documents of the MoukhlijMatExtract repository into content/, so the site builds on its own
-// (Vercel has no copy of the project next to it), and rebuilds the worked-example kit that pip users download
+// (the CI build has no copy of the project next to it), and rebuilds the worked-example kit that pip users download
 // (public/downloads/mme-worked-example.zip). Run after the project's docs or examples change:
 //   npm run sync                       # reads ../MoukhlijMatExtract
 //   MME_DIR=/path/to/repo npm run sync

@@ -9,6 +9,7 @@ import { Icon3DDefs } from "@/components/Icon3D";
 import { ThemeScript } from "@/components/ThemeScript";
 import { I18nProvider } from "@/components/i18n";
 import { site } from "@/lib/site";
+import { ogAlt, ogSize } from "@/lib/og";
 import { isLocale, localeInfo, locales } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n";
 
@@ -55,8 +56,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       url: `${site.url}/${lang}`,
       locale: localeInfo[lang].og,
       alternateLocale: locales.filter((l) => l !== lang).map((l) => localeInfo[l].og),
+      images: [{ url: "/og.png", ...ogSize, alt: ogAlt }],
     },
-    twitter: { card: "summary_large_image", title: `${site.name} (${site.short})`, description: t.home.metaDescription },
+    twitter: { card: "summary_large_image", title: `${site.name} (${site.short})`, description: t.home.metaDescription, images: ["/og.png"] },
   };
 }
 

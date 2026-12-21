@@ -1,5 +1,10 @@
 // One place for every fact and link the site shows about the project. Update it with each release.
 
+// The path prefix the site is served under (GitHub Pages: "/MoukhlijMatExtractWebSite"). <Link> and the router add it
+// themselves; plain <a href> and <img src> to files in public/ need `asset()`.
+export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export const asset = (path: string) => `${basePath}${path}`;
+
 export const site = {
   name: "MoukhlijMatExtract",
   short: "MME",
@@ -9,14 +14,14 @@ export const site = {
   version: "1.1.0",
   released: "2026-11-08",
   license: "AGPL-3.0-or-later",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://moukhlijmatextract.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite",
   repo: "https://github.com/YounesMoukhlij/MoukhlijMatExtract",
   pypi: "https://pypi.org/project/moukhlijmatextract/",
   // `pip install moukhlijmatextract` is how users install MME. Set to false only if the site goes live before the
   // package is on PyPI: the install page then says so.
   pypiPublished: true,
   // The worked example for pip users (built by `npm run sync` from the repository's examples/).
-  exampleKit: "/downloads/mme-worked-example.zip",
+  exampleKit: asset("/downloads/mme-worked-example.zip"),
   // Set once Zenodo has minted the software DOI, e.g. "10.5281/zenodo.1234567".
   doi: null as string | null,
   // The institution, named the same way everywhere on the site.

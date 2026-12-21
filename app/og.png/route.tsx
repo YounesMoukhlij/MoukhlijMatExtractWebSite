@@ -1,11 +1,13 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
+import { ogSize as size } from "@/lib/og";
 
-export const alt = `${site.name} — battery-materials data from the literature`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const dynamic = "force-static";
 
-export default function OpengraphImage() {
+// The social-preview image, one for every language. A route (not opengraph-image.tsx) so the static export writes
+// out/og.png with an extension, which GitHub Pages serves as image/png.
+
+export function GET() {
   return new ImageResponse(
     (
       <div

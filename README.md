@@ -2,7 +2,7 @@
 
 The website of [MoukhlijMatExtract (MME)](https://github.com/YounesMoukhlij/MoukhlijMatExtract): what it does,
 how it works, how accurate it is, how to install and use it, and a guide for reviewers. Next.js 16 (App Router),
-Tailwind CSS 4, every page prerendered as static HTML.
+Tailwind CSS 4, every page prerendered as static HTML and hosted on GitHub Pages.
 
 ## Pages
 
@@ -20,8 +20,8 @@ Tailwind CSS 4, every page prerendered as static HTML.
 ## Languages
 
 Ten languages, each at its own address: `/en`, `/fr`, `/ar` (right to left), `/es`, `/it`, `/de`, `/pt`, `/ru`,
-`/zh`, `/ja`. `proxy.ts` sends a visitor without a language in the address to the one their browser asks for (or the
-one they chose with the switcher, kept in the `mme-lang` cookie), else English.
+`/zh`, `/ja`. A visitor without a language in the address is sent to the one their browser asks for (or the one they chose
+with the switcher, kept in the `mme-lang` cookie), else English: see `scripts/pages-fallbacks.mjs`.
 
 - **The text** of the navigation, footer, home page and About page is in `lib/i18n/<lang>.ts`. English (`en.ts`) is the
   reference: TypeScript refuses a dictionary that lacks a key. Names, journals, paper titles and program output
@@ -55,11 +55,27 @@ npm run build        # production build (also type-checks)
 - **The measurements.** `components/charts.tsx` (`precision`, `recall`) and `app/validation/page.tsx`,
   from `docs/LIMITATIONS.md`.
 
-## Deploy on Vercel
+## Deploy on GitHub Pages
 
-1. Push this folder to its own Git repository (GitHub, GitLab or Bitbucket).
-2. On [vercel.com/new](https://vercel.com/new), import it. Vercel detects Next.js; no setting is needed.
-3. Optional: set `NEXT_PUBLIC_SITE_URL` to the final address (for example a custom domain), so the sitemap,
-   canonical links and social previews use it. Without it, `https://moukhlijmatextract.vercel.app` is used.
+The site is a static export (`output: "export"` in `next.config.ts`): `npm run build` writes plain HTML to `out/`.
+`.github/workflows/deploy.yml` builds and publishes it on every push to `main`.
 
-Or from the terminal: `npx vercel` (preview) and `npx vercel --prod`.
+1. Once, on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Push to `main` (or run the workflow by hand from the **Actions** tab). The site appears at
+   `https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite/`.
+
+The workflow sets `NEXT_PUBLIC_BASE_PATH` (the `/MoukhlijMatExtractWebSite` prefix) and `NEXT_PUBLIC_SITE_URL` (for the
+sitemap, canonical links and social previews) from the Pages settings, so a custom domain needs no code change.
+Links to files in `public/` go through `asset()` from `lib/site.ts` so they carry the prefix; `<Link>` adds it itself.
+
+There is no server, so `scripts/pages-fallbacks.mjs` (run after `next build`) writes `out/index.html`, which sends
+`/` to the visitor's language (the `mme-lang` cookie, else the browser's, else English), and `out/404.html`, which
+sends `/about` to `/<lang>/about/` and an unknown page to `/<lang>/404/`.
+
+To preview the production build locally under the same prefix:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/MoukhlijMatExtractWebSite npm run build
+mkdir -p /tmp/pages && ln -sfn "$PWD/out" /tmp/pages/MoukhlijMatExtractWebSite
+python3 -m http.server -d /tmp/pages 8000   # http://localhost:8000/MoukhlijMatExtractWebSite/
+```
