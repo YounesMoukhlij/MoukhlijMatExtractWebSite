@@ -1,7 +1,8 @@
 // The institutions and laboratories behind MME, with their official websites.
 // Logos are the institutions' own files, taken from their official websites (public/logos/), trimmed and resized.
-// LS2ME's logo was supplied by the lab. A laboratory without a logo (LIMSET) shows its acronym; put its official
-// logo at public/logos/<id>.png (or .svg) and it is used instead.
+// The LS2ME logo was supplied by the lab; the LIMSET logo (limset.svg) is a vector redraw of the lab's colour logo,
+// text in Montserrat outlines. An institution without a logo file shows its acronym; put its official logo at
+// public/logos/<id>.png (or .svg) and it is used instead.
 
 export type Affiliation = {
   id: "usms" | "fpk" | "ls2me" | "um6p" | "limset";
