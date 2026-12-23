@@ -5,14 +5,15 @@ import Link from "@/components/i18n";
 import { Callout, Card, DataTable, Figure, Kbd, PageHeader, Section } from "@/components/ui";
 import { PipelineDiagram } from "@/components/figures";
 import { CodeBlock } from "@/components/CodeBlock";
-import { facts } from "@/lib/site";
+import { Download } from "lucide-react";
+import { facts, site } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   return pageMetadata(lang, "/method", {
     title: "Method",
     description:
-      "How MoukhlijMatExtract reads papers, ties each value to its material, labels what kind of quantity it is, ranks materials with rank intervals and classifies them by structure.",
+      "How MoukhlijMatExtract reads papers, ties each value to its material, labels what kind of quantity it is, classifies the materials by structure, ranks them with rank intervals and prepares datasets for machine learning.",
   });
 }
 
@@ -29,12 +30,21 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
     <>
       <PageHeader
         eyebrow="Method"
-        title="From a PDF to a ranked, classified database"
+        title="From a PDF to a classified, ranked database"
         lead={`A rule-based pipeline that runs on a laptop: no cloud service and no language-model API. Each step is described here as it is implemented, with the choices it makes and what it does when it cannot be sure.`}
-      />
+      >
+        <a
+          href={site.methodology}
+          download
+          className="mt-8 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/45 px-6 text-[0.95rem] font-medium text-white transition hover:border-white hover:bg-white/10"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Full methodology, LaTeX (.zip)
+        </a>
+      </PageHeader>
 
       <Section number="1" title="Overview">
-        <Figure number="1" caption="The four parts. A database written by part 1 or 2 has one CSV per quantity, an Excel workbook and a JSON file, and a run manifest of how it was made.">
+        <Figure number="1" caption="The five parts. A database written by part 1 or 2 has one CSV per quantity, an Excel workbook and a JSON file, and a run manifest of how it was made.">
           <PipelineDiagram />
         </Figure>
         <div className="mt-8">
@@ -43,8 +53,9 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             rows={[
               ["1", <b key="p1" className="whitespace-nowrap text-ink">Local extraction</b>, <Kbd key="k1">mme-local</Kbd>, "your PDFs", "a database: one CSV per quantity, database.xlsx, database.json"],
               ["2", <b key="p2" className="whitespace-nowrap text-ink">Web scraping</b>, <Kbd key="k2">mme-web</Kbd>, "the keywords of a job file", "the legal open-access copies it finds, and a database of the same form"],
-              ["3", <b key="p3" className="whitespace-nowrap text-ink">Ranking</b>, <Kbd key="k3">mme-rank</Kbd>, "the databases of parts 1 and 2", "materials ranked by activation energy, per component, and an HTML report"],
-              ["4", <b key="p4" className="whitespace-nowrap text-ink">Classification</b>, <Kbd key="k4">mme-classify</Kbd>, "the databases of parts 1 and 2", "one database per crystal-structure type and per structure family"],
+              ["3", <b key="p3" className="whitespace-nowrap text-ink">Classification</b>, <Kbd key="k3">mme-classify</Kbd>, "the databases of parts 1 and 2", "one database per crystal family and per chemical family"],
+              ["4", <b key="p4" className="whitespace-nowrap text-ink">Ranking</b>, <Kbd key="k4">mme-rank</Kbd>, "the databases, with the families of part 3", "materials ranked by activation energy or conductivity, per mobile ion and component, and an HTML report"],
+              ["5", <b key="p5" className="whitespace-nowrap text-ink">ML datasets</b>, <Kbd key="k5">mme-ml-export</Kbd>, "a class of part 3, or a database", "a dataset for machine learning, with its sources and a datasheet"],
             ]}
           />
         </div>
@@ -54,7 +65,7 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
         id="reading"
         number="2"
         title="Reading a paper"
-        lead="Text, tables, captions and equations are read from the PDF; scanned pages are read with OCR. Sentences are split and parsed with spaCy — scispaCy’s en_core_sci_sm when installed, otherwise en_core_web_sm — and every paper records the model it was read with."
+        lead="Text, tables, captions and equations are read from the PDF; scanned pages are read with OCR. For open-access papers, the publisher’s XML is read when Europe PMC has it. Sentences are split and parsed with spaCy — scispaCy’s en_core_sci_sm when installed, otherwise en_core_web_sm — and every paper records the model it was read with."
         className="border-t border-rule"
       >
         <div className="grid gap-4 md:grid-cols-2">
@@ -72,8 +83,16 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             <h3 className="font-display text-xl text-ink">Text and captions</h3>
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
               Values are found in the running text and in figure and table captions. Values that exist only as
-              points on a plot are not read — MME reads text, not plotted data. Each value keeps its page, its
-              section and the sentence or table cell it came from.
+              points on a plot are not read automatically; <em>Digitize a plot…</em> in the Verify tab lets a person click
+              them (§ 5). Each value keeps its page, its section and the sentence or table cell it came from.
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">The publisher’s XML</h3>
+            <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
+              A PDF only suggests which digits are superscripts, which numbers are citations and where a table’s cells
+              end; the XML of the article (JATS, from Europe PMC) states it. When an open-access paper has one, it is
+              read instead of the PDF’s text, and the PDF still gives the page of each value.
             </p>
           </Card>
           <Card>
@@ -84,7 +103,7 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
               value is converted, and its raw form kept.
             </p>
           </Card>
-          <Card>
+          <Card className="md:col-span-2">
             <h3 className="font-display text-xl text-ink">Metadata</h3>
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
               Titles, authors, journals, DOIs and years are completed from OpenAlex — or left out with{" "}
@@ -116,20 +135,24 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
               Such values are kept apart, in <Kbd>unassigned_values.csv</Kbd>.
             </p>
             <p>
-              <b className="text-ink">Doped samples</b> called by their parent’s name (“the Ta-doped LLZO”) are given to
-              the parent compound and flagged, so a person can correct them.
+              <b className="text-ink">Doped samples</b> are materials of their own: “Ta-doped LLZO” is stored as Ta-doped
+              Li₇La₃Zr₂O₁₂ and never counted with its parent. When the paper does not give the amount of dopant, the
+              material is marked <em>dopant amount not stated</em>.
             </p>
           </div>
           <DataTable
-            caption="material_link — how each value found its material. The audit found the links from context (the last two) the least reliable."
+            caption="material_link — how each value found its material. The links from context (the last two) are the least reliable."
             head={["material_link", "The material came from"]}
             rows={[
               [<Kbd key="a">table_row</Kbd>, "the row of a table"],
-              [<Kbd key="b">apposition · subject</Kbd>, "the value’s own clause, by its grammar"],
-              [<Kbd key="c">proximity</Kbd>, "the nearest formula in the sentence"],
-              [<Kbd key="d">paper_series · named_series</Kbd>, "a series the paper named, resolved with x"],
-              [<Kbd key="e">previous_sentence</Kbd>, "the sentence before"],
-              [<Kbd key="f">paragraph_topic</Kbd>, "the topic of the paragraph"],
+              [<Kbd key="b">apposition</Kbd>, "the words next to the value: “0.31 eV (LLZO)”"],
+              [<Kbd key="b2">named_with_quantity</Kbd>, "the name given with the quantity: “the activation energy of LLZO is …”"],
+              [<Kbd key="b3">list_alignment</Kbd>, "two lists paired in order: “A and B … 0.6 and 1.2 eV, respectively”"],
+              [<Kbd key="b4">dependency_parse</Kbd>, "the material closest in the grammar of the sentence"],
+              [<Kbd key="c">proximity</Kbd>, "the only, or the nearest, material of the sentence"],
+              [<Kbd key="d">paper_series</Kbd>, "a series named earlier in the paper, resolved with x"],
+              [<Kbd key="e">previous_sentence</Kbd>, "one of the two sentences before"],
+              [<Kbd key="f">paragraph_topic</Kbd>, "the material that leads the sentences before"],
             ]}
           />
         </div>
@@ -147,12 +170,12 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             caption="energy_kind — read from the value’s clause first, then from the method named just before it, then from the one method of the paper."
             head={["energy_kind", "What it is"]}
             rows={[
-              [<Kbd key="1">arrhenius</Kbd>, "slope of long-range transport: impedance, molecular dynamics, PFG-NMR"],
+              [<Kbd key="1">arrhenius</Kbd>, "slope of long-range transport: impedance, molecular dynamics, PFG-NMR, tracer diffusion"],
               [<Kbd key="2">migration_barrier</Kbd>, "a static barrier of one hop (NEB)"],
               [<Kbd key="3">bvse</Kbd>, "a bond-valence site-energy barrier"],
               [<Kbd key="4">local_hop</Kbd>, "local hops: NMR relaxation, QENS"],
               [<Kbd key="5">vtf</Kbd>, "a Vogel–Tammann–Fulcher pseudo-activation energy"],
-              [<Kbd key="6">rotation · charge_transfer · electron_transfer</Kbd>, "no ion migration at all — flagged, left out of the ranking"],
+              [<Kbd key="6">rotation · reaction · charge_transfer · electron_transfer</Kbd>, "no ion migration at all — flagged, left out of the ranking"],
             ]}
           />
           <div className="space-y-4">
@@ -200,8 +223,8 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
           <Card>
             <h3 className="font-mono text-sm text-ink">confidence</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              A 0–1 heuristic score of the extraction — not a calibrated probability. Its calibration is measured by{" "}
-              <Kbd>mme-eval score</Kbd> and reported.
+              A 0–1 heuristic score of the extraction — not a calibrated probability. It separates right from wrong
+              values only weakly (<Link className="text-accent hover:underline" href="/validation">measured</Link>).
             </p>
           </Card>
         </div>
@@ -210,35 +233,103 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             <h3 className="font-display text-xl text-ink">The Arrhenius cross-check</h3>
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
               When a paper gives conductivities at several temperatures, MME fits ln σT and ln σ against 1/T and compares
-              the slope with the activation energy the paper reports. Disagreements are marked beside the value. On the
-              current web database, 6 of 11 checkable values were inconsistent — among them a NASICON value read as
+              the slope with the activation energy the paper reports. A gap above 0.05 eV and 20 % is marked beside the
+              value. In November 2026, 6 of the 11 checkable values of the web database were inconsistent — among them a NASICON value read as
               2.4 eV whose own conductivities give 0.30 eV.
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">The same material in other papers</h3>
+            <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
+              A value is set against what at least three other papers give for the same composition, ion, component and
+              kind of energy. It is marked <em>far</em> when it leaves their median by more than 0.15 eV (or one decade
+              for a conductivity) and by more than three times their spread. Far does not mean wrong: a denser or
+              purer sample may well be.
             </p>
           </Card>
           <Card>
             <h3 className="font-display text-xl text-ink">Checking by hand: the Verify tab</h3>
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
-              Each activation energy is shown beside the PDF page it was read from, its sentence marked — disputed values
-              first. A person marks it correct, wrong, or corrects it. The verdicts are kept outside the database, so a
-              rebuild never loses them, and the ranking uses them (<Kbd>--verified-only</Kbd> ranks checked values alone).
+              Each activation energy, conductivity or diffusion coefficient is shown beside the PDF page it was read
+              from, its sentence marked. A person marks it correct, wrong, or corrects it. The verdicts are kept outside
+              the database, so a rebuild never loses them; the ranking uses those of the activation energies
+              (<Kbd>--verified-only</Kbd> ranks checked values alone).
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">Digitizing an Arrhenius plot</h3>
+            <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
+              Many papers give an activation energy only as the slope of a plot. A person clicks two ticks of each axis,
+              then three points or more of one sample: MME gives the slope with its standard error. The ranking uses a
+              digitized value only where the paper prints none for that material.
             </p>
           </Card>
         </div>
       </Section>
 
       <Section
-        id="ranking"
+        id="classification"
         number="6"
+        title="Classification by structure"
+        lead="Each material is classified twice, by crystal family and by chemical family. Each class is written as a database of the same form, so a class can be ranked alone."
+        className="border-t border-rule"
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <h3 className="font-display text-xl text-ink">Crystal family</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-2">
+              Garnet, NASICON, argyrodite, LGPS-type, LISICON, thio-LISICON, perovskite, antiperovskite, layered, spinel,
+              olivine, …
+            </p>
+            <p className="mt-3 break-words font-mono text-xs text-muted">Classification/by_property/crystal_structure/&lt;class&gt;/</p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">Chemical family</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-2">
+              After the anions: oxide, sulfide, selenide, halide, oxyhalide, nitride, phosphide, hydride, …
+            </p>
+            <p className="mt-3 break-words font-mono text-xs text-muted">Classification/by_property/structure_families/&lt;class&gt;/</p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">How the crystal family is found</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-2">
+              The first rule that answers decides, and the result says which: a composition that leaves no doubt
+              (Li₇La₃Zr₂O₁₂ is a garnet), then what the papers state, then the composition type, then the doped analogues.
+              When none answers, the material has <em>no known crystal family</em>, with the reason.
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">Checked against measured structures</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-2">
+              On request, each material is looked up in the Materials Project, your own CIF files, ICSD, MPDS (the last two
+              with a license) and the Crystallography Open Database. Only measured structures count. A family the papers
+              state is never replaced: a disagreement is reported for a person to settle.
+            </p>
+          </Card>
+        </div>
+        <div className="mt-6">
+          <CodeBlock code={`mme-classify
+mme-rank --source ~/MoukhlijMatExtract/Classification/by_property/crystal_structure/garnet/all_values   # the garnets alone`} />
+        </div>
+      </Section>
+
+      <Section
+        id="ranking"
+        number="7"
         title="Ranking, with its uncertainty"
-        lead="Each transport component — bulk, grain boundary, total — is ranked on its own: a bulk and a total activation energy are different quantities and are never mixed."
+        lead="Each mobile ion and each transport component — bulk, grain boundary, total — is ranked on its own: a bulk and a total activation energy are different quantities and are never mixed."
         className="border-t border-rule"
       >
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="space-y-5 text-[0.95rem] leading-relaxed text-ink-2">
             <p>
+              <b className="text-ink">Two quantities.</b> The activation energy, the lowest first; or the ionic
+              conductivity at room temperature (20–30 °C), the highest first (<Kbd>--rank-by ionic-conductivity</Kbd>).
+            </p>
+            <p>
               <b className="text-ink">One value per material.</b> By default, the confidence-weighted median of its values
-              of that component (<em>consensus</em>): one outlier does not decide. <em>optimistic</em> takes the lowest,{" "}
-              <em>conservative</em> the highest.
+              of that component (<em>consensus</em>): one outlier does not decide. <em>optimistic</em> takes the best,{" "}
+              <em>conservative</em> the worst.
             </p>
             <p>
               <b className="text-ink">How sure each rank is.</b> 1,000 resamplings of every material’s values (fixed seed)
@@ -247,29 +338,31 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             </p>
             <p>
               <b className="text-ink">Evidence tier.</b> A — three values or more from two papers or more; B — two values or
-              more; C — a single value. A material within 0.01 eV of a class limit is marked <em>borderline</em>.
+              more; C — a single value. A material within 0.01 eV, or 0.1 decade, of a class limit is marked <em>borderline</em>.
             </p>
             <p>
-              <b className="text-ink">Filters.</b> By element, origin, attribution, kind of energy, component, minimum
+              <b className="text-ink">Filters.</b> By family, element, origin, attribution, kind of energy, component, minimum
               confidence, phase; flagged values are left out unless asked for.
             </p>
           </div>
           <div className="space-y-4">
             <DataTable
               caption="Electrolyte classes (criteria.toml). The limits are in a file, not in the code: change them for a study."
-              head={["Class", "Activation energy"]}
-              align={["left", "right"]}
+              head={["Class", "Activation energy", "Conductivity, 20–30 °C"]}
+              align={["left", "right", "right"]}
               rows={[
-                ["Superionic", "< 0.25 eV"],
-                ["Performant", "0.25 – 0.30 eV"],
-                ["Acceptable", "0.30 – 0.40 eV"],
-                ["Rejected", "≥ 0.40 eV"],
+                ["Superionic", "< 0.25 eV", "≥ 10⁻³ S cm⁻¹"],
+                ["Performant", "0.25 – 0.30 eV", "≥ 10⁻⁴ S cm⁻¹"],
+                ["Acceptable", "0.30 – 0.40 eV", "≥ 10⁻⁵ S cm⁻¹"],
+                ["Rejected", "≥ 0.40 eV", "< 10⁻⁵ S cm⁻¹"],
               ]}
             />
             <CodeBlock
               code={`mme-rank --element Na                 # only the sodium conductors
 mme-rank --origin experimental --top 20
 mme-rank --kind arrhenius             # one kind of energy only
+mme-rank --family garnet              # one family
+mme-rank --rank-by ionic-conductivity # the highest conductivity first
 mme-rank --domain cathode --source ~/MoukhlijMatExtract/WebScraping/web_output_cathode`}
             />
           </div>
@@ -277,44 +370,54 @@ mme-rank --domain cathode --source ~/MoukhlijMatExtract/WebScraping/web_output_c
       </Section>
 
       <Section
-        id="classification"
-        number="7"
-        title="Classification by structure"
-        lead="Each material is classified twice, and each class is written as a database of the same form, so a class can be ranked alone."
+        id="ml"
+        number="8"
+        title="Datasets for machine learning"
+        lead="One family, one property, one transport component, measured or computed: part 5 writes the values that can be compared as one table, and keeps the source of each."
         className="border-t border-rule"
       >
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <h3 className="font-display text-xl text-ink">Crystal-structure type</h3>
-            <p className="mt-3 text-sm leading-relaxed text-ink-2">
-              NASICON, LISICON, thio-LISICON, garnet, argyrodite, LGPS, perovskite, antiperovskite, spinel, olivine, …
+        <div className="grid gap-8 lg:grid-cols-2">
+          <DataTable
+            caption="A dataset, in Ready for ML/<name>/"
+            head={["File", "What it holds"]}
+            rows={[
+              [<Kbd key="1">dataset.csv</Kbd>, "one row per material: the median of its values as the target, the spread, the numbers of values and papers"],
+              [<Kbd key="2">values.csv</Kbd>, "every value kept, with its paper, page and sentence"],
+              [<Kbd key="3">excluded.csv</Kbd>, "every value left out, with the reason"],
+              ["a datasheet", "what the dataset is, how it was made, its limits"],
+              [<Kbd key="5">settings.json</Kbd>, "the settings that make the same dataset again"],
+            ]}
+          />
+          <div className="space-y-5 text-[0.95rem] leading-relaxed text-ink-2">
+            <CodeBlock
+              code={`mme-ml-export --list                  # the families and their values
+mme-ml-export --family garnet --target Ea --component bulk --origin experimental
+mme-ml-export --family NASICON --target sigma --temperature room --ion Li+`}
+            />
+            <p>
+              <b className="text-ink">Mobile ions apart.</b> By default there is one dataset per mobile ion;{" "}
+              <Kbd>--ion all</Kbd> joins them, with the ion as a column.
             </p>
-            <p className="mt-3 font-mono text-xs text-muted">Classification/crystal_structure/&lt;class&gt;/</p>
-          </Card>
-          <Card>
-            <h3 className="font-display text-xl text-ink">Structure family</h3>
-            <p className="mt-3 text-sm leading-relaxed text-ink-2">Oxide, sulfide, halide, oxyhalide, nitride, hydride, …</p>
-            <p className="mt-3 font-mono text-xs text-muted">Classification/structure_families/&lt;class&gt;/</p>
-          </Card>
-        </div>
-        <div className="mt-6">
-          <CodeBlock code={`mme-classify
-mme-rank --source ~/MoukhlijMatExtract/Classification/crystal_structure/garnet   # rank the garnets alone`} />
+            <p>
+              <b className="text-ink">Split by group, never by row.</b> The <Kbd>group</Kbd> column holds the crystal
+              family. The same material in the training and the test set would inflate the score.
+            </p>
+          </div>
         </div>
       </Section>
 
       <Section
         id="sources"
-        number="8"
+        number="9"
         title="Finding papers on the web — legally"
         lead={`Part 2 searches ${facts.searchSources} literature services by keyword, keeps the papers on topic, downloads their legal copies and extracts them. API keys are optional: each opens more papers.`}
         className="border-t border-rule"
       >
         <ol className="grid gap-4 md:grid-cols-4">
           {[
-            ["Search", `Keywords of a job file, across ${facts.searchSources} services; a search run in the last 30 days is not repeated.`],
+            ["Search", `Keywords of a job file, across ${facts.searchSources} services; OpenAlex also searches the full text. Lists of DOIs and, optionally, the papers citing and cited by those kept widen the search.`],
             ["Screen", "Topic, property and excluded words give each paper a score; below the minimum, it is left out. Candidates can be reviewed."],
-            ["Download", "Legal copies only: open-access copies, and Elsevier and Wiley text-and-data-mining APIs on a subscribing institution’s network."],
+            ["Download", `Legal copies only, from up to ${facts.fetchSources} sources tried in order: open-access links, repositories, preprint servers, and publishers’ text-and-data-mining APIs on a subscribing institution’s network.`],
             ["Extract", "The same extraction as part 1, into the web database. Interrupted runs go on where they stopped."],
           ].map(([h, b], i) => (
             <li key={h} className="rounded-[24px] bg-surface shadow-[var(--shadow)] p-5">
@@ -333,10 +436,10 @@ mme-rank --source ~/MoukhlijMatExtract/Classification/crystal_structure/garnet  
           </ul>
         </div>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <Callout tone="note" title="Shadow libraries are excluded">
-            A paper the log of an earlier downloader records as coming from Sci-Hub, LibGen or the like — or a downloaded
-            PDF with no record of its source — is left out of a released dataset, of its ranking and of its
-            classification, and listed by DOI in <Kbd>excluded.csv</Kbd>.
+          <Callout tone="note" title="No shadow libraries">
+            They are never used. A record beside each downloaded PDF keeps its source, address, license, retrieval date and
+            SHA-256; a downloaded paper without such a record, or that an earlier downloader took from a shadow library, is
+            not drawn for the evaluation.
           </Callout>
           <Callout tone="note" title="Polite by design">
             Each service is asked with the user’s own contact e-mail, as open databases request. A site that refuses
@@ -351,7 +454,7 @@ mme-rank --source ~/MoukhlijMatExtract/Classification/crystal_structure/garnet  
       </Section>
 
       <Section
-        number="9"
+        number="10"
         title="What a database holds"
         lead="Linked tables, the same in every database: as CSV files, as sheets of database.xlsx and as database.json."
         className="border-t border-rule"

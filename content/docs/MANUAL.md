@@ -54,10 +54,10 @@ It covers three domains, each with its own search and its own database:
 |---|---|---|---|
 | 1 · Local extraction | `mme-local` | your PDFs | a database |
 | 2 · Web scraping | `mme-dois`, `mme-web` | keywords and DOIs | legal open-access PDFs, then a database |
-| 3 · Ranking | `mme-rank` | one or more databases | materials ranked by activation energy, with an HTML report |
-| 4 · Classification | `mme-classify` | one or more databases | materials sorted by crystal-structure type and structure family |
+| 3 · Classification | `mme-classify` | one or more databases | every material with its crystal family and chemical family, sorted by both |
+| 4 · Ranking | `mme-rank` | one or more databases, and the families of part 3 | materials ranked by activation energy or room-temperature ionic conductivity, with an HTML report |
+| 5 · ML datasets | `mme-ml-export` | a class of part 3, or a database with the families of part 3 | one dataset for machine learning in `Ready for ML/` |
 | Evaluation | `mme-eval` | a database and a person's checks | precision, recall, F1 with intervals; recall against curated databases |
-| Release | `mme-release` | the databases and results | one licence-checked folder and `.zip` with datasheet and checksums |
 
 **The window:** `mme-gui` opens one window with a button per part. Everything in this manual can also be done
 from the terminal.
@@ -94,12 +94,12 @@ make install-locked     # instead: the exact versions of requirements.lock, to r
 ```bash
 mme --version           # MoukhlijMatExtract <version> (mme)
 mme help                # every command at a glance
-make test               # source code only: the whole test suite (about 3 minutes)
-make demo               # two open-access example papers through every part -> examples/output/
+make test               # source code only: the whole test suite (several minutes)
+make demo               # two open-access example papers through every part -> resources/examples/output/
 ```
 
-`make demo` should end with a database, a ranking and a classification in `examples/output/`. Its values are
-listed in `examples/expected_values.csv`.
+`make demo` should end with a database, a ranking and a classification in `resources/examples/output/`. Its values are
+listed in `resources/examples/expected_values.csv`.
 
 ---
 
@@ -120,6 +120,19 @@ Every command runs in three equivalent ways. Use the one that suits you:
 
 **Finding the options:** add `--help` to any command for its options. `mme commands` prints every option of every
 command, and [COMMANDS.md](COMMANDS.md) holds the same.
+
+**The windows** (`mme-gui`, or the `gui` of any command) fit the screen they open on.
+- **Size:** each window opens centred, larger on a large screen, never larger than what the menu bar and the dock
+  or taskbar leave. A dialog opens over the window it belongs to.
+- **Resizing areas:** wherever two areas share a window, the line between them can be dragged:
+  - the controls and the tabs;
+  - the tabs and the Activity strip;
+  - the ranking's two columns of settings, and its settings and its tables;
+  - the Verify tab's list and page, and its details and page;
+  - Classification's classes and materials.
+- **Dragged lines:** a line you dragged stays where you put it; otherwise it follows the window as it is resized.
+- **Small screens:** when the controls do not all fit (a small laptop, or after a line was dragged up), they scroll
+  with the mouse wheel or their bar. Nothing is cut off.
 
 ---
 
@@ -146,9 +159,9 @@ A job's DOIs go to its own list (`search.doi_list` in the job file): `mme-dois -
 │   ├── web_output/              database of the downloaded papers; web_output_cathode/, web_output_anode/
 │   └── Fetch_DOIs/              DOI lists (dois.csv, dois_cathode.csv, dois_anode.csv)
 ├── SelectingTopMaterial/results/   the ranking;  results_cathode/, results_anode/
-├── Classification/              crystal_structure/, structure_families/
-├── Evaluation/                  annotation workbooks, scores, curated-database comparison
-└── Release/                     the dataset folders and .zip
+├── Classification/              by_property/ (every family), all_materials.csv
+├── Ready for ML/                the datasets for machine learning (part 5)
+└── Evaluation/                  annotation workbooks, scores, curated-database comparison
 ```
 
 **What the program never does:**
@@ -244,8 +257,7 @@ mme-local --rebuild                                # extract every PDF again
 mme-local gui                                      # the same, in a window
 ```
 
-Paywalled papers your institution gives you access to are read this way. They are released as your own copies
-(§ 10).
+Paywalled papers your institution gives you access to are read this way. They count as your own copies (§ 10).
 
 ### 6.2 · Papers from the web — `mme-dois` and `mme-web`
 
@@ -316,10 +328,17 @@ review does:
 - **Repeats:** a seed is not asked again for 30 days, unless `--refresh`.
 - **Rounds:** run the search again to snowball from the papers the last round kept.
 
+**The publisher's XML.** At the end of a download, the XML of the open-access papers is saved beside their PDF (Europe
+PMC, no key needed), and the next extraction reads the text from it. Papers read from their PDF before are read again
+once, except those with values you checked by hand. It is turned off, or extended to the papers of the database whose PDF
+was deleted, in “Webscraping settings…” (`fetch.xml`, `fetch.xml_database`). An XML in this format (JATS) that you put
+beside a PDF yourself, under the same name, is read too.
+
 ### 6.3 · Ranking — `mme-rank`
 
 ```bash
 mme-rank                                              # every database found, every component apart
+mme-rank --rank-by ionic-conductivity                 # by ionic conductivity at room temperature
 mme-rank --kind arrhenius                             # one kind of energy only (§ 7)
 mme-rank --origin experimental --attribution this-work   # measured values, from the papers' own work
 mme-rank --component bulk --element Na --top 20
@@ -335,6 +354,9 @@ mme-rank --open                                       # and open the HTML report
 - **Components:** bulk, grain boundary and total are ranked apart, never mixed.
 - **Its value:** by default the confidence-weighted median of its values.
 - **Its class:** read from the criteria file.
+- **A composition not fully stated:** a doped sample without its amount (`Ga-doped Li7La3Zr2O12`) and a series without
+  its x (`Li1+xAlxTi2-x(PO4)3`) are entries of their own, marked in `checks`. `--stated-composition-only` (*Only
+  definite compositions* in the window) leaves them out.
 - **The report:** shows every value behind each material, with its sentence and page.
 
 **How sure each rank is** (columns `rank_95`, `p_top10`, `evidence` of every table, and the report):
@@ -352,15 +374,51 @@ the material, and `arrhenius_check` beside each value. Cited values and room tem
 removes one.
 
 **Checking the values by hand — the Verify tab** (windows 1 and 2):
-- **What it shows:** every activation energy with its sentence, beside the page of the PDF it was read from
-  (the sentence marked on it).
-- **The order:** the values most worth checking first — those the Arrhenius cross-check disputes, those the
-  extraction flagged, then the lowest energies (those that would lead a ranking).
+- **What it shows:** every value with its sentence, beside the page of the PDF it was read from (the sentence marked
+  on it). When the PDF is no longer in its folder, **Open the article (DOI)** opens it on its publisher's site.
+- **Check:** the activation energies, ionic conductivities, electronic conductivities or diffusion coefficients.
+- **Values:**
+  - *every value*: the most worth checking first — those the Arrhenius cross-check disputes, those the extraction
+    flagged, then the best ones (those that would lead a ranking). Those far from the other papers come right after the
+    disputed ones, in purple;
+  - *far from other papers*: only those, the furthest first;
+  - *the clean set*: the paper's own values, measured, not flagged by the extraction; Arrhenius activation energies,
+    and the other properties near room temperature (288–308 K). Paper by paper;
+  - *Ea and σ of one material*: the clean values of the materials with both an activation energy and an ionic
+    conductivity, of the same component, in one paper. Check them under both properties.
+- **Family:** one crystal family, as 3 · Classification gave it (as the extraction read it before a classification).
 - **Your verdict:** **✓ Correct** (c), **✗ Wrong** (w), or **✎ Correct it…** (e) to put right the material,
-  number, kind, component, origin or attribution. **↺ Undo** (u) takes a verdict back.
+  number, temperature (`450 °C`, `298 K`, `room temperature`), component, mobile ion, origin, attribution or kind of
+  energy. *Correct* means that everything shown is right, the temperature too. **↺ Undo** (u) takes a verdict back.
 - **Where it is kept:** `~/MoukhlijMatExtract/Verification/<database>.csv`, outside the database. Rebuilding or
-  deleting a database never loses it. A value is known by its paper, page, sentence, number and material.
-- **In the ranking:** a value marked wrong takes no part; a corrected one takes part as corrected; "Verified
+  deleting a database never loses it. The other properties have a file each (`<database>.ionic_conductivity.csv`).
+- **Compare papers…:** one material's values side by side, from every paper that gives one: on a scale (filled dots are
+  a paper's own results, hollow ones are cited; the shaded part is where most papers lie) and in a table. **Check it**
+  goes to the value in the list, beside its page.
+  - *Compared with what:* the same composition, mobile ion, component, origin and kind of energy, and the same phase
+    when both papers state it. Conductivities and diffusion coefficients: near room temperature only (288–308 K).
+  - *Far:* at least three other papers measured it, and the value is more than 0.15 eV (a factor of 10 for the other
+    properties) from their median, and more than three times their own spread. A paper counts once, whatever its number
+    of rows; cited values are judged but are no evidence.
+  - Far does not mean wrong: a denser or purer sample may well be far. When most of the others were misread, it is the
+    right value that looks far. Look at the page.
+- **Digitize a plot…:** reads an activation energy that a paper gives only as an Arrhenius plot.
+  1. Choose a plot on the left (papers with such a figure and no activation energy), or stay on the paper selected.
+  2. Say what the axes show, click two ticks on each, far apart, and type the numbers printed at them. Zoom in first.
+  3. Click the points of **one** sample. The energy, its error and R² follow each click; Backspace takes one back.
+     The error is the scatter of the points around the line, not the accuracy of the clicks.
+  4. Say the material and the mobile ion, and the component when the paper gives it, then **Save the value**. The axes
+     stay for the next sample.
+
+  The σT or σ of the axis is kept as the paper plots it: the two give energies a few hundredths of an eV apart. The
+  values are in `Verification/<database>.digitized.csv` and count as checked (*Correct*). The ranking reads them only
+  where the paper prints no value for that material; the ML datasets and the Activation energies tab do not show them.
+- **After a new extraction:** a value is known by its paper, page, sentence, number and material. One you found correct
+  that is now read with another temperature, label or material keeps what you said, as a correction. When it is not
+  sure which value a check was of, or it was marked wrong as another material, the value is to check again and the tab
+  tells what you said before.
+- **In the ranking and the ML datasets** (activation energies; the checks of the other properties are kept, but not
+  read by them yet): a value marked wrong takes no part; a corrected one takes part as corrected; "Verified
   values only" (`--verified-only`) ranks the checked values alone. Each table says how many of a material's
   values were checked (`verified`).
 
@@ -369,7 +427,14 @@ removes one.
 - Check by hand at least the values behind the materials you report, and rank with `--verified-only`.
 - Report the number of independent papers behind each material, its rank interval and its evidence tier.
 
-**Computed data beside the ranking** (`mme-rank --materials-project`, with a free `MP_API_KEY`):
+**Computed data beside the ranking** (`mme-rank --materials-project`, with a free `MP_API_KEY`). In the Ranking
+window:
+- **The key:** type your own key in **Materials Project key** (hidden as you type; tick **Show** to read it back)
+  and press **Save the key**. It is kept with your other keys, in `~/MoukhlijMatExtract/.env`, which is never
+  shared.
+- **No key yet:** click "get one (free)" to open the page where a key is had.
+- **The entries:** tick **and write each material's entry** before **Rank**.
+
 - **What it writes:** `materials_project.csv` beside the ranking, with each ranked material's Materials Project
   entry: its stability (energy above the convex hull), band gap, space group and a link to its page.
 - **Matching:** by reduced formula (Li12P2S10Cl2 is Li6PS5Cl), keeping the most stable entry.
@@ -380,27 +445,54 @@ removes one.
 ### 6.4 · Classification — `mme-classify`
 
 ```bash
-mme-classify                            # every database -> Classification/crystal_structure/, structure_families/
+mme-classify                            # every database -> Classification/by_property/
 mme-classify --source WebScraping/web_output_cathode --out Classification_cathode
 ```
 
-It writes one database per class, which `mme-rank --source` can rank on its own.
+It writes everything into one folder, `Classification/by_property/`, by crystal family (`crystal_structure/garnet/`) and
+by chemical family (`structure_families/oxide/`). In each family:
+- `all_values/`: every value, with the materials and papers — a database that `mme-rank --source` can rank on its own;
+- one folder per property, then per mobile ion, type and origin: the clean, comparable values only (the papers' own
+  results, flagged values left out, Arrhenius energies, conductivities at room temperature).
 
-### 6.5 · The dataset — `mme-release`
+### 6.4b · Datasets for machine learning — `mme-ml-export`
+
+**5 · ML datasets** in the main window asks step by step: the family (a class of § 6.4, or a whole database), the
+property (activation energy, ionic or electronic conductivity, diffusion coefficient), the transport component,
+measured or computed, then the filters. Each choice shows how many values it keeps. **Generate the dataset for ML**
+writes it.
 
 ```bash
-mme-release                             # databases + ranking + classification -> Release/<name>/ and .zip
-mme-release --finish Release/<name>     # after completing its README: SHA256SUMS and .zip again
+mme-ml-export --list                                                       # the families and their values
+mme-ml-export --family garnet --target Ea --component bulk --origin experimental
+mme-ml-export --family NASICON --target sigma --temperature room --ion Li+
+mme-ml-export --family NASICON --target Ea --ion all                       # every mobile ion in one dataset
+mme-ml-export --family garnet --target Ea --verified-only --min-values 2   # checked by hand, 2 values or more
+mme-ml-export --settings "Ready for ML/<name>/settings.json"               # the same dataset again
+mme-ml-export gui                                                          # the window
 ```
 
-**What it contains:**
-- every value and bibliographic field;
-- the text of a paper (sentences, captions, tables), only where its licence lets anyone share it;
-- the data dictionary, the run manifests and `requirements.lock`;
-- a datasheet;
-- `SHA256SUMS`.
+**The mobile ion** (`--ion`, or **Mobile ion** among the filters of the window):
+- `each`, the default: one dataset per ion, `…_Li`, `…_Na`, …;
+- `Li+`, `Na+`, …: the dataset of that ion only;
+- `all`: one dataset with every transport ion, `…_all_ions`. Its `mobile_ion` column says which ion each row is of, and
+  a material with values of two ions has a row for each. Give that column to the model as a feature. The datasheet
+  counts the materials, values and papers of each ion. Values no conducting ion carries (electrons, Co) stay out.
 
-Papers with no record of a legal copy are left out and listed in `excluded.csv` (§ 10).
+An electronic conductivity (`--target sigma_e`) is carried by electrons: it has one dataset, never split by ion.
+
+**What a dataset folder holds** (`~/MoukhlijMatExtract/Ready for ML/<name>/`):
+- `dataset.csv`: one row per material (and mobile ion, in its `mobile_ion` column), the median of its values as `target` (`log10_target` for conductivities and
+  diffusion coefficients), their spread, the number of values and papers, and a `group` column for grouped splits;
+- `values.csv`: every value kept, with its paper, page and sentence;
+- `excluded.csv`: every value left out, with why;
+- `README.md`: a datasheet of the selection; `settings.json`: the settings, to make it again.
+
+**Defaults:** the paper's own results, Arrhenius activation energies, values the extraction flagged left out. The
+checks of the Verify tab apply: a value marked wrong is left out, a corrected one is taken as corrected.
+
+**Before training:** split by `group` or `material`, never by row; prefer the values checked by hand; add the
+composition descriptors yourself from `material_formula` (for example with matminer).
 
 ---
 
@@ -428,6 +520,35 @@ Each database folder holds linked tables, as CSV files, one workbook (`database.
 | `material_link` | how the value was tied to its material. `paragraph_topic` and `previous_sentence` (taken from the context) are the least reliable |
 | `sentence`, `page`, `section`, `source` | where to check the value in the paper |
 
+**Charts of the work done.** **📊 Statistics…**, beside **Browse the CSV files…** in Local extraction, Web scraping,
+Ranking and Classification (and in ML datasets once a dataset is made, and in **Evaluate…**), draws the statistics of
+that window's results: the corpus funnel, the sources and publishers, the values by property, component and origin,
+their distributions, the classes, the scores. **Save the charts** writes each one as a 300 dpi PNG into
+`~/MoukhlijMatExtract/Statistics/PNG/` and as an SVG into `~/MoukhlijMatExtract/Statistics/SVG/`, named after the
+window, the job, the chart, the date and the time.
+
+**Everything tracked, by time.** **🕘 Tracking…**, beside **📊 Statistics…** in Local extraction and Web scraping,
+shows what the part has tracked, read from its own records and read again by itself while a step runs (● Live):
+
+| Tab | What it shows | Read from |
+|---|---|---|
+| Timeline | every download and every PDF read, newest first | `download_log.csv`, `extraction_log.csv` |
+| Downloads (web) | where each paper to download stands now: to download, downloaded, extracted, not downloaded (why, what to do), waiting, damaged, PDF deleted | the ledger, `download_status.csv` |
+| Extractions | what came of each PDF: extracted (how many values), no data, damaged, failed, a copy; whether it is still in the folder | `extraction_status.csv` |
+| Runs | each download and each extraction: when, how long, what it did | `download_log.csv`, `run_manifest.json` |
+
+A card per result above the tabs, with its count, shows only those lines (clicked again: all). The search box, the
+period (today, last 7 or 30 days) and **Export this view (CSV)** work on the tab shown. Double-click a line: its PDF,
+else its page; right-click: open the PDF, show it in its folder, open the page, copy, delete the selected extracted
+PDFs.
+
+**Damaged PDFs, and deleting a PDF.** A PDF that cannot be read (cut short, or a web page saved under `.pdf`) is
+*damaged*: it is not extracted, it is listed first, and it is tried again by every extraction. Delete it, and the
+next **3 · Download** gets it again. A PDF already extracted is never downloaded again, even once deleted: its values
+are in the database. **Delete the extracted PDFs…**, after every extraction (the results card) and in the Tracking
+window, moves those PDFs to the Trash to free the disk; damaged, failed and not yet extracted PDFs are kept, and so is
+a file whose checksum is no longer the one read.
+
 ---
 
 ## 8 · Measuring the accuracy
@@ -438,10 +559,13 @@ Extracted values must be checked before they support a conclusion. The measured 
 ```bash
 mme-eval sheet --papers 60              # papers drawn at random -> Evaluation/annotation.xlsx (a Guide sheet inside)
 #   a person marks each value correct / partly / wrong, and adds the values missed
-mme-eval score                          # precision, recall, F1 with 95 % intervals -> Evaluation/scores/report.md
+mme-eval score                          # precision, recall, F1, accuracy, and field by field, with 95 % intervals
+#                                         -> Evaluation/scores/report.md
 mme-eval agree a.xlsx b.xlsx            # two annotators: Cohen's kappa and F1 between them
 mme-eval reference                      # recall against the curated OBELiX and Liverpool databases
 mme-eval score --predictions other.csv  # another tool scored on the same papers, side by side
+mme-eval benchmark                      # against a keyword baseline (and other tools: --tool NAME=CSV)
+mme-eval gold                           # the annotated papers as a public dataset
 ```
 
 **Your database against the curated ones** (`mme-eval reference --against WebScraping/web_output_garnet`):
@@ -456,7 +580,7 @@ mme-eval score --predictions other.csv  # another tool scored on the same papers
 **How it is done:**
 - **Sampling:** papers are drawn with a fixed seed (`--seed`), so the same draw can be repeated.
 - **Intervals:** they resample whole papers.
-- **Default draw:** only papers that `mme-release` would publish are drawn, unless `--all-papers`.
+- **Default draw:** only papers with a recorded legal copy (and your own PDFs) are drawn, unless `--all-papers`.
 
 **For a publication:**
 - Annotate the papers the results rest on, with two people on part of them.
@@ -466,24 +590,23 @@ mme-eval score --predictions other.csv  # another tool scored on the same papers
 
 ## 9 · Reproducing a result
 
-Everything needed to reproduce a database, a ranking or a release is recorded:
+Everything needed to reproduce a database or a ranking is recorded:
 
 | What | Where |
 |---|---|
-| The code | the git commit of every run, in `run_manifest.json` (`environment.git`), with a flag when the working tree had uncommitted changes |
+| The code | the version of MoukhlijMatExtract of every run, in `run_manifest.json`, and of every paper (`extracted_with`) |
 | The environment | `requirements.lock` (`make install-locked`); Python, platform, package versions, Tesseract and the language model in each run manifest |
 | The settings | each run's command and settings (input, output, properties, domain …) in `run_manifest.json`; the job file for the web |
 | The papers | `papers.csv`: DOI, source, licence, retrieval date, SHA-256 of each PDF, and the code version that read it (`extracted_with`) |
-| The files | each run manifest lists the rows and SHA-256 of every file it wrote; a release carries `SHA256SUMS` |
+| The files | each run manifest lists the rows and SHA-256 of every file it wrote |
 | The random draws | `--seed` of `mme-eval sheet` and of the bootstrap |
 
 **To reproduce a published database:**
 
 ```bash
-git checkout <the commit or tag of the release>
-make install-locked
-mme-local --input <the released PDFs> --output LocalExtraction/reproduced --offline --domain <its domain>
-# compare activation_energy.csv etc. with the released ones (same values; rows may be in another order)
+pip install moukhlijmatextract==<the version in its run manifest>
+mme-local --input <the PDFs of the publication> --output LocalExtraction/reproduced --offline --domain <its domain>
+# compare activation_energy.csv etc. with the published ones (same values; rows may be in another order)
 mme-rank --source LocalExtraction/reproduced --domain <its domain> <the filters of the publication>
 ```
 
@@ -492,8 +615,7 @@ mme-rank --source LocalExtraction/reproduced --domain <its domain> <the filters 
   tables sorted, or run with `--workers 1`.
 - **Metadata:** completing titles and licences from OpenAlex (`--offline` turns it off) can differ between dates.
 - **Downloads:** they cannot be repeated exactly, because open-access copies come and go. Deposit the search
-  ledger (`candidates.csv`, with every decision and its reason) and the job file with the dataset. `mme-release`
-  carries the list of papers, not the ledger.
+  ledger (`candidates.csv`, with every decision and its reason) and the job file with the dataset.
 
 ---
 
@@ -514,11 +636,10 @@ mme-rank --source LocalExtraction/reproduced --domain <its domain> <the filters 
   `coverage_by_publisher.csv`.
 - **Safety:** the ledgers are read, never changed.
 
-**What is released:**
-- `mme-release` publishes a web paper only when the record of its legal source is kept with it, and your own PDFs
-  as yours.
-- A paper with no such record, or recorded as coming from a shadow library, is left out of the databases, the
-  ranking and the classification, and listed in `excluded.csv`.
+**What is evaluated:**
+- By default the papers to annotate are drawn only among the web papers whose legal source is recorded, and your own
+  PDFs: a paper with no such record, or recorded as coming from a shadow library, is not drawn (`--all-papers` draws
+  from every paper).
 
 ---
 
@@ -531,10 +652,10 @@ mme-rank --source LocalExtraction/reproduced --domain <its domain> <the filters 
 | `mme-local` | read your PDFs into a database | `make local`, `local-gui`, `local-rebuild`, `local-cathode`, `local-anode` |
 | `mme-dois` | collect the DOIs of the job's keywords | `make doi` |
 | `mme-web` | search, review, download, extract | `make web`, `web-check`, `web-fetch`, `web-extract`, `web-dois`, `web-gui`, `web-cathode`, `web-anode` |
-| `mme-rank` | rank by activation energy | `make rank`, `rank-gui`, `rank-cathode`, `rank-anode` |
+| `mme-rank` | rank by activation energy or ionic conductivity | `make rank`, `rank-gui`, `rank-cathode`, `rank-anode` |
 | `mme-classify` | sort by crystal-structure type and family | `make classify`, `classify-gui` |
-| `mme-eval` | `sheet`, `score`, `agree`, `reference` | `make eval-sheet`, `eval-score`, `eval-agree`, `eval-reference` |
-| `mme-release` | the dataset, ready to deposit | `make release` |
+| `mme-ml-export` | a dataset for machine learning, into `Ready for ML/` | `make ml-export`, `ml-gui` |
+| `mme-eval` | `sheet`, `score`, `agree`, `benchmark`, `gold`, `reference` | `make eval-sheet`, `eval-score`, `eval-agree`, `eval-reference` |
 | (source folder) | install, tests, docs | `make install`, `install-locked`, `lock`, `test`, `demo`, `dictionary`, `commands`, `clean`, `version` |
 
 Every option of each: [COMMANDS.md](COMMANDS.md).
@@ -549,7 +670,9 @@ Every option of each: [COMMANDS.md](COMMANDS.md).
 | No language model | `python -m spacy download en_core_web_sm` |
 | Scanned PDFs give nothing | install Tesseract (§ 2) |
 | A window does not open | install Tk (§ 2); every part also runs in the terminal |
-| The web search finds few papers | `mme-web run --check`; add API keys where you have them (see `WebScraping/averageScrap/README.md`) |
+| A small window says “Working …” | the program is busy with the button you pressed; it goes away by itself when that is done |
+| A small window says “Stopping — saving the work” | you pressed Stop (or Ctrl-C): what was finished is being saved; wait until it goes away, a large database can take a minute |
+| The web search finds few papers | `mme-web run --check`; add API keys where you have them (see `core/WebScraping/averageScrap/README.md`) |
 | "The database … was written by an earlier version" | answer the question it asks: bring it up to date, or `--rebuild` |
 | A value looks wrong | its `sentence` and `page` show where it was read; `basis` shows what was assumed |
 | Stop a long run | Ctrl-C or the window's Stop: what is done is kept, and the next run goes on from there |
@@ -561,7 +684,7 @@ Settings the commands read from the environment (none is needed for normal use):
 
 | Variable | Effect |
 |---|---|
-| `MME_EMAIL` | the contact e-mail sent to the open indexes (Unpaywall needs one); set in **API keys…**, saved in `WebScraping/averageScrap/.env` |
+| `MME_EMAIL` | the contact e-mail sent to the open indexes (Unpaywall needs one); set in **API keys…**, saved in `~/MoukhlijMatExtract/.env` |
 | `MME_OFFLINE` | `1`: no network lookup of a paper's title, authors, journal and license (what `--offline` does) |
 | `MME_NO_NET_WAIT` | `1`: a web request does not wait for the internet to come back; it fails at once |
 | `TESSERACT_CMD` | the full path of the Tesseract program, when it is not found on the `PATH` |

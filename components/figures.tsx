@@ -5,7 +5,7 @@ import { useI18n } from "./i18n";
 import { papers, records, type DemoRecord } from "@/lib/demo";
 import { FlagIcon } from "./Icons";
 
-/* The four parts, as a flow. HTML, so it reflows to one column on a phone. ------------------- */
+/* The five parts, as a flow. HTML, so it reflows to one column on a phone. ------------------- */
 
 function Node({
   title,
@@ -35,7 +35,7 @@ function Node({
       <div className="px-4 py-3.5">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-[0.95rem] font-semibold text-ink">{title}</p>
-          <p className="font-mono text-[0.72rem] text-ink-2">{cmd}</p>
+          <p className="whitespace-nowrap font-mono text-[0.72rem] text-ink-2">{cmd}</p>
         </div>
         <p className="mt-1 text-[0.82rem] leading-snug text-muted">{sub}</p>
       </div>
@@ -77,8 +77,9 @@ export function PipelineDiagram() {
       </div>
       <Arrow />
       <div className="grid gap-3">
-        <Node {...io} title={p.p3[0]} cmd="mme-rank" sub={p.p3[1]} output={p.p3[2]} />
-        <Node {...io} title={p.p4[0]} cmd="mme-classify" sub={p.p4[1]} output={p.p4[2]} />
+        <Node {...io} title={p.p3[0]} cmd="mme-classify" sub={p.p3[1]} output={p.p3[2]} />
+        <Node {...io} title={p.p4[0]} cmd="mme-rank" sub={p.p4[1]} output={p.p4[2]} />
+        <Node {...io} title={p.p5[0]} cmd="mme-ml-export" sub={p.p5[1]} output={p.p5[2]} />
       </div>
     </div>
   );

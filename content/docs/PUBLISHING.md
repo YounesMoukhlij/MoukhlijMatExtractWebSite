@@ -8,7 +8,7 @@ root of the repository, inside its virtual environment. Nothing here runs by its
 | Check | Command | Must give |
 |---|---|---|
 | The tests | `python -m pytest -q` | every test passes |
-| The worked example | `make demo` | the values of `examples/expected_values.csv` (the demo test checks it) |
+| The worked example | `make demo` | the values of `resources/examples/expected_values.csv` (the demo test checks it) |
 | A clean tree | `git status --short` | nothing: a release is built from a commit, never from uncommitted files |
 | The version | `pyproject.toml` `version`, `CITATION.cff` `version` and `date-released` | the same new version; today's date |
 | The changelog | `CHANGELOG.md` | "Unreleased" renamed to `[x.y.z] — YYYY-MM-DD` |
@@ -16,6 +16,17 @@ root of the repository, inside its virtual environment. Nothing here runs by its
 
 Choose the version with [semantic versioning](https://semver.org): a release that changes extracted values is at
 least a minor version (1.2.0), so that a database can always be traced to the code that made it.
+
+### For the article
+
+| Step | Command | Gives |
+|---|---|---|
+| Annotate | `mme-eval sheet`, then the workbook | the reference values (papers marked done) |
+| Benchmark | `mme-eval benchmark --tool ChemDataExtractor=cde.csv` | MME against the keyword baseline and other tools |
+| Gold standard | `mme-eval gold --second <2nd annotator.xlsx>` | `Evaluation/gold_standard/<name>/`: upload it to Zenodo |
+| Every table and figure | `make paper` | `~/MoukhlijMatExtract/paper/` with `RESULTS.md` and `environment.json` |
+
+Run `make paper` from a clean commit: `environment.json` records `uncommitted_changes`, and a reviewer will read it.
 
 ## 1 · Build and check
 
@@ -38,12 +49,11 @@ tar tzf dist/*.tar.gz | grep -Ei '\.env|ledger|sqlite|output/' && echo "STOP: a 
 ```bash
 python3.11 -m venv /tmp/mme-check && /tmp/mme-check/bin/pip install dist/*.whl
 /tmp/mme-check/bin/python -m spacy download en_core_web_sm
-HOME=/tmp/mme-home /tmp/mme-check/bin/mme-local extract -i "$PWD/examples/papers" -o /tmp/mme-out --offline
+HOME=/tmp/mme-home /tmp/mme-check/bin/mme-local extract -i "$PWD/resources/examples/papers" -o /tmp/mme-out --offline
 ```
 
 `HOME=/tmp/mme-home` keeps the check away from your own `~/MoukhlijMatExtract`. The extraction must give the 11
-values of `examples/expected_values.csv`. `scripts/audit/clean_install.sh` in the audit folder does all of this for
-several Python versions.
+values of `resources/examples/expected_values.csv`.
 
 ## 3 · TestPyPI
 
@@ -105,6 +115,6 @@ From then on, pushing a tag `vX.Y.Z`:
 
 | Choice | Now | Suggested | Why |
 |---|---|---|---|
-| Development status | `5 - Production/Stable` | `4 - Beta` | the measured precision of the extraction (§ 2 of LIMITATIONS) is below what "stable" suggests to a reader of PyPI |
+| Development status | `4 - Beta` | keep until the precision is measured | "stable" would promise more than the measurements of LIMITATIONS § 2 show |
 | Upper bounds on dependencies | none | keep none, but test `requirements.lock` and the newest versions in CI | upper bounds break installs next to other packages; a lock file records what the results were made with |
 | Optional parts | everything installed | keep as is | the OCR (`pytesseract`, `opencv`) and the windows are part of normal use; splitting them out would need the code to run without them first |

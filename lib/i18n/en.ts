@@ -16,6 +16,8 @@ const en = {
     docs: "Docs",
     reviewers: "For reviewers",
     getStarted: "Get Started",
+    methodology: "Methodology",
+    methodologyHint: "Download the methodology in LaTeX (.zip: the .tex file and its logos)",
     documentation: "Documentation",
     allDocs: "All documents",
     allDocsNote: "the project’s documentation, rendered",
@@ -102,7 +104,7 @@ const en = {
       ["Domains", "electrolytes · cathodes · anodes"],
       ["Solid-electrolyte families", "20 job files"],
       ["Quantities", "Ea · σ ionic · σ electronic · D"],
-      ["Automated tests", "705 on 3 platforms"],
+      ["Automated tests", "1,312 on 3 platforms"],
       ["Interface", "one window · 9 commands"],
       ["Runs on", "macOS · Linux · Windows · Python ≥ 3.11"],
     ],
@@ -143,12 +145,12 @@ const en = {
       "Arrhenius lines pivoting at 100 °C: the steeper the line, the higher the activation energy and the more conduction slows on cooling to room temperature (yellow line, 25 °C). Grey lines are the class limits of the electrolyte ranking. Only the slope is physical here — the prefactor A is not drawn.",
     classes: { Superionic: "Superionic", Performant: "Performant", Acceptable: "Acceptable", Rejected: "Rejected" },
     howEyebrow: "How it works",
-    howTitle: "Four parts,",
+    howTitle: "Five parts,",
     howAccent: "one database",
     howLead:
-      "Two parts build the database — from your own PDFs, or from legal open-access copies found on the web. Two read it: one ranks the materials by activation energy, with the uncertainty of each rank; one sorts them by crystal structure. None redoes work already done, and none deletes your PDFs.",
+      "Two parts build the database — from your own PDFs, or from legal open-access copies found on the web. Three use it: one sorts the materials by crystal and chemical family; one ranks them by activation energy or room-temperature conductivity, with the uncertainty of each rank; one prepares datasets for machine learning. None redoes work already done, and none deletes your PDFs.",
     howCaption:
-      "Parts 1 and 2 write databases of the same form; parts 3 and 4 read either, or both. Each class of part 4 is itself a database, so one class can be ranked alone.",
+      "Parts 1 and 2 write databases of the same form; parts 3 to 5 read either, or both. Each class of part 3 is itself a database, so one class can be ranked alone.",
     howLink: "The method, step by step",
     pipe: {
       in: "in",
@@ -156,8 +158,9 @@ const en = {
       p1: ["1 · Local extraction", "your PDFs, scanned or born-digital", "text, tables, captions, equations; OCR for scanned pages"],
       p2: ["2 · Web scraping", "keywords, across 25 literature services", "search, screen, download the legal copies, extract"],
       db: ["The database", "one CSV per quantity · xlsx · json", "every value with its source"],
-      p3: ["3 · Ranking", "by activation energy, each transport component on its own", "ranked materials · rank intervals · HTML report"],
-      p4: ["4 · Classification", "by crystal-structure type and by structure family", "one database per class"],
+      p3: ["3 · Classification", "by crystal family and by chemical family", "one database per class"],
+      p4: ["4 · Ranking", "by activation energy or conductivity, each mobile ion and transport component on its own", "ranked materials · rank intervals · HTML report"],
+      p5: ["5 · ML datasets", "one family, one property, one mobile ion", "one row per material · every source · a datasheet"],
     },
     exampleEyebrow: "A worked example",
     exampleTitle: "Two papers,",
@@ -192,8 +195,8 @@ const en = {
       ["Accuracy measured, and published", "Precision against hand-checked values and recall against two curated databases, with 95 % intervals — including the numbers that are low."],
       ["An evaluation protocol written before the draw", "The held-out garnet/NASICON evaluation fixes its papers, seed, fields and statistics in advance; a later change is reported as a deviation."],
       ["Every run is recorded", "run_manifest.json keeps the command, settings, version, language model, package versions and the SHA-256 of every file a run left."],
-      ["Legal copies only", "Open-access copies and institutional text-and-data-mining APIs. Papers from shadow libraries are left out of any released dataset."],
-      ["Tested on every platform", "705 automated tests on Python 3.11–3.13 (Linux) and 3.13 (macOS, Windows); the built wheel is installed and run in a clean environment."],
+      ["Legal copies only", "Open-access copies and institutional text-and-data-mining APIs. Shadow libraries are never used."],
+      ["Tested on every platform", "1,312 automated tests on Python 3.11–3.13 (Linux) and 3.13 (macOS, Windows); the built wheel is installed and run in a clean environment."],
       ["Open and citable", "Free software under the GNU AGPL, with CITATION.cff and Zenodo metadata, so a result can be traced to the exact version."],
     ],
     installEyebrow: "Get started",
@@ -293,7 +296,7 @@ const en = {
 export default en;
 export type Dict = typeof en;
 
-/** "{n} tests" + {n: 705} → "705 tests" */
+/** "{n} tests" + {n: 1312} → "1312 tests" */
 export function fmt(s: string, vars: Record<string, string | number>): string {
   return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
 }

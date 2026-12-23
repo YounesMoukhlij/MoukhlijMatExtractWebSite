@@ -1,7 +1,7 @@
-// The worked example of the repository (examples/): two open-access CC BY papers, extracted by
-// MoukhlijMatExtract 1.1.0 with `mme-local extract -i examples/papers --offline` on 2026-11-17.
-// These are the 11 values of examples/expected_values.csv, with the fields the database stores beside them.
-// `note` is the assessment given in examples/README.md — the program's output, not a corrected answer.
+// The worked example of the repository (resources/examples/): two open-access CC BY papers, extracted by
+// MoukhlijMatExtract 1.1.0 + unreleased changes, with `mme-local extract -i resources/examples/papers --offline`, on 2026-12-23.
+// These are the 11 values of resources/examples/expected_values.csv, with the fields the database stores beside them.
+// `note` is the assessment given in resources/examples/README.md — the program's output, not a corrected answer.
 
 export type Paper = { id: string; authors: string; title: string; journal: string; year: number; doi: string };
 
@@ -83,11 +83,11 @@ export const records: DemoRecord[] = [
     sentence: "Table 3. Li-Ion Conductivity σbulk and Activation Energy Ea at 23.5 °C for Li7−3xFexLa3Zr2O12 (x = 0.18 and x = 0.25)",
   },
   {
-    paper: "garnet", property: "σ", material: "Li7La3Zr2O12", value: 0.00138, from: "Text", source: "Text", page: 2,
+    paper: "garnet", property: "σ", material: "Fe-doped Li7La3Zr2O12", value: 0.00138, from: "Text", source: "Text", page: 2,
     component: "bulk", origin: "experimental", attribution: "cited", temperature: "room temperature", confidence: 0.379,
-    needsCheck: "yes: out of range; doped sample; low confidence", link: "proximity",
+    needsCheck: "yes: low confidence", link: "proximity",
     sentence: "Electrochemical impedance spectroscopy (EIS) of Fe-stabilized LLZO reports a Li-ion bulk conductivity of up to 1.38 × 10⁻³ S cm⁻¹ at RT …",
-    note: { verdict: "correct", text: "A value of another work quoted in the introduction is marked cited, not this work." },
+    note: { verdict: "correct", text: "A value of another work quoted in the introduction is marked cited, not this work. The doped sample is kept apart from its parent, LLZO." },
   },
   {
     paper: "argyrodite", property: "Ea", material: "50(0.75Li2S–0.25P2S5)–50LiBH4", value: 0.1658, reportedAs: "16 kJ mol⁻¹",
@@ -142,8 +142,8 @@ export function formulaParts(formula: string): { text: string; sub: boolean }[] 
   return parts;
 }
 
-/** The three commands that take the worked example through extraction, ranking and classification. Kept in a plain
+/** The three commands that take the worked example through extraction, classification and ranking. Kept in a plain
    module, not the client component, so server pages receive the text itself. */
 export const exampleCommands = `mme-local    extract -i "$PWD/papers" -o "$PWD/output/database" --offline
-mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"
-mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"`;
+mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"
+mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"`;

@@ -206,7 +206,7 @@ export function DataTable({
 }) {
   return (
     <div className="overflow-x-auto rounded-[22px] bg-surface shadow-[var(--shadow)]">
-      <table className="w-full min-w-[36rem] border-collapse text-sm">
+      <table className="w-full min-w-[32rem] border-collapse text-sm">
         {caption && <caption className="px-5 pt-4 text-start text-xs text-muted">{caption}</caption>}
         <thead>
           <tr>

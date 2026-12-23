@@ -1,0 +1,855 @@
+% !TeX program = pdflatex
+% ---------------------------------------------------------------------------------------------------------------------
+%  Methodology of MoukhlijMatExtract (MME)
+%  Author: Younes Moukhlij - LS2ME, FPK, Sultan Moulay Slimane University (USMS)
+%
+%  To compile:  pdflatex mme-methodology.tex   (three times, for the contents and the references)
+%               or: latexmk -pdf mme-methodology.tex
+%  On Overleaf: New Project > Upload Project, and give it the .zip as it was downloaded.
+%  The logos of the title page are in logos/. Without that folder the names are printed in their place.
+% ---------------------------------------------------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage{caption}
+\usepackage[version=4]{mhchem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+% --- What to change when the document is updated ---------------------------------------------------------------------
+\newcommand{\mmeversion}{1.1.0}
+\newcommand{\mmestate}{development state of 23 December 2026}
+\newcommand{\docdate}{December 2026}
+
+\hypersetup{
+  pdftitle={Methodology of MoukhlijMatExtract (MME)},
+  pdfauthor={Younes Moukhlij},
+  pdfsubject={Extraction, classification and ranking of ion-transport data from the battery-materials literature},
+}
+
+% --- Style -----------------------------------------------------------------------------------------------------------
+\definecolor{ink}{RGB}{16,24,48}
+\definecolor{accent}{RGB}{31,78,140}
+\definecolor{soft}{RGB}{238,243,250}
+\graphicspath{{logos/}}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\captionsetup{font=small,labelfont={bf,color=accent}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{accent}Methodology of MoukhlijMatExtract}
+\fancyhead[R]{\small LS2ME \textperiodcentered{} FPK \textperiodcentered{} USMS}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Ea}{E_\mathrm{a}}
+\newcommand{\kB}{k_\mathrm{B}}
+\newcommand{\Scm}{\,\mathrm{S\,cm^{-1}}}
+\newcommand{\eV}{\,\mathrm{eV}}
+% \logo{file}{height}{text printed when the file is missing}
+\newcommand{\logo}[3]{\IfFileExists{logos/#1}{\includegraphics[height=#2]{#1}}{\textbf{\large #3}}}
+
+\begin{document}
+
+% =====================================================================================================================
+%  Page 1: title page
+% =====================================================================================================================
+\begin{titlepage}
+\centering
+\begin{minipage}[c]{0.36\textwidth}\centering\logo{usms.png}{1.65cm}{USMS}\end{minipage}\hfill
+\begin{minipage}[c]{0.26\textwidth}\centering\logo{fpk.png}{2.7cm}{FPK}\end{minipage}\hfill
+\begin{minipage}[c]{0.32\textwidth}\centering\logo{ls2me.png}{2.45cm}{LS2ME}\end{minipage}
+
+\vspace{1.1cm}
+{\large\bfseries Sultan Moulay Slimane University (USMS)\par}
+\vspace{0.15cm}
+{\large Multidisciplinary Faculty of Khouribga (FPK)\par}
+\vspace{0.15cm}
+{Laboratory of Materials Science, Mathematics and Environment (LS2ME)\par}
+
+\vspace{1.6cm}
+{\color{accent}\rule{\textwidth}{1.2pt}\par}
+\vspace{0.65cm}
+{\large\scshape Methodology\par}
+\vspace{0.4cm}
+{\fontsize{27}{32}\selectfont\bfseries\color{ink}MoukhlijMatExtract (MME)\par}
+\vspace{0.5cm}
+{\Large Extraction, classification and ranking of ion-transport data\\[2pt]
+from the literature on solid-state battery materials\par}
+\vspace{0.65cm}
+{\color{accent}\rule{\textwidth}{1.2pt}\par}
+
+\vspace{1.4cm}
+{\large\textit{Author}\par}
+\vspace{0.15cm}
+{\Large\bfseries Younes Moukhlij\par}
+\vspace{0.1cm}
+PhD student in solid-state electrolytes, LS2ME, FPK, USMS
+
+\vspace{1.2cm}
+\begin{minipage}[t]{0.48\textwidth}\centering
+{\large\textit{Thesis supervisor}\par}
+\vspace{0.15cm}
+{\large\bfseries Prof.\ Abdellatif Hasnaoui\par}
+\vspace{0.1cm}
+{\small LS2ME, Multidisciplinary Faculty of Khouribga,\\ Sultan Moulay Slimane University\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+{\large\textit{Thesis co-supervisor}\par}
+\vspace{0.15cm}
+{\large\bfseries Hayat Haouas\par}
+\vspace{0.1cm}
+{\small LIMSET,\\ Mohammed VI Polytechnic University (UM6P)\par}
+\end{minipage}
+
+\vfill
+{MME \mmeversion{}, \mmestate\par}
+\vspace{0.15cm}
+{Khouribga, Morocco \textperiodcentered{} \docdate\par}
+\end{titlepage}
+
+% =====================================================================================================================
+%  Page 2: table of contents
+% =====================================================================================================================
+\setcounter{page}{2}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+% less space above each section than the default, so that the contents hold on one page
+\makeatletter
+\patchcmd{\l@section}{1.0em}{0.2em}{}{}
+\makeatother
+\tableofcontents
+\endgroup
+\clearpage
+
+% =====================================================================================================================
+\section{Introduction}
+\subsection{The problem}
+Thousands of papers report how fast ions move through solid electrolytes, cathodes and anodes. Each reports it in its
+own words, units and table layout, so comparing materials across the literature by hand takes weeks and is hard to
+repeat. MoukhlijMatExtract (MME) reads these papers and builds a database of four transport quantities:
+
+\begin{itemize}
+  \item the activation energy $\Ea$ of ion transport, in eV;
+  \item the ionic conductivity $\sigma$, in $\mathrm{S\,cm^{-1}}$;
+  \item the electronic conductivity, in $\mathrm{S\,cm^{-1}}$;
+  \item the diffusion coefficient $D$, in $\mathrm{cm^2\,s^{-1}}$.
+\end{itemize}
+
+It then classifies the materials by structure, ranks them, exports datasets for machine learning, and measures its own
+accuracy against values checked by a person.
+
+\subsection{The physical quantity behind the ranking}
+Ion conduction in a solid is thermally activated. Over the range where a conductor follows the Arrhenius law,
+\begin{equation}
+  \sigma(T)\,T = A\,\exp\!\left(-\frac{\Ea}{\kB T}\right),
+  \qquad
+  \ln(\sigma T) = \ln A - \frac{\Ea}{\kB}\,\frac{1}{T},
+  \label{eq:arrhenius}
+\end{equation}
+where $A$ is a prefactor and $\kB = 8.617333\times10^{-5}\eV\,\mathrm{K^{-1}}$. The activation energy is the slope of
+the plot of $\ln(\sigma T)$ against $1/T$. Some papers plot $\ln\sigma$ instead, which gives an energy a few hundredths
+of an eV lower at usual temperatures. MME keeps the convention of the paper, and tests both when it checks a value
+(Section~\ref{sec:arrhenius}).
+
+\subsection{Principles of the method}
+\begin{description}[leftmargin=0pt,itemsep=3pt]
+  \item[Rules, not a language model.] The extraction uses explicit rules, the grammatical analysis of spaCy
+    \cite{spacy} and the chemistry of pymatgen \cite{pymatgen}. It runs on a personal computer and calls no cloud
+    service or large language model. The same files, version and language model give the same values.
+  \item[Every value keeps its source.] The page, section, sentence, table cell or caption is stored beside the number.
+  \item[What is assumed is said.] When a paper does not state a condition, the likeliest answer is stored and marked
+    \code{assumed}, with the reason.
+  \item[Doubt is flagged, never hidden.] A doubtful value is marked and kept. It is not deleted.
+  \item[Like is compared with like.] Mobile ions, transport components and kinds of energy are never mixed.
+  \item[Legal copies only.] Papers come from the user's own files or from lawful open copies.
+\end{description}
+
+\subsection{Scope}
+MME covers three domains, each with its own search, database and ranking criteria: solid electrolytes, cathodes and
+anodes. The extraction rules were written and measured on electrolyte papers. A database of electrode materials should
+therefore be sampled and checked before it is relied on.
+
+% =====================================================================================================================
+\section{Overview of the workflow}
+\label{sec:overview}
+The program has five parts and an evaluation tool (Figure~\ref{fig:workflow}, Table~\ref{tab:parts}). Parts 1 and 2
+write databases of the same form. Part 3 gives every material its families, which parts 4 and 5 use.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=accent,fill=soft,rounded corners=3pt,align=center,minimum height=1.25cm,text width=2.75cm},
+  data/.style={draw=ink,very thick,fill=white,rounded corners=3pt,align=center,minimum height=1.6cm,text width=2.6cm},
+  check/.style={draw=ink!60,dashed,rounded corners=3pt,align=center,minimum height=1.0cm,text width=3.3cm},
+  arr/.style={-{Stealth[length=2.4mm]},thick,draw=ink!75}]
+  \node[box] (local) {\textbf{1. Local}\\\textbf{extraction}\\your PDFs};
+  \node[box,below=1.0cm of local] (web) {\textbf{2. Web}\\\textbf{scraping}\\legal open copies};
+  \node[data] (db) at ($(local)!0.5!(web)+(4.0,0)$) {\textbf{Database}\\linked tables,\\every value with\\its source};
+  \node[box,right=1.2cm of db] (classify) {\textbf{3. Classification}\\crystal and chemical\\families};
+  \node[box,above right=0.15cm and 0.95cm of classify.east,anchor=west,yshift=0.75cm,text width=2.35cm] (rank)
+    {\textbf{4. Ranking}\\with intervals};
+  \node[box,below right=0.15cm and 0.95cm of classify.east,anchor=west,yshift=-0.75cm,text width=2.35cm] (ml)
+    {\textbf{5. ML datasets}\\one row per\\material};
+  \node[check,above=0.65cm of db] (verify) {Check by hand\\(Verify tab)};
+  \node[check,below=0.65cm of db] (eval) {Evaluation\\(precision, recall, F1)};
+  \draw[arr] (local.east) -- (db.west |- local.east) -- ([yshift=4mm]db.west);
+  \draw[arr] (web.east) -- (db.west |- web.east) -- ([yshift=-4mm]db.west);
+  \draw[arr] (db) -- (classify);
+  \draw[arr] (classify.east) -- (rank.west);
+  \draw[arr] (classify.east) -- (ml.west);
+  \draw[arr,<->] (db) -- (verify);
+  \draw[arr] (db) -- (eval);
+\end{tikzpicture}
+\caption{The workflow of MME. The ranking and the datasets also read the values of the database directly; the
+classification adds the families of the materials.}
+\label{fig:workflow}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\caption{The parts of MME, with the command of each. Every part also has a window.}
+\label{tab:parts}
+\begin{tabularx}{\textwidth}{@{}P{3.1cm}P{3.1cm}YY@{}}
+\toprule
+Part & Command & Reads & Writes \\
+\midrule
+1. Local extraction & \code{mme-local} & the user's PDFs & a database \\
+2. Web scraping & \code{mme-dois}, \code{mme-web} & keywords and DOIs & legal copies, then a database \\
+3. Classification & \code{mme-classify} & one or more databases & the families of every material \\
+4. Ranking & \code{mme-rank} & databases and families & ranked materials, HTML report \\
+5. ML datasets & \code{mme-ml-export} & a family or a database & a dataset with its datasheet \\
+Evaluation & \code{mme-eval} & a database and a person's checks & precision, recall, F1, agreement \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================================================================
+\section{Building the corpus}
+\label{sec:corpus}
+\subsection{The job file}
+A search is described by a job file: queries, years, sources, screening words, download folder and domain. There is
+one job for each domain, twenty for the families of solid electrolytes (garnet, NASICON, argyrodite, halide and
+others), and one that joins garnet and NASICON. Each job has its own search record and its own database.
+
+\subsection{Search}
+Every query is sent to up to 25 literature services: OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, OpenAIRE,
+DOAJ, CORE, Springer Nature, J-STAGE, DataCite, Zenodo, figshare, OSF, PLOS, BASE, Dimensions, The Lens, Scopus, Web of
+Science, IEEE Xplore, NASA ADS, NASA NTRS, LA Referencia and theses.fr. A service that needs a key is skipped until the
+user has one. Three further routes widen the search:
+\begin{itemize}
+  \item \textbf{Full-text search.} OpenAlex returns the works whose full text holds given phrases, such as
+    \emph{activation energy} and \emph{ionic conductivity}, even when the abstract mentions neither.
+  \item \textbf{Lists of DOIs}, collected from the same keywords or given by the user.
+  \item \textbf{Citation snowballing} (optional): the papers cited by those already kept, and the papers citing them.
+\end{itemize}
+Records of the same paper are merged by DOI. A preprint and its journal version count as one paper.
+
+\subsection{Screening}
+Each paper is scored on its title and abstract. Let $\mathcal{T}$, $\mathcal{P}$ and $\mathcal{X}$ be the topic,
+property and excluded words of the job. The score is
+\begin{equation}
+  S = \sum_{w\in\mathcal{T}\cup\mathcal{P}} s(w) \;-\; 3\,\bigl|\{w\in\mathcal{X}: w \text{ found}\}\bigr|,
+  \qquad
+  s(w)=\begin{cases}2 & w \text{ in the title,}\\ 1 & w \text{ in the abstract only,}\\ 0 & \text{otherwise.}\end{cases}
+  \label{eq:screen}
+\end{equation}
+A paper is proposed when $S \geq S_{\min}$ (2 in the supplied jobs), when at least one topic word and one property word
+are found, when it is not retracted, and when a legal copy is known. A paper found by full-text search counts as having
+the property words. Every decision is recorded with the words that made it.
+
+\subsection{Review assisted by a model}
+The user can review the proposals. After ten decisions made by hand, with at least three acceptances and three
+refusals, a logistic regression on the words and word pairs of the title and abstract estimates how likely each
+remaining paper is to be accepted. The most uncertain papers are shown first, because deciding them teaches the model
+most. Its accuracy is measured by five-fold cross-validation on the user's own decisions. The model orders the list; it
+never decides.
+
+\subsection{Download}
+\label{sec:download}
+For each accepted paper, up to 20 lawful sources are tried in order: publisher interfaces for text and data mining,
+open-access links, arXiv, institutional and subject repositories, preprint servers, and archived copies of papers under
+a Creative Commons licence. A file is kept only if it is a readable PDF whose first pages carry the title of the paper.
+The rules on access are strict:
+\begin{itemize}
+  \item \code{robots.txt} and the rate limits of each service are respected, and a refusal is never bypassed;
+  \item shadow libraries are never used;
+  \item a record beside each PDF keeps its source, address, licence, retrieval date and SHA-256 checksum.
+\end{itemize}
+
+% =====================================================================================================================
+\section{Reading a paper}
+\subsection{Text}
+The text of a PDF is read in reading order, page by page, and divided into sections. A page that yields fewer than 50
+characters is treated as a scan: it is rendered at 400\,dpi, denoised, sharpened and read by optical character
+recognition (Tesseract). Sentences are split and parsed with spaCy. The language model used is recorded for each paper,
+because another model can split sentences differently.
+
+\subsection{The publisher's XML}
+For open-access papers, the full text in XML (JATS format) is retrieved from Europe PMC when it exists, and read
+instead of the text of the PDF. The XML states what a PDF only suggests: which digits are superscripts, which numbers
+are citations, and where the rows and columns of a table lie. The PDF still provides the page of each value.
+
+\subsection{Tables and captions}
+Two kinds of tables are read: those drawn with ruling lines, and those without, found under their caption by the
+alignment of their columns. Headers on two lines are joined, and units in brackets or after a slash are recognised. A
+row takes its material from a column of formulas or, in a table of a composition series, from its value of $x$.
+Captions of figures are read as text. The points of a plot are not read automatically (see
+Section~\ref{sec:digitize}).
+
+\subsection{Units}
+Values are converted to one unit per quantity, and the original form is kept.
+\begin{table}[!htb]
+\centering\small
+\caption{Units read, and the unit stored.}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}YP{2.6cm}@{}}
+\toprule
+Quantity & Units read & Stored in \\
+\midrule
+Activation energy & eV, meV, $\mathrm{kJ\,mol^{-1}}$, $\mathrm{kcal\,mol^{-1}}$ & eV per ion \\
+Conductivities & S, mS, \textmu S per cm or per m; $\Omega^{-1}\,\mathrm{cm^{-1}}$; $\mathrm{mho\,cm^{-1}}$ &
+  $\mathrm{S\,cm^{-1}}$ \\
+Diffusion coefficient & $\mathrm{cm^2\,s^{-1}}$, $\mathrm{m^2\,s^{-1}}$ & $\mathrm{cm^2\,s^{-1}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================================================================
+\section{Tying a value to its material}
+\label{sec:material}
+This is the hardest step, and the main source of errors (Section~\ref{sec:results}).
+
+\subsection{Recognising a material}
+Formulas and common names (LLZO, LATP, LGPS and others) are converted to one spelling per composition, so
+\ce{Li6PS5Cl} and \ce{Li12P2S10Cl2} are the same material. Three cases need care:
+\begin{description}[leftmargin=0pt,itemsep=3pt]
+  \item[Composition series.] A formula with a variable, such as \ce{Li_{7-3$x$}Fe_{$x$}La3Zr2O12}, is resolved to one
+    member when $x$ is given: in the sentence, in the one before, in a table column, or pages later if the paper has
+    named only one series that this $x$ fits. Otherwise the series is kept as written.
+  \item[Doped samples.] ``Ta-doped LLZO'' is a material of its own, stored as \emph{Ta-doped} \ce{Li7La3Zr2O12} and
+    never counted with its parent. An amount written before the dopant (``12.5\% Zr-doped'') is part of the name. When
+    the paper does not give the amount, the material is marked \emph{dopant amount not stated}.
+  \item[Roles that are never the sample.] The electrode of a cell, a reagent, a filler or the salt of a polymer
+    electrolyte takes no value. A value left without a material is kept apart, in \code{unassigned\_values.csv}.
+\end{description}
+
+\subsection{Choosing the material of a value}
+The material is looked for from the value outwards, and the column \code{material\_link} records how it was found
+(Table~\ref{tab:links}).
+\begin{table}[!htb]
+\centering\small
+\caption{How a value is tied to its material. The last two links rest on context and are the least reliable.}
+\label{tab:links}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}Y@{}}
+\toprule
+\code{material\_link} & The material comes from \\
+\midrule
+\code{table\_row} & the row of the table \\
+\code{apposition} & the words next to the value: ``0.31 eV (LLZO)'' \\
+\code{named\_with\_quantity} & the name given with the quantity: ``the activation energy of LLZO is \ldots'' \\
+\code{list\_alignment} & two lists paired in order: ``A, B and C \ldots{} 0.6, 1.2 and 1.5 eV, respectively'' \\
+\code{dependency\_parse} & the material closest in the grammatical tree of the sentence \\
+\code{proximity} & the only, or the nearest, material of the sentence \\
+\code{paper\_series} & a series named earlier in the paper, resolved with $x$ \\
+\code{previous\_sentence} & one of the two sentences before, when the sentence refers back to it \\
+\code{paragraph\_topic} & the material that leads the three sentences before (activation energies only) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================================================================
+\section{Describing what a value means}
+\label{sec:context}
+A number can only be compared with another when both describe the same thing. Each transport value therefore carries the
+context below.
+
+\subsection{Kind of energy}
+Papers use the words ``activation energy'' for different quantities. MME labels each one (Table~\ref{tab:kinds}) from
+the clause of the value first, then from the method named just before it, then from the single method of the paper.
+\begin{table}[!htb]
+\centering\small
+\caption{The kinds of energy. The kinds of the last row are not of ion migration and are left out of the ranking.}
+\label{tab:kinds}
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}Y@{}}
+\toprule
+\code{energy\_kind} & Meaning \\
+\midrule
+\code{arrhenius} & slope of long-range transport: impedance, molecular dynamics, PFG-NMR, tracer diffusion \\
+\code{migration\_barrier} & static barrier of one hop (nudged elastic band) \\
+\code{bvse} & percolation barrier of a bond-valence site-energy map \\
+\code{local\_hop} & local motion seen by NMR relaxation or quasi-elastic scattering \\
+\code{vtf} & pseudo-activation energy of a Vogel--Tammann--Fulcher fit \\
+\code{unspecified} & the paper does not say enough to tell \\
+\code{rotation}, \code{reaction}, \code{charge\_transfer}, \code{electron\_transfer} & another process than ion
+  migration \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A static barrier leaves out the energy to form the mobile defect. It is usually lower than the Arrhenius activation
+energy of the same material, so the two must not be ranked together.
+
+\subsection{Other fields}
+\begin{itemize}
+  \item \textbf{Transport component:} bulk, grain boundary, total or surface.
+  \item \textbf{Origin:} experimental or simulation.
+  \item \textbf{Attribution:} the paper's own result, or a value it cites.
+  \item \textbf{Mobile ion:} \ce{Li+}, \ce{Na+}, \ce{K+}, \ce{Ag+}, \ce{Mg^{2+}}, \ce{O^{2-}}, \ce{F-} and others, or
+    electrons.
+  \item \textbf{Conditions:} temperature (K) and pressure (GPa). Processing temperatures are not conditions.
+  \item \textbf{Structure:} crystal system, family, polymorph and space group, when known.
+\end{itemize}
+
+\subsection{Stated, inferred or assumed}
+Each field is looked for in the sentence of the value, then in the sentences before it, the caption or table it points
+to, and the methods of the paper. The column \code{basis} records the level at which it was found. If the paper is
+silent, the likeliest value is stored and marked \code{assumed}; for example, a conductivity measured on a pellet is
+taken as the total. The column \code{n\_assumed} counts such fields.
+
+These defaults are frequent. On 208 papers on solid electrolytes, 72\,\% of the temperatures, 91\,\% of the transport
+components, 99\,\% of the pressures and 23\,\% of the origins of the activation energies were assumed. A conclusion
+about one component should therefore be drawn from the values whose \code{basis} is not \code{assumed}.
+
+% =====================================================================================================================
+\section{Quality control}
+\label{sec:quality}
+\subsection{Confidence score}
+\label{sec:confidence}
+Each value has a heuristic score between 0.01 and 0.99. It is \emph{not} a calibrated probability. For a value read
+from text or a caption, the starting score is
+\begin{equation}
+  c_0 = 0.50 + \underbrace{0.25}_{\text{caption}} + \underbrace{0.20}_{\substack{\text{results, abstract}\\
+  \text{or conclusion}}} + \underbrace{0.15}_{\substack{\text{words of a result}\\ \text{(``measured'')}}}
+  - \underbrace{0.35}_{\substack{\text{words of a citation}\\ \text{(``reported'')}}}
+  - \underbrace{0.10}_{\text{supplement}},
+\end{equation}
+where each term counts only when its condition holds. Text outside the article itself, such as a publisher's notice,
+loses 0.30. A table cell starts from 0.90. The score then rises when the paper
+supports the value elsewhere:
+\begin{equation}
+  c = \min\Bigl(0.99,\; c_0 + \min\bigl(0.15,\,0.05\log_2(n+1)\bigr)\,[n>1] + 0.10\,a + 0.10\,\ell\Bigr),
+\end{equation}
+where $n$ is the number of times the value appears, $a=1$ if the abstract or conclusion states it too, and $\ell=1$ if
+an explicit link ties it to its material.
+
+\subsection{Plausibility and values to check}
+The column \code{plausibility} marks a value outside the range known for ion conductors
+(Table~\ref{tab:ranges}), carried by electrons, or of a material that does not belong to the domain, such as an
+electrode in an electrolyte database. The ranking leaves such values out unless asked.
+\begin{table}[!htb]
+\centering\small
+\caption{Ranges outside which a value is marked for checking.}
+\label{tab:ranges}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Lowest & Highest \\
+\midrule
+Activation energy & $0.05\eV$ & $1.5\eV$ \\
+Ionic conductivity & $10^{-12}\Scm$ & $10^{-1}\Scm$ \\
+Electronic conductivity & $10^{-14}\Scm$ & $10^{4}\Scm$ \\
+Diffusion coefficient & $10^{-16}\,\mathrm{cm^2\,s^{-1}}$ & $10^{-3}\,\mathrm{cm^2\,s^{-1}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The column \code{needs\_check} points at the values most worth a person's attention, with the reasons: out of range,
+unusual formula, doped sample, material from another sentence, text of a table, or confidence below 0.4. A flag is not a
+verdict: a flagged value is often right, and an unflagged one can be wrong.
+
+\subsection{Arrhenius cross-check}
+\label{sec:arrhenius}
+When a paper gives conductivities of a material at several temperatures at least 20\,K apart, they yield an activation
+energy of their own. With $x_i=1/T_i$, both conventions of Equation~\eqref{eq:arrhenius} are fitted by least squares:
+\begin{equation}
+  E_\mathrm{fit} = -\kB\,\frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2},
+  \qquad y_i=\ln(\sigma_i T_i)\ \text{ or }\ y_i=\ln\sigma_i .
+\end{equation}
+The reported value $E_\mathrm{rep}$ is \emph{consistent} when the closer fit satisfies
+\begin{equation}
+  |E_\mathrm{fit}-E_\mathrm{rep}| \le \max\bigl(0.05\eV,\;0.20\,E_\mathrm{rep}\bigr).
+\end{equation}
+Otherwise it is marked for checking. Cited values are not tested. In November 2026, 11 values of the web database could
+be tested and 6 were inconsistent. One was a NASICON value read as 2.4\,eV, where the conductivities of the paper give
+0.30\,eV.
+
+\subsection{Comparison between papers}
+A value is also set against what other papers report for the same composition, ion, component, origin and kind of
+energy, and the same phase when both state it. Conductivities and diffusion coefficients are compared near room
+temperature, on a logarithmic scale. Let $m$ be the median of the other papers, each counted once through its own
+median, and MAD their median absolute deviation. With at least three other papers, a value $v$ is \emph{far} when
+\begin{equation}
+  |v-m| > \max\bigl(f,\; 3\times 1.4826\,\mathrm{MAD}\bigr),
+  \qquad f = 0.15\eV\ \text{ or }\ 1\ \text{decade}.
+\end{equation}
+Far does not mean wrong: a denser or purer sample may well be far. Nothing is removed because of this test.
+
+\subsection{Checking by hand}
+In the \emph{Verify} tab, each value is shown beside the page it was read from, with its sentence marked. The person
+accepts it, rejects it or corrects it. These verdicts are stored outside the database, so rebuilding the database never
+loses them. The ranking and the ML datasets use those of the activation energies: a rejected value takes no part, and a
+corrected one takes part as corrected.
+
+\subsection{Values given only as a plot}
+\label{sec:digitize}
+Many papers give an activation energy only as the slope of an Arrhenius plot. The user can digitise it: two ticks of
+each axis are clicked, then at least three points of one sample. The slope gives $\Ea$, and its standard error is
+\begin{equation}
+  s(\Ea)=\kB\sqrt{\frac{1}{n-2}\,\frac{\sum_i (y_i-\hat{y}_i)^2}{\sum_i (x_i-\bar{x})^2}} .
+\end{equation}
+This error is the scatter of the points around the line, not the accuracy of the clicks. The ranking uses a digitised
+value only where the paper prints none for that material.
+
+% =====================================================================================================================
+\section{Classification of the materials}
+\label{sec:classification}
+Each material is classified twice: by \textbf{crystal family} (garnet, NASICON, argyrodite, LGPS-type, perovskite,
+layered, spinel, olivine and others) and by \textbf{chemical family} after its anions (oxide, sulfide, selenide,
+halide, oxyhalide, nitride, phosphide, hydride, or element and alloy).
+
+\subsection{Crystal family}
+The first rule that answers decides, and the result says which one it was:
+\begin{enumerate}
+  \item the composition, where it leaves no doubt (\ce{Li7La3Zr2O12} is a garnet);
+  \item a composition series, taken at its nominal value;
+  \item the family stated by the most papers, if at least a third of the material's papers state it;
+  \item a glassy state, if most of its papers state it;
+  \item the family of its composition type (\ce{Li3PS4} is a thio-LISICON, \ce{Li3YCl6} is of the \ce{Li3MX6} type);
+  \item a family or state given by fewer of its papers;
+  \item the family of its doped or substituted analogues, when at least two thirds of them agree;
+  \item otherwise, \emph{no known crystal family}, with the reason.
+\end{enumerate}
+
+\subsection{Check against measured structures}
+On request, each material is looked up in Materials Project \cite{mp}, then in the user's own CIF files, ICSD, MPDS (the
+last two with a licence) and the Crystallography Open Database. Only \emph{measured} structures count as evidence. For a
+doped composition, the nearest parent compound is used. The structure found is compared with a reference structure of
+each family by the structure matcher of pymatgen. A family given by the papers is never replaced: a disagreement is
+reported for a person to settle. A material without a family takes the one found.
+
+On the web database (4,918 materials, Materials Project alone), 543 materials had a measured structure of a known
+family: 171 through their own entry and 372 through their parent compound. Of these 372, 337 already had a family from the
+classification, and it was the same in every case.
+
+\subsection{Output}
+The materials of each family are written as a database of their own, so one family can be ranked alone. The clean,
+comparable values are also sorted by property, mobile ion, component and origin.
+
+% =====================================================================================================================
+\section{Ranking}
+\label{sec:ranking}
+\subsection{What is compared}
+There is one ranking for each mobile ion and each transport component: a bulk \ce{Li+} activation energy is compared
+only with bulk \ce{Li+} activation energies. Values are grouped by composition, and a paper present in several
+databases counts once. Filters restrict the ranking to one origin, attribution, kind of energy, family, element or
+confidence. The ranking can use two quantities:
+\begin{itemize}
+  \item the \textbf{activation energy}, the lowest first;
+  \item the \textbf{ionic conductivity at room temperature} (20--30\,\textcelsius), the highest first, on a logarithmic
+    scale. A conductivity quoted without a temperature is taken at room temperature and marked so. It can be left out.
+\end{itemize}
+
+\subsection{One value for each material}
+By default (\emph{consensus} policy), a material is represented by the median of its values, weighted by their
+confidence. With the values sorted, $v_1\le\dots\le v_n$, and weights $c_i$,
+\begin{equation}
+  \tilde{v} = v_k, \qquad k=\min\Bigl\{j:\ \sum_{i\le j} c_i > \tfrac{1}{2}\sum_{i=1}^{n} c_i\Bigr\},
+\end{equation}
+or the mean of the two neighbouring values when exactly half of the weight is reached between them. One outlier does not
+decide. The \emph{optimistic} policy takes the best value, and the \emph{conservative} policy the worst.
+
+\subsection{Classes}
+\begin{table}[!htb]
+\centering\small
+\caption{Default classes for solid electrolytes. They are held in a file that a study can replace.}
+\label{tab:classes}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Class & Activation energy & Conductivity at room temperature \\
+\midrule
+Superionic & $\Ea < 0.25\eV$ & $\sigma \ge 10^{-3}\Scm$ \\
+Performant & $0.25 \le \Ea < 0.30\eV$ & $10^{-4} \le \sigma < 10^{-3}\Scm$ \\
+Acceptable & $0.30 \le \Ea < 0.40\eV$ & $10^{-5} \le \sigma < 10^{-4}\Scm$ \\
+Rejected & $\Ea \ge 0.40\eV$ & $\sigma < 10^{-5}\Scm$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+For cathodes and anodes, the limits are 0.30 and 0.50\,eV (low, moderate and high barrier). These are starting points,
+not criteria from the literature: a study should set and justify its own. A material within 0.01\,eV, or 0.1 decade, of a
+limit is marked \emph{borderline}.
+
+\subsection{Uncertainty of a rank}
+The values of every material are resampled with replacement 1,000 times \cite{efron}, with a fixed seed, and the
+materials are ranked again each time. Two figures result: the 95\,\% interval of the rank (the 2.5th to the 97.5th
+percentile), and the share of resamplings that place the material in the top ten.
+
+A material with a single value has no spread of its own, so its interval shows only how the others move. The
+\emph{evidence tier} makes this visible: A for three values or more from at least two papers, B for two values or more,
+C for a single value. The interval and the tier should be read together.
+
+% =====================================================================================================================
+\section{Datasets for machine learning}
+A dataset is defined by a family, a property, a transport component, an origin and a mobile ion. By default it keeps the
+papers' own results, the Arrhenius activation energies and the values that are not flagged, and there is one dataset per
+mobile ion. Each dataset contains:
+\begin{itemize}
+  \item \code{dataset.csv}: one row per material, with the median of its values as the target (also its $\log_{10}$ for
+    conductivities and diffusion coefficients), the spread, and the numbers of values and papers;
+  \item \code{values.csv}: every value kept, with its paper, page and sentence;
+  \item \code{excluded.csv}: every value left out, with the reason;
+  \item a datasheet, and the settings that reproduce the dataset.
+\end{itemize}
+The column \code{group} holds the crystal family. Training and test sets should be split by group or by material, never
+by row: two rows of the same material in both sets would inflate the score.
+
+% =====================================================================================================================
+\section{Evaluation of the accuracy}
+\label{sec:evaluation}
+\subsection{Annotation and scores}
+Papers are drawn at random, with a fixed seed, among all the papers of a database, including those that gave no value.
+A person marks each extracted value as correct, partly correct or wrong, and adds the values that were missed. Let TP
+be the values marked correct, FP those marked partly correct or wrong, and FN those partly correct or missed. Then
+\begin{equation}
+  P=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
+  R=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
+  F_1=\frac{2PR}{P+R},\qquad
+  \text{accuracy}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}+\mathrm{FN}} .
+\end{equation}
+Each score has a 95\,\% bootstrap interval from 2,000 resamplings of the \emph{papers}, because the values of one paper
+are not independent. The scores are also given field by field: number, material, component, origin, and the rest.
+
+The agreement of two annotators is measured by Cohen's kappa \cite{cohen},
+$\kappa = (p_\mathrm{o}-p_\mathrm{e})/(1-p_\mathrm{e})$, where $p_\mathrm{o}$ is the observed agreement and
+$p_\mathrm{e}$ the agreement expected by chance.
+
+Another tool, or a newer version of MME, can be scored on the same papers. Two values are then equal within 1\,\% or
+0.002\,eV for activation energies, and within 2\,\% on a logarithmic scale for the other quantities. A baseline built
+on ChemDataExtractor~2 \cite{cde} is supplied, and compared by a paired bootstrap.
+
+\subsection{Protocol of the garnet and NASICON study}
+\label{sec:protocol}
+The protocol was written on 14 November 2026, before any of its papers was drawn. It fixes:
+\begin{itemize}
+  \item the sample: 60 papers, seed 20261114, extended to 90 if they give fewer than 96 activation energies;
+  \item the annotators: the author for every paper, and a colleague not involved in the code for 12 of them;
+  \item the scores, per property and per field, and the comparison with the baseline;
+  \item what the result may support, decided in advance (Table~\ref{tab:claims}).
+\end{itemize}
+Changes made since then are listed in the protocol. They were made before any paper was annotated.
+\begin{table}[!htb]
+\centering\small
+\caption{Use of the data, decided before the measurement, according to the lower bound of the 95\,\% interval for fully
+correct activation energies.}
+\label{tab:claims}
+\begin{tabularx}{\textwidth}{@{}P{2.6cm}Y@{}}
+\toprule
+Lower bound & What the study may claim \\
+\midrule
+80\,\% or more & the extracted values can be ranked directly \\
+50 to 80\,\% & the extraction finds candidates; every ranked value is checked by hand first \\
+below 50\,\% & the extraction is a search aid; the ranking uses checked values only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Results so far}
+\label{sec:results}
+\textbf{Precision.} One person judged every activation energy that the ranking would use in 40 random papers, twice, on
+two different sets (November 2026). A value is \emph{fully correct} only if the number, the material, the origin with
+its attribution and component, the kind of energy, and the status of candidate electrolyte are all right. The judgements
+behind Table~\ref{tab:precision} were not kept with the project, so these figures are an indication until the
+evaluation of Section~\ref{sec:protocol} replaces them.
+\begin{table}[!htb]
+\centering\small
+\caption{First measurement of the precision for activation energies, with 95\,\% intervals.}
+\label{tab:precision}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Round & Values & Fully correct & If the doubtful cases are right \\
+\midrule
+F & 76 & 37\,\% (27--48\,\%) & 62\,\% (51--72\,\%) \\
+G, after correcting what F showed & 82 & 41\,\% (31--52\,\%) & 57\,\% (47--67\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The number itself was read correctly in 95\,\% of 80 values of an earlier round. Most errors lie in \emph{what the
+number is a value of}: a doped sample stored as its parent, a composite stored as its ceramic, or another member of a
+series. The handling of doped samples in Section~\ref{sec:material} was changed after this measurement, and its effect
+has not been measured yet.
+
+\textbf{Recall.} The entries of two curated databases of lithium electrolytes were looked for in the values extracted
+from the same papers (Table~\ref{tab:recall}, 8 November 2026).
+\begin{table}[!htb]
+\centering\small
+\caption{Recall against curated databases.}
+\label{tab:recall}
+\begin{tabularx}{\textwidth}{@{}Yrrrrr@{}}
+\toprule
+Database & Papers & Entries & Material & \shortstack[r]{Material, value\\within 0.1 decade} &
+  \shortstack[r]{Material, value\\within 2\,\%} \\
+\midrule
+OBELiX \cite{obelix} & 27 & 64 & 35.9\,\% & 12.5\,\% & 9.4\,\% \\
+Liverpool Ionics Dataset \cite{liverpool} & 11 & 48 & 50.0\,\% & 6.2\,\% & 2.1\,\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These figures are low. About 40\,\% of the entries (47 of 112) are printed nowhere as numbers, because the curators
+read them off plots. Other causes are compositions named differently in the paper, tables that lose their layout, and
+the small number of papers with a legal open copy.
+
+\subsection{Consequence for the use of the data}
+Values that support a published conclusion must be checked by a person. The ranking can be restricted to checked values
+(\code{-{}-verified-only}), and every table gives the number of checked values of each material.
+
+% =====================================================================================================================
+\section{Worked example}
+Two open-access papers are supplied with the program: a garnet study \cite{wagner} and an argyrodite study
+\cite{sakuda}. MME extracts eleven values from them (Table~\ref{tab:example}), and an automated test verifies that they
+do not change by accident. The table shows the output of the program, errors included.
+\begin{table}[!htb]
+\centering\small
+\caption{The eleven values extracted from the two example papers. $x=50$ stands for
+\ce{50(0.75Li2S*0.25P2S5)*50LiBH4}. Conductivities in $\mathrm{S\,cm^{-1}}$.}
+\label{tab:example}
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}llclY@{}}
+\toprule
+Material & Quantity & Value & Page & Attribution & Remark \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Garnet paper \cite{wagner}}} \\
+\ce{Li_{6.46}La3Zr2Fe_{0.18}O12} & $\Ea$ & 0.29 eV & 7 & this work & table row \\
+\ce{Li_{6.25}La3Zr2Fe_{0.25}O12} & $\Ea$ & 0.28 eV & 7 & this work & table row \\
+\ce{Li7La3Zr2O12} & $\Ea$ & 0.29 eV & 6 & this work & \textbf{wrong material}, flagged \\
+\ce{Li_{6.46}La3Zr2Fe_{0.18}O12} & $\sigma$ & $9.35\times10^{-4}$ & 7 & this work & table row \\
+\ce{Li_{6.25}La3Zr2Fe_{0.25}O12} & $\sigma$ & $1.38\times10^{-3}$ & 7 & this work & table row \\
+Fe-doped \ce{Li7La3Zr2O12} & $\sigma$ & $1.38\times10^{-3}$ & 2 & cited & flagged, low confidence \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Argyrodite paper \cite{sakuda}}} \\
+$x=50$ & $\Ea$ & 0.166 eV & 3 & this work & printed as $16\,\mathrm{kJ\,mol^{-1}}$ \\
+$x=50$ & $\sigma$ & $1.9\times10^{-3}$ & 5 & this work & \\
+$x=50$ & $\sigma$ & $1.8\times10^{-3}$ & 5 & this work & \\
+\ce{LiBH4} & $\sigma$ & $1.8\times10^{-3}$ & 3 & this work & \textbf{wrong material}, not flagged \\
+\ce{LiI} & $\sigma$ & $1.0\times10^{-3}$ & 1 & cited & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two values go to the wrong material. One is given to \ce{LiBH4}, the formula nearest to it in the sentence, instead of
+the sample with $x=50$. The other is given to the parent compound instead of the Fe-substituted samples. Only the second
+is flagged, which shows why an unflagged value still needs to be checked.
+
+% =====================================================================================================================
+\section{Reproducibility}
+Each run adds an entry to \code{run\_manifest.json} in its results folder. The entry holds the command and settings, the
+version of MME (and the commit, when run from the source code), the language model, the versions of Python, Tesseract and
+the packages, and the number of rows and SHA-256 checksum of every file written. The table of papers records the source,
+licence, retrieval date and checksum of each PDF, and the version that read it. The draws and resamplings use fixed
+seeds, and \code{requirements.lock} fixes the exact environment.
+
+To reproduce a database from the same PDFs:
+\begin{quote}\small\begin{minipage}{\linewidth}
+\code{pip install moukhlijmatextract==<version of the manifest>}\\
+\code{python -m spacy download en\_core\_web\_sm}\\
+\code{mme-local -{}-input <PDFs> -{}-output <folder> -{}-offline -{}-domain electrolyte}\\
+\code{mme-classify -{}-source <folder>}\\
+\code{mme-rank -{}-source <folder> -{}-kind arrhenius -{}-origin experimental}
+\end{minipage}\end{quote}
+The values are the same, although the order of the rows depends on the number of PDFs read at once. Downloads cannot be
+repeated exactly, because open copies appear and disappear. The record of the search and the job file should therefore be
+deposited with a published dataset.
+
+The software has 1,312 automated tests. They are set to run at each change on Linux (Python 3.11 to 3.13), macOS and
+Windows (Python 3.13).
+
+% =====================================================================================================================
+\section{Limitations}
+\begin{itemize}
+  \item \textbf{Values in figures} are not read automatically. They can be digitised by hand.
+  \item \textbf{The material of a value} is the main source of errors, above all when it comes from the context and not
+    from the sentence of the value.
+  \item \textbf{The transport component} is often assumed, since few papers state it.
+  \item \textbf{Tables} printed as images, or whose layout is lost in the PDF, are not read.
+  \item \textbf{Scanned pages} carry the usual errors of character recognition.
+  \item \textbf{Language:} only papers in English are read.
+  \item \textbf{Coverage:} the web corpus holds only papers with a legal copy, so publishers with few open papers are
+    under-represented.
+  \item \textbf{Confidence} separates right from wrong values only weakly: on 60 values read by hand, its mean was 0.66
+    for the right ones and 0.56 for the wrong ones.
+  \item \textbf{Electrodes:} the accuracy has been measured on electrolytes only.
+\end{itemize}
+
+% =====================================================================================================================
+\section{Availability}
+MME is free software under the GNU Affero General Public License, version 3 or later, with the additional terms of its
+\code{NOTICE} file. The licence covers the software, not the data extracted from papers.
+
+\begin{tabularx}{\textwidth}{@{}P{2.8cm}Y@{}}
+Source code & \url{https://github.com/YounesMoukhlij/MoukhlijMatExtract} \\
+Package & \url{https://pypi.org/project/moukhlijmatextract/} \\
+Website & \url{https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite/} \\
+Contact & Younes Moukhlij, \href{mailto:younes.moukhlij@usms.ac.ma}{younes.moukhlij@usms.ac.ma} \\
+ORCID & \url{https://orcid.org/0009-0005-7348-7942} \\
+\end{tabularx}
+
+This document describes the \mmestate, which includes changes made after the release of version \mmeversion. The
+changelog of the project lists them.
+
+% =====================================================================================================================
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}\small
+\bibitem{spacy} M. Honnibal, I. Montani, S. Van Landeghem, A. Boyd, \textit{spaCy: Industrial-strength Natural Language
+  Processing in Python} (2020). \href{https://doi.org/10.5281/zenodo.1212303}{doi:10.5281/zenodo.1212303}.
+\bibitem{pymatgen} S. P. Ong \textit{et al.}, Python Materials Genomics (pymatgen): a robust, open-source Python library
+  for materials analysis, \textit{Comput. Mater. Sci.} \textbf{68}, 314--319 (2013).
+  \href{https://doi.org/10.1016/j.commatsci.2012.10.028}{doi:10.1016/j.commatsci.2012.10.028}.
+\bibitem{mp} A. Jain \textit{et al.}, Commentary: The Materials Project: a materials genome approach to accelerating
+  materials innovation, \textit{APL Mater.} \textbf{1}, 011002 (2013).
+  \href{https://doi.org/10.1063/1.4812323}{doi:10.1063/1.4812323}.
+\bibitem{efron} B. Efron, Bootstrap methods: another look at the jackknife, \textit{Ann. Stat.} \textbf{7}, 1--26 (1979).
+  \href{https://doi.org/10.1214/aos/1176344552}{doi:10.1214/aos/1176344552}.
+\bibitem{cohen} J. Cohen, A coefficient of agreement for nominal scales, \textit{Educ. Psychol. Meas.} \textbf{20},
+  37--46 (1960). \href{https://doi.org/10.1177/001316446002000104}{doi:10.1177/001316446002000104}.
+\bibitem{cde} J. Mavra\v{c}i\'c \textit{et al.}, ChemDataExtractor 2.0: autopopulated ontologies for materials science,
+  \textit{J. Chem. Inf. Model.} \textbf{61}, 4280--4289 (2021).
+  \href{https://doi.org/10.1021/acs.jcim.1c00446}{doi:10.1021/acs.jcim.1c00446}.
+\bibitem{obelix} F. Therrien \textit{et al.}, OBELiX: a curated dataset of crystal structures and experimentally measured
+  ionic conductivities for lithium solid-state electrolytes, arXiv:2502.14234 (2025).
+  \href{https://arxiv.org/abs/2502.14234}{arxiv.org/abs/2502.14234}.
+\bibitem{liverpool} C. J. Hargreaves \textit{et al.}, A database of experimentally measured lithium solid electrolyte
+  conductivities evaluated with machine learning, \textit{npj Comput. Mater.} \textbf{9}, 9 (2023).
+  \href{https://doi.org/10.1038/s41524-022-00951-z}{doi:10.1038/s41524-022-00951-z}.
+\bibitem{wagner} R. Wagner \textit{et al.}, Fast Li-ion-conducting garnet-related
+  \ce{Li_{7-3$x$}Fe_{$x$}La3Zr2O12} with uncommon $I\bar{4}3d$ structure, \textit{Chem. Mater.} \textbf{28}, 5943--5951
+  (2016). \href{https://doi.org/10.1021/acs.chemmater.6b02516}{doi:10.1021/acs.chemmater.6b02516}.
+\bibitem{sakuda} A. Sakuda \textit{et al.}, Mechanochemically prepared \ce{Li2S-P2S5-LiBH4} solid electrolytes with an
+  argyrodite structure, \textit{ACS Omega} \textbf{3}, 5453--5458 (2018).
+  \href{https://doi.org/10.1021/acsomega.8b00377}{doi:10.1021/acsomega.8b00377}.
+\end{thebibliography}
+
+\end{document}

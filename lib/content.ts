@@ -35,7 +35,7 @@ export const docs: DocMeta[] = [
 export const docFileToSlug: Record<string, string> = Object.fromEntries(
   docs.map((d) => [d.file.split("/").pop()!, d.slug]),
 );
-docFileToSlug["README.md"] = "evaluation"; // Evaluation/README.md
+docFileToSlug["README.md"] = "evaluation"; // core/Evaluation/README.md
 
 export function readContent(file: string): string {
   return readFileSync(join(root, file), "utf8");

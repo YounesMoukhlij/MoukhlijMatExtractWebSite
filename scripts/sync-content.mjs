@@ -19,8 +19,8 @@ for (const name of readdirSync(join(source, "docs")).filter((n) => n.endsWith(".
   cpSync(join(source, "docs", name), join(target, "docs", name));
   console.log(`docs/${name}`);
 }
-for (const name of ["CHANGELOG.md", "CITATION.cff", "examples/expected_values.csv", "Evaluation/README.md"]) {
-  const out = name === "Evaluation/README.md" ? "docs/EVALUATION.md" : name.split("/").pop();
+for (const name of ["CHANGELOG.md", "CITATION.cff", "resources/examples/expected_values.csv", "core/Evaluation/README.md"]) {
+  const out = name === "core/Evaluation/README.md" ? "docs/EVALUATION.md" : name.split("/").pop();
   cpSync(join(source, name), join(target, out));
   console.log(out);
 }
@@ -29,10 +29,10 @@ for (const name of ["CHANGELOG.md", "CITATION.cff", "examples/expected_values.cs
 const work = mkdtempSync(join(tmpdir(), "mme-kit-"));
 const kit = join(work, "mme-worked-example");
 mkdirSync(join(kit, "papers"), { recursive: true });
-for (const pdf of readdirSync(join(source, "examples", "papers")).filter((n) => n.endsWith(".pdf"))) {
-  cpSync(join(source, "examples", "papers", pdf), join(kit, "papers", pdf));
+for (const pdf of readdirSync(join(source, "resources", "examples", "papers")).filter((n) => n.endsWith(".pdf"))) {
+  cpSync(join(source, "resources", "examples", "papers", pdf), join(kit, "papers", pdf));
 }
-cpSync(join(source, "examples", "expected_values.csv"), join(kit, "expected_values.csv"));
+cpSync(join(source, "resources", "examples", "expected_values.csv"), join(kit, "expected_values.csv"));
 cpSync(join(target, "example-kit", "README.md"), join(kit, "README.md"));
 const zip = resolve("public", "downloads", "mme-worked-example.zip");
 mkdirSync(resolve("public", "downloads"), { recursive: true });

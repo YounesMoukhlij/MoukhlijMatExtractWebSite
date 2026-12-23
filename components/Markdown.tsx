@@ -19,7 +19,7 @@ function resolveHref(href: string, base: string): string {
   const full = stack.join("/");
   const frag = hash ? `#${hash}` : "";
   if (full === "CHANGELOG.md") return `/changelog${frag}`;
-  if (full === "Evaluation/README.md") return `/docs/evaluation${frag}`;
+  if (full === "Evaluation/README.md" || full === "core/Evaluation/README.md") return `/docs/evaluation${frag}`;
   if (full.startsWith("docs/") && full.endsWith(".md")) {
     const slug = docFileToSlug[full.slice(5)];
     if (slug) return `/docs/${slug}${frag}`;

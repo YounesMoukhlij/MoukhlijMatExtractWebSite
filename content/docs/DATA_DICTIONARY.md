@@ -30,7 +30,7 @@ One row per paper: its bibliographic record, where the file came from, and what 
 | `retrieved_at` | date-time | When the copy was fetched (or the file's date). |
 | `file_sha256` | hex | SHA-256 of the PDF: the same file under two names is one paper. |
 | `openalex_id` | text | The paper's OpenAlex id (W…), when found. |
-| `extracted_with` | text | The software version and the spaCy language model that read the paper (and the git commit, from a source checkout). |
+| `extracted_with` | text | The software version and the spaCy language model that read the paper (and the git commit, from a source checkout); “text from the publisher's XML” and its checksum when the text was read from it instead of the PDF. |
 
 ## `materials.csv`
 
@@ -50,7 +50,7 @@ Every material a paper names, with its composition, structure and ionic radii.
 | `ionic_radii` | JSON | Shannon ionic radius (Å) of each ion, from the composition (charge-balanced, six-fold coordination): {"Li+": 0.76, …}. |
 | `ionic_radii_basis` | text | The oxidation states and coordination assumed for ionic_radii. |
 | `is_known_alias` | boolean | The material was named by a known abbreviation (LLZO, LGPS, …). |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
 | `page` | integer | The page of the PDF. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
@@ -64,7 +64,7 @@ Every value of a material, of any property (the four transport quantities too), 
 | `paper_id` | text | The paper: its PDF file name (the key that joins every table). |
 | `title` | text | The article's title, as the paper (else OpenAlex) states it; the file name marked “no title found in the paper” otherwise. |
 | `material_id` | text | The material within its paper (MAT_1, MAT_2, …). |
-| `material_formula` | text | The material the value belongs to, in its normalized spelling. |
+| `material_formula` | text | The material the value belongs to, in its normalized spelling. A doped sample the paper names after its parent ("Ta-LLZO", "Ga-doped LLZO") is its own material: "Ta-doped Li7La3Zr2O12", with the parent's composition (the dopant's share is not stated). |
 | `composition` | JSON | Element amounts of the material, elements in alphabetical order. |
 | `structure` | text | Crystal system, structure family, polymorph, space group (cubic \| garnet \| Ia-3d); else the kind of compound (thiophosphate, oxide, …). |
 | `ionic_radii` | JSON | Shannon ionic radius (Å) of each ion, from the composition (charge-balanced, six-fold coordination): {"Li+": 0.76, …}. |
@@ -82,7 +82,7 @@ Every value of a material, of any property (the four transport quantities too), 
 | `attribution` | this work | cited | A result of the paper itself, or one it quotes from another source. |
 | `n_assumed` | integer | How many of the context answers (structure, temperature, pressure, origin, component, ion) are defaults rather than read from the paper. |
 | `basis` | text | Where each context answer comes from — stated, context, caption of Figure 3, table, paper, known, or assumed (and why): “structure: … \| temperature: … \| ion: …”. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -95,7 +95,7 @@ The activation energies (migration barriers, Ea, …), one numeric column in eV.
 |---|---|---|
 | `paper_id` | text | The paper: its PDF file name (the key that joins every table). |
 | `title` | text | The article's title, as the paper (else OpenAlex) states it; the file name marked “no title found in the paper” otherwise. |
-| `material_formula` | text | The material the value belongs to, in its normalized spelling. |
+| `material_formula` | text | The material the value belongs to, in its normalized spelling. A doped sample the paper names after its parent ("Ta-LLZO", "Ga-doped LLZO") is its own material: "Ta-doped Li7La3Zr2O12", with the parent's composition (the dopant's share is not stated). |
 | `activation_energy_eV` | number, eV | The activation energy in eV, whatever the paper's unit. |
 | `reported_as` | text | The paper's own word for the quantity (activation energy, Ea, migration barrier, …). |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
@@ -114,7 +114,7 @@ The activation energies (migration barriers, Ea, …), one numeric column in eV.
 | `attribution` | this work | cited | A result of the paper itself, or one it quotes from another source. |
 | `n_assumed` | integer | How many of the context answers (structure, temperature, pressure, origin, component, ion) are defaults rather than read from the paper. |
 | `basis` | text | Where each context answer comes from — stated, context, caption of Figure 3, table, paper, known, or assumed (and why): “structure: … \| temperature: … \| ion: …”. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -130,7 +130,7 @@ The ionic conductivities, one numeric column in S/cm.
 |---|---|---|
 | `paper_id` | text | The paper: its PDF file name (the key that joins every table). |
 | `title` | text | The article's title, as the paper (else OpenAlex) states it; the file name marked “no title found in the paper” otherwise. |
-| `material_formula` | text | The material the value belongs to, in its normalized spelling. |
+| `material_formula` | text | The material the value belongs to, in its normalized spelling. A doped sample the paper names after its parent ("Ta-LLZO", "Ga-doped LLZO") is its own material: "Ta-doped Li7La3Zr2O12", with the parent's composition (the dopant's share is not stated). |
 | `ionic_conductivity_S_cm` | number, S/cm | The ionic conductivity in S/cm, whatever the paper's unit. |
 | `reported_as` | text | The paper's own word for the quantity (activation energy, Ea, migration barrier, …). |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
@@ -148,7 +148,7 @@ The ionic conductivities, one numeric column in S/cm.
 | `attribution` | this work | cited | A result of the paper itself, or one it quotes from another source. |
 | `n_assumed` | integer | How many of the context answers (structure, temperature, pressure, origin, component, ion) are defaults rather than read from the paper. |
 | `basis` | text | Where each context answer comes from — stated, context, caption of Figure 3, table, paper, known, or assumed (and why): “structure: … \| temperature: … \| ion: …”. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -164,7 +164,7 @@ The electronic conductivities, one numeric column in S/cm.
 |---|---|---|
 | `paper_id` | text | The paper: its PDF file name (the key that joins every table). |
 | `title` | text | The article's title, as the paper (else OpenAlex) states it; the file name marked “no title found in the paper” otherwise. |
-| `material_formula` | text | The material the value belongs to, in its normalized spelling. |
+| `material_formula` | text | The material the value belongs to, in its normalized spelling. A doped sample the paper names after its parent ("Ta-LLZO", "Ga-doped LLZO") is its own material: "Ta-doped Li7La3Zr2O12", with the parent's composition (the dopant's share is not stated). |
 | `electronic_conductivity_S_cm` | number, S/cm | The electronic conductivity in S/cm, whatever the paper's unit. |
 | `reported_as` | text | The paper's own word for the quantity (activation energy, Ea, migration barrier, …). |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
@@ -182,7 +182,7 @@ The electronic conductivities, one numeric column in S/cm.
 | `attribution` | this work | cited | A result of the paper itself, or one it quotes from another source. |
 | `n_assumed` | integer | How many of the context answers (structure, temperature, pressure, origin, component, ion) are defaults rather than read from the paper. |
 | `basis` | text | Where each context answer comes from — stated, context, caption of Figure 3, table, paper, known, or assumed (and why): “structure: … \| temperature: … \| ion: …”. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -198,7 +198,7 @@ The diffusion coefficients, one numeric column in cm²/s.
 |---|---|---|
 | `paper_id` | text | The paper: its PDF file name (the key that joins every table). |
 | `title` | text | The article's title, as the paper (else OpenAlex) states it; the file name marked “no title found in the paper” otherwise. |
-| `material_formula` | text | The material the value belongs to, in its normalized spelling. |
+| `material_formula` | text | The material the value belongs to, in its normalized spelling. A doped sample the paper names after its parent ("Ta-LLZO", "Ga-doped LLZO") is its own material: "Ta-doped Li7La3Zr2O12", with the parent's composition (the dopant's share is not stated). |
 | `diffusion_coefficient_cm2_s` | number, cm²/s | The diffusion coefficient in cm²/s, whatever the paper's unit. |
 | `reported_as` | text | The paper's own word for the quantity (activation energy, Ea, migration barrier, …). |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
@@ -216,7 +216,7 @@ The diffusion coefficients, one numeric column in cm²/s.
 | `attribution` | this work | cited | A result of the paper itself, or one it quotes from another source. |
 | `n_assumed` | integer | How many of the context answers (structure, temperature, pressure, origin, component, ion) are defaults rather than read from the paper. |
 | `basis` | text | Where each context answer comes from — stated, context, caption of Figure 3, table, paper, known, or assumed (and why): “structure: … \| temperature: … \| ion: …”. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -245,7 +245,7 @@ Values no material could be established for.
 | `attribution` | this work | cited | A result of the paper itself, or one it quotes from another source. |
 | `n_assumed` | integer | How many of the context answers (structure, temperature, pressure, origin, component, ion) are defaults rather than read from the paper. |
 | `basis` | text | Where each context answer comes from — stated, context, caption of Figure 3, table, paper, known, or assumed (and why): “structure: … \| temperature: … \| ion: …”. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -265,7 +265,7 @@ How each study was done: DFT / AIMD / ML settings, synthesis, techniques (no mat
 | `unit` | text | The unit of normalized_value. |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
 | `page` | integer | The page of the PDF. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `source` | text | Where it was read, in words: “Text, citing Figure 4b”, “Table 2, row: LLZO \| column: Ea (eV)”. |
 | `section` | text | The section of the paper (Abstract, Results, Methods, …). |
 | `sentence` | text | The verbatim sentence the value was read from (the caption, for a table cell). |
@@ -279,12 +279,12 @@ Every material ↔ value link, with the method that made it.
 | `paper_id` | text | The paper: its PDF file name (the key that joins every table). |
 | `title` | text | The article's title, as the paper (else OpenAlex) states it; the file name marked “no title found in the paper” otherwise. |
 | `material_id` | text | The material within its paper (MAT_1, MAT_2, …). |
-| `material_formula` | text | The material the value belongs to, in its normalized spelling. |
+| `material_formula` | text | The material the value belongs to, in its normalized spelling. A doped sample the paper names after its parent ("Ta-LLZO", "Ga-doped LLZO") is its own material: "Ta-doped Li7La3Zr2O12", with the parent's composition (the dopant's share is not stated). |
 | `category` | text | The kind of property: ELECTROCHEMICAL, STRUCTURAL, DFT, AIMD, ML, SYNTHESIS, … |
 | `property_name` | text | The property: Activation_Energy, Ionic_Conductivity, Lattice_Parameter, … |
 | `value` | text | The value, in the unit of the unit column. |
 | `unit` | text | The unit of normalized_value. |
-| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability: see mme-eval for its calibration. |
+| `confidence` | 0–1 | A heuristic score of the extraction (the context of the sentence and of the material link). Not a calibrated probability. |
 | `extraction_method` | text | How the material ↔ value link was made (as material_link). |
 | `extracted_from` | Text | Table | Figure | The part of the paper the value was read from (a figure: its caption; plotted points are not read). |
 | `page` | integer | The page of the PDF. |

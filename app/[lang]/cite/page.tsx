@@ -71,8 +71,8 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
               <h2 className="font-display text-2xl text-ink">Also cite the data you use</h2>
               <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-2">
                 Every value in a database names its paper. When results rest on specific values, cite the papers they come
-                from. A dataset released with <code className="font-mono text-[0.85em]">mme-release</code> carries its own
-                datasheet, checksums and terms, and can be deposited on Zenodo for a DOI of its own.
+                from. A dataset made with <code className="font-mono text-[0.85em]">mme-ml-export</code> carries a
+                datasheet, its settings and the source of every value, and can be deposited on Zenodo for a DOI of its own.
               </p>
             </section>
             <section>
@@ -86,8 +86,8 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
                   Apache-2.0).
                 </p>
                 <p>
-                  The license covers the software, not the data it extracts from papers. What a released dataset may hold,
-                  and under which terms, is set out in its own README.
+                  The license covers the software, not the data it extracts from papers. Text quoted from a paper
+                  keeps that paper’s own license.
                 </p>
               </div>
             </section>

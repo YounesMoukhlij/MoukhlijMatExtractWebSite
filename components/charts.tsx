@@ -94,7 +94,7 @@ function TableView({ head, rows }: { head: string[]; rows: (string | number)[][]
   );
 }
 
-/* Precision of activation energies: two audit rounds, point + 95 % Wilson interval ------------- */
+/* Precision of activation energies: two audit rounds, point + 95 % interval -------------------- */
 
 const precision = [
   { round: "Round F", n: 76, strict: [37, 27, 48], lenient: [62, 51, 72] },
@@ -165,7 +165,7 @@ function PrecisionInner() {
                       <Tip left={p}>
                         <span className="font-semibold text-ink">{r.round}</span> · {s.label}
                         <br />
-                        {p} % of {r.n} values · 95 % Wilson interval {lo}–{hi} %
+                        {p} % of {r.n} values · 95 % interval {lo}–{hi} %
                       </Tip>
                     )}
                   </div>

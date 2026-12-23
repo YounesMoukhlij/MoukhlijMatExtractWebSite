@@ -1,13 +1,23 @@
 # Evaluation — how accurate is the extraction?
 
 `mme-eval` (or `python -m Evaluation`) measures how accurately MoukhlijMatExtract extracts **activation
-energies, ionic and electronic conductivities and diffusion coefficients**, against values checked by a
-person. It reads the databases of parts 1 and 2 and writes into `~/MoukhlijMatExtract/Evaluation/`.
+energies, ionic and electronic conductivities and diffusion coefficients**, and every other property chosen in
+the extraction settings, against values checked by a person. It reads the databases of parts 1 and 2 and writes into `~/MoukhlijMatExtract/Evaluation/`.
 
 | Input | Output |
 |---|---|
 | `LocalExtraction/local_output/`, `WebScraping/web_output/` | `Evaluation/annotation.xlsx` (to annotate) |
 | the annotated workbook | `Evaluation/scores/report.md`, `metrics.json`, `errors.csv` |
+
+## In the window — Evaluate… (Local extraction and Web scraping windows)
+
+The window runs `sheet`, `score` and `agree` on the results folder of the window it was opened from. Its
+**Settings** give what a written protocol fixes: the **Excel file** (one per annotator — `annotation_A`, a name alone,
+goes in the Evaluation folder), the folder to **draw from** (and score again from), and the **random seed** of the
+draw and of the bootstrap. A workbook's report goes beside it, in `scores_<its name>` (`scores_A` for
+`annotation_A.xlsx`). Choosing a workbook made before reads its seed and folder back from its About sheet, and the
+window opens on the workbook last used for that results folder. `benchmark`, `gold` and `reference` run in the
+terminal.
 
 ## 1 · Draw the papers — `mme-eval sheet`
 
@@ -19,10 +29,23 @@ mme-eval sheet --papers 100 --seed 3 --out Evaluation/second_round.xlsx
 Papers are drawn **at random from every paper of the databases**, with or without extracted values, so the
 recall is measured honestly. The same databases and seed always give the same papers. The workbook
 records the date, the software version, the seed and a fingerprint of the databases (About sheet). An
-existing workbook is never replaced (`--force` replaces it and keeps the old one as `<name>.<date>.xlsx`).
+existing workbook is never replaced without asking: in a terminal `mme-eval sheet` asks whether to delete it or keep
+it (renamed `<name>.<date>.xlsx`), and so does the Evaluate window; `--force` keeps it, `--delete-old` deletes it,
+without asking. The old workbook is touched only once the new one is whole: if drawing fails, it stays as it was.
 
-Only the papers `mme-release` would publish are drawn: those with a recorded legal copy, and the authors' own
-PDFs (part 1). The scores then describe the dataset you deposit. `--all-papers` draws from every paper.
+Only papers whose PDF is **still on this computer** are drawn: a paper is checked against its PDF, so one deleted
+to free the disk is left out (the About sheet says how many). "open the PDF" in the Papers sheet, and on every row of
+the Values sheet, opens that file itself, where the last extraction read it.
+
+Every property is evaluated, not only the four transport quantities: the Values sheet lists the values of every
+property chosen in the extraction settings (from `properties.csv` for the others: ionic radius, band gap, space
+group, …), and the **Properties** sheet lists each one with its unit — the four, those chosen in the settings
+(`run_manifest.json`) and those with values. The four keep their own units and tolerances; another property is
+compared in the unit the extraction normalizes it to (Å, eV, GPa, …) within 1 %, or as the same text for a word
+(a space group). The benchmark keeps to the four, the quantities every tool it compares looks for.
+
+Only papers with a recorded legal copy, and your own PDFs (part 1), are drawn, so the scores never rest on a copy
+of unknown origin (`legal.py`). `--all-papers` draws from every paper.
 
 ## 2 · Annotate
 
@@ -31,8 +54,10 @@ Open the workbook; its **Guide** sheet says how. In short, paper by paper:
 - **Values** sheet — every value extracted from the paper: `correct`, `partly` (a real value of the paper,
   with a field wrong: write the right one in the `true_` columns) or `wrong` (not a value of this property
   for a material of the paper), and for partly / wrong an `error_type`.
-- **Missed** sheet — every value the paper reports that the program did not find, with its unit as written
-  (eV, meV, kJ/mol; S/cm, mS/cm, S/m; cm²/s, m²/s).
+- **Missed** sheet — every value the paper reports that the program did not find: its property from the
+  drop-down list (the Properties sheet: every property of the extraction settings), its unit as written
+  (eV, meV, kJ/mol; S/cm, mS/cm, S/m; cm²/s, m²/s; Å, nm, GPa, … for the others; empty = the unit the
+  Properties sheet shows).
 - **Papers** sheet — `done = yes` when the paper is finished. Only papers marked done are scored; a paper
   marked done with a value left without verdict is left out, and the report says so.
 
@@ -43,25 +68,34 @@ mme-eval score                                   # the values the workbook was m
 mme-eval score --source LocalExtraction/local_output WebScraping/web_output   # a newer run
 ```
 
-The reference ("gold") values are the rows marked correct, the rows marked partly with their corrections,
-and the missed rows. The report gives, for each property and overall:
+The values the workbook was made from are scored straight from your marks, for each property and overall:
 
-| Level | A value counts as found when |
+| Count | What it is |
 |---|---|
-| **value** | the paper reports that number for that property |
-| **record** | … and for that material (compared by composition: Li6PS5Cl = Li12P2S10Cl2) |
+| **TP** | extracted values marked `correct` (every field right) |
+| **FP** | extracted values marked `partly` or `wrong` |
+| **FN** | values of the papers the program did not get right: marked `partly`, or in the Missed sheet |
 
-- precision, recall, F1, with **95 % bootstrap intervals** (2,000 resamplings of the papers);
-- the accuracy of the **component** (bulk / grain boundary / total) and the **origin** (experimental /
-  simulation) of the values found;
-- the **calibration** of the confidence column: share of right values per confidence bin, expected
-  calibration error, Brier score;
+- **precision** = TP / (TP + FP): of the values extracted, the share right;
+- **recall** = TP / (TP + FN): of the values in the papers, the share extracted right;
+- **F1** = 2 · precision · recall / (precision + recall);
+- **accuracy** = TP / (TP + FP + FN), the Jaccard index of the extracted and the true values: of all the
+  values involved (extracted, true, or both), the share the program got right;
+- each with a **95 % bootstrap interval** (2,000 resamplings of the papers);
+- precision, recall and F1 **field by field** (number, material, component, origin, and kind, attribution or
+  ion or temperature), from the `true_` columns filled on the rows marked `partly`;
 - precision by where the value was read (text or table), and the errors the annotators named;
 - `errors.csv`: every false positive and false negative, with its paper, title and sentence.
 
-Two values are the same value within 1 % (or 0.002 eV) for activation energies, and within 2 % on a log
-scale for conductivities and diffusion coefficients. Extracted and reference values are paired so that
-as many as possible match, each used once.
+Example: 200 papers, 300 values extracted (240 correct, 30 partly, 30 wrong) and 60 missed: precision
+240/300 = 80.0 %, recall 240/330 = 72.7 %, F1 76.2 %, accuracy 240/(240 + 60 + 90) = 61.5 %.
+
+A newer run (`--source`) or another tool (`--predictions`) has no marks of its own: its values are paired one
+to one with the reference values (the rows marked correct, the rows marked partly with their corrections, and
+the missed rows), for precision, recall and F1 at two levels — **value** (the paper reports that number for
+that property) and **record** (… and for that material). Two values are the same value within 1 % (or
+0.002 eV) for activation energies, and within 2 % on a log scale for conductivities and diffusion
+coefficients.
 
 ## 4 · Agreement of two annotators — `mme-eval agree`
 
@@ -144,6 +178,17 @@ mme-eval reference --no-fetch --predictions cde_reference.csv
 It is slow: its BERT model takes about 5 s per paragraph on a laptop CPU (10–30 minutes a paper) and about
 3 GB of memory per process. Two papers are read at a time by default (`--jobs`); a paper that takes more than
 an hour (`--timeout`) is stopped and reported.
+
+## 8 · Benchmark and gold standard
+
+```bash
+mme-eval benchmark --tool ChemDataExtractor=cde.csv    # against a keyword baseline and other tools
+mme-eval gold --second Evaluation/annotation_B.xlsx    # the annotated papers as a public dataset (Zenodo-ready)
+```
+
+`benchmark` scores MoukhlijMatExtract, a keyword baseline and each tool given on the annotated papers
+(`Evaluation/benchmark/`). `gold` packages the reference values into `Evaluation/gold_standard/<name>/`, with the
+agreement of the two annotators when a second workbook is given. `--help` lists the options of each.
 
 ## make
 

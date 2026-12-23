@@ -9,9 +9,9 @@ Tailwind CSS 4, every page prerendered as static HTML and hosted on GitHub Pages
 | Route | What it holds |
 |---|---|
 | `/` | overview, the pipeline, the three domains, what a value carries, the worked example, credibility |
-| `/method` | how each step works: reading, materials, kinds of energy, flags, ranking, classification, web sources |
-| `/validation` | precision and recall with 95 % intervals, calibration of the flags, the evaluation protocol |
-| `/get-started` | requirements, installation, the demo, the four parts from the window and the terminal |
+| `/method` | how each step works: reading, materials, kinds of energy, flags, classification, ranking, ML datasets, web sources |
+| `/validation` | precision and recall with 95 % intervals, what the flags are worth, the evaluation protocol |
+| `/get-started` | requirements, installation, the demo, the five parts from the window and the terminal |
 | `/reviewers` | a 20-minute path through the project; each claim with the file or command that verifies it |
 | `/docs`, `/docs/[slug]` | the repository's own `docs/*.md`, rendered (manual, commands, data dictionary, …) |
 | `/changelog` | `CHANGELOG.md`, rendered |
@@ -45,13 +45,16 @@ npm run build        # production build (also type-checks)
 
 - **Documents and the worked example.** `content/` holds copies of the repository's documents, so the site builds on
   its own, and `public/downloads/mme-worked-example.zip` the example for pip users (the two CC BY papers of
-  `examples/`, `expected_values.csv` and `content/example-kit/README.md`). After the project's docs or examples change:
+  `resources/examples/`, `expected_values.csv` and `content/example-kit/README.md`). After the project's docs or examples change:
   `npm run sync` (reads `../MoukhlijMatExtract`, or `MME_DIR=/path npm run sync`; needs `zip`).
+- **The methodology.** The *Methodology* button of the navigation downloads `public/downloads/mme-methodology.zip`:
+  `content/methodology/mme-methodology.tex` with the logos of its title page, ready for `latexmk -pdf` or Overleaf.
+  After an edit of the `.tex`: `npm run methodology` (needs `zip`). It states its version and date on the title page.
 - **Facts and links.** `lib/site.ts` holds the version, the repository URL, the counts shown on the site,
   `pypiPublished` (true: users install with pip; set it to false only if the site goes live before the package is on
   PyPI) and `doi` (set once Zenodo mints it).
-- **The worked example.** `lib/demo.ts` holds the 11 values of `examples/expected_values.csv` with their fields,
-  from `mme-local extract -i examples/papers --offline`. Update it when a release changes them.
+- **The worked example.** `lib/demo.ts` holds the 11 values of `resources/examples/expected_values.csv` with their fields,
+  from `mme-local extract -i resources/examples/papers --offline`. Update it when a release changes them.
 - **The measurements.** `components/charts.tsx` (`precision`, `recall`) and `app/validation/page.tsx`,
   from `docs/LIMITATIONS.md`.
 

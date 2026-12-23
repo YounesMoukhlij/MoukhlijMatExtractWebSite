@@ -40,9 +40,10 @@ mme --version                # MoukhlijMatExtract ${site.version} (mme)`,
     title: "Run the worked example",
     body: (
       <>
-        Download two open-access papers (CC BY) and the values this version extracts from them, then take them through
-        extraction, ranking and classification, offline. The extraction must give the 11 values of{" "}
-        <Kbd>expected_values.csv</Kbd> — the program’s output, errors included, not a corrected answer.{" "}
+        Download two open-access papers (CC BY) and the values MME extracts from them, then take them through
+        extraction, classification and ranking, offline. The current source code gives the 11 values of{" "}
+        <Kbd>expected_values.csv</Kbd> — the program’s output, errors included, not a corrected answer. A version
+        installed from PyPI before it may give fewer.{" "}
         <Link href="/#example" className="text-accent hover:underline">See them</Link>.
       </>
     ),
@@ -56,15 +57,15 @@ ${exampleCommands}`,
     title: "Run the test suite",
     body: (
       <>
-        {facts.tests} tests over the four parts, the evaluation, the release and the windows; they come with the source
+        {facts.tests} tests over the five parts, the evaluation and the windows; they come with the source
         code, not the package. They also run on every push, on Linux, macOS and Windows, and a separate job installs the
         built wheel in a clean environment and runs every command — what a pip user gets.
       </>
     ),
     code: `git clone ${site.repo}.git && cd MoukhlijMatExtract
 make install                 # or: make install-locked  (the exact versions, requirements.lock)
-make test                    # python -m pytest, about 3 minutes
-make demo                    # the worked example, from examples/`,
+make test                    # python -m pytest, several minutes
+make demo                    # the worked example, from resources/examples/`,
   },
   {
     id: "trace",
@@ -75,7 +76,7 @@ make demo                    # the worked example, from examples/`,
         Open <Kbd>database.xlsx</Kbd>, or press <em>Results…</em> in any window. Every value has its <Kbd>page</Kbd>,{" "}
         <Kbd>source</Kbd> (table row and column, or text), <Kbd>sentence</Kbd>, <Kbd>basis</Kbd> and the paper’s title and
         DOI, with a button to open it. Filter <Kbd>needs_check</Kbd> on “yes” to see the values the program itself
-        doubts. The <em>Verify</em> tab shows each activation energy beside its PDF page, the sentence marked.
+        doubts. The <em>Verify</em> tab shows each value beside its PDF page, the sentence marked.
       </>
     ),
   },
@@ -99,8 +100,8 @@ make demo                    # the worked example, from examples/`,
     title: "Measure the accuracy yourself",
     body: (
       <>
-        Draw papers at random, mark each value, and score: precision, recall and F1 with bootstrap intervals, the
-        calibration of the confidence column, and Cohen’s kappa between two annotators.{" "}
+        Draw papers at random, mark each value, and score: precision, recall and F1, overall and field by
+        field, with bootstrap intervals, and Cohen’s kappa between two annotators.{" "}
         <Link href="/validation" className="text-accent hover:underline">What was measured so far</Link>.
       </>
     ),
@@ -147,7 +148,7 @@ const claims: [string, React.ReactNode][] = [
   ["Every value is traceable to its source", <>columns <Kbd>page</Kbd>, <Kbd>source</Kbd>, <Kbd>sentence</Kbd>, <Kbd>basis</Kbd> of any quantity table</>],
   ["Accuracy is measured", <><Link className="text-accent hover:underline" href="/docs/limitations">LIMITATIONS.md</Link> §§ 1–2; <Kbd>mme-eval</Kbd></>],
   ["Results are reproducible", <><Kbd>run_manifest.json</Kbd>, <Kbd>extracted_with</Kbd> in <Kbd>papers.csv</Kbd>, a pinned version on PyPI, <Kbd>requirements.lock</Kbd></>],
-  ["Only legal copies are used", <><Kbd>mme-release</Kbd> leaves out unrecorded and shadow-library PDFs, listed in <Kbd>excluded.csv</Kbd></>],
+  ["Only legal copies are used", <>the source, license and retrieval date of each paper in <Kbd>papers.csv</Kbd>, and in the record beside each PDF</>],
   ["Rankings carry their uncertainty", <>columns <Kbd>rank_95</Kbd>, <Kbd>p_top10</Kbd>, <Kbd>evidence</Kbd> of the ranking tables</>],
   ["It works on Linux, macOS and Windows", <>the CI workflow, <Kbd>.github/workflows/tests.yml</Kbd></>],
   ["The evaluation is not tuned to its test set", <><Link className="text-accent hover:underline" href="/docs/evaluation-protocol">EVALUATION_PROTOCOL.md</Link>: held-out papers, fixed seed, written before the draw</>],
@@ -156,10 +157,10 @@ const claims: [string, React.ReactNode][] = [
 const faq: [string, React.ReactNode][] = [
   ["Does it use a large language model or a cloud service?", "No. Extraction is rule-based, with spaCy for sentence parsing and pymatgen for compositions. It runs entirely on the user’s computer; only the web search and the optional metadata lookup use the network."],
   ["Does it need the internet?", <>Not for your own PDFs: <Kbd>--offline</Kbd> leaves out the metadata lookup, and the worked example runs offline. The web search does.</>],
-  ["Where do the downloaded papers come from?", "Open-access copies and, with the user’s institutional subscription, the Elsevier and Wiley text-and-data-mining APIs. Nothing else."],
+  ["Where do the downloaded papers come from?", "Open-access copies and, with the user’s institutional subscription, publishers’ text-and-data-mining APIs. Never from shadow libraries."],
   ["Will it change or delete my files?", <>It never deletes your input PDFs. <em>Delete outputs…</em> moves only what a part wrote to the Trash, from where it can be restored.</>],
   ["Is it deterministic?", "Given the same PDFs, version and language model, yes: draws and resamplings use fixed seeds, and the model each paper was read with is recorded, since another model splits sentences differently."],
-  ["How is the extracted data licensed?", "The software is AGPL-3.0. The data are not covered by it: mme-release copies text from a paper only where its license allows sharing (CC BY, CC0, public domain), and writes a datasheet for the dataset."],
+  ["How is the extracted data licensed?", "The software is AGPL-3.0. The data are not covered by it: text quoted from a paper keeps that paper’s own license, recorded in papers.csv. Check it before sharing the sentences of a database."],
 ];
 
 export default async function ReviewersPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -203,7 +204,7 @@ export default async function ReviewersPage({ params }: { params: Promise<{ lang
                       </p>
                       <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[0.76rem] leading-[1.7] text-ink-2">{manifest}</pre>
                       <p className="border-t border-rule px-4 py-2.5 text-xs leading-relaxed text-muted">
-                        A real run of the worked example, from a working copy — hence <Kbd>uncommitted_changes: true</Kbd>. The
+                        A real run of the worked example (November 2026), from a working copy — hence <Kbd>uncommitted_changes: true</Kbd>. The
                         evaluation protocol requires a tagged commit with <Kbd>false</Kbd> for a published result.
                       </p>
                     </div>

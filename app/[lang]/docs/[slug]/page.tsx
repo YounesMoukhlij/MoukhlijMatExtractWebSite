@@ -26,7 +26,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
   const index = docs.findIndex((d) => d.slug === slug);
   const prev = docs[index - 1];
   const next = docs[index + 1];
-  const repoPath = doc.meta.file === "docs/EVALUATION.md" ? "Evaluation/README.md" : doc.meta.file;
+  const repoPath = doc.meta.file === "docs/EVALUATION.md" ? "core/Evaluation/README.md" : doc.meta.file;
 
   return (
     <EnglishOnly lang={lang}>

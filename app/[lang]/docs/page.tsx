@@ -53,7 +53,7 @@ export default async function DocsIndex({ params }: { params: Promise<{ lang: st
                         <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-accent" />
                       </span>
                       <span className="mt-2 flex-1 text-sm leading-relaxed text-ink-2">{d.summary}</span>
-                      <span className="mt-4 text-xs text-muted">{d.file.replace("docs/EVALUATION.md", "Evaluation/README.md")} · {lines} lines</span>
+                      <span className="mt-4 text-xs text-muted">{d.file.replace("docs/EVALUATION.md", "core/Evaluation/README.md")} · {lines} lines</span>
                     </Link>
                   );
                 })}

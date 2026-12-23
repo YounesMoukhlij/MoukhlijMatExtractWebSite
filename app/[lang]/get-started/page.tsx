@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMetadata(lang, "/get-started", {
     title: "Get started",
     description:
-      "Install MoukhlijMatExtract, open the main window, and run each of its four parts — from the window or the terminal.",
+      "Install MoukhlijMatExtract, open the main window, and run each of its five parts — from the window or the terminal.",
   });
 }
 
@@ -57,17 +57,25 @@ mme-web run --job configs/cathode.yaml --output WebScraping/web_output_cathode`,
   },
   {
     n: "3",
-    title: "Rank the materials",
-    gui: "Open 3 · Ranking and press Rank. Each transport component has its own tab; the HTML report opens in the browser.",
-    code: `mme-rank --open                   # rank, and open the report
-mme-rank --kind arrhenius --origin experimental --top 20`,
+    title: "Classify the materials",
+    gui: "Open 3 · Classification and press Classify. One database per crystal family and per chemical family.",
+    code: `mme-classify                      # every database -> Classification/by_property/`,
   },
   {
     n: "4",
-    title: "Classify the materials",
-    gui: "Open 4 · Classification and press Classify. One database per crystal-structure type and per structure family.",
-    code: `mme-classify
-mme-rank --source ~/MoukhlijMatExtract/Classification/crystal_structure/garnet`,
+    title: "Rank the materials",
+    gui: "Open 4 · Ranking and press Rank. Each mobile ion and transport component is ranked apart; the HTML report opens in the browser.",
+    code: `mme-rank --open                   # rank by activation energy, and open the report
+mme-rank --kind arrhenius --origin experimental --top 20
+mme-rank --rank-by ionic-conductivity                     # by conductivity at room temperature
+mme-rank --source ~/MoukhlijMatExtract/Classification/by_property/crystal_structure/garnet/all_values`,
+  },
+  {
+    n: "5",
+    title: "Make a dataset for machine learning",
+    gui: "Open 5 · ML datasets, choose the family, the property, the component and the origin — each choice shows how many values it keeps — and press Generate the dataset for ML.",
+    code: `mme-ml-export --list              # the families and their values
+mme-ml-export --family garnet --target Ea --component bulk --origin experimental`,
   },
 ];
 
@@ -144,8 +152,8 @@ mme help                       # every command at a glance`} />
           <section data-reveal>
             <H2 id="try" n="03">Try it on two example papers</H2>
             <p className="mt-4 text-ink-2">
-              With no network and no papers of your own: download two open-access papers and the values MME {site.version}{" "}
-              extracts from them, then take them through extraction, ranking and classification — about a minute.
+              With no network and no papers of your own: download two open-access papers and the values MME
+              extracts from them, then take them through extraction, classification and ranking — about a minute.
             </p>
             <div className="mt-6">
               <ExampleKitDownload />
@@ -155,11 +163,13 @@ mme help                       # every command at a glance`} />
             <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-2">
               MME works from <Kbd>~/MoukhlijMatExtract</Kbd>, so a relative path would be read from there: <Kbd>$PWD/</Kbd>{" "}
               gives the full path (in PowerShell too). The values in <Kbd>output/database/activation_energy.csv</Kbd> and{" "}
-              <Kbd>ionic_conductivity.csv</Kbd> should match the 11 of <Kbd>expected_values.csv</Kbd> —{" "}
-              <Link href="/#example" className="text-accent hover:underline">including the two it gets wrong</Link>.
+              <Kbd>ionic_conductivity.csv</Kbd> are to be compared with the 11 of <Kbd>expected_values.csv</Kbd> —{" "}
+              <Link href="/#example" className="text-accent hover:underline">including the two it gets wrong</Link>. That list is
+              from the current source code: a version installed from PyPI before it may give fewer values, or name a doped
+              sample by its parent.
             </p>
             <p className="mt-3 text-sm text-muted">
-              From the source code, <Kbd>make demo</Kbd> does the same with the copy in <Kbd>examples/</Kbd>.
+              From the source code, <Kbd>make demo</Kbd> does the same with the copy in <Kbd>resources/examples/</Kbd>.
             </p>
           </section>
 
@@ -179,12 +189,14 @@ mme help                       # every command at a glance`} />
 ├── LocalExtraction/local_output/   database of part 1
 ├── WebScraping/papers/          PDFs downloaded by part 2
 ├── WebScraping/web_output/      database of part 2
-├── SelectingTopMaterial/results/   the ranking (part 3)
-└── Classification/              the classes (part 4)`}</pre>
+├── Classification/by_property/  the families (part 3)
+├── SelectingTopMaterial/results/   the ranking (part 4)
+├── Ready for ML/                the datasets for machine learning (part 5)
+└── Evaluation/                  annotation workbooks and scores`}</pre>
           </section>
 
           <section data-reveal>
-            <H2 id="parts" n="05">The four parts</H2>
+            <H2 id="parts" n="05">The five parts</H2>
             <p className="mt-4 text-ink-2">Each from its window, or from the terminal with the same options.</p>
             <div className="mt-8 space-y-10">
               {parts.map((p) => (

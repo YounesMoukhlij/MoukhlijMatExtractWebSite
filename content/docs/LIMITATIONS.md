@@ -1,8 +1,8 @@
 # Known limitations of MoukhlijMatExtract
 
 What the program does not do, or does not do well, with the measurements behind each point. Written for
-the users of the data and for reviewers; every number can be reproduced with the commands given
-(`mme-eval …`, see `Evaluation/README.md`).
+the users of the data and for reviewers. The recall of § 1 can be measured again with `mme-eval` (see
+`Evaluation/README.md`); the first precision figures of § 2 come from a check whose judgements are not kept here.
 
 ## 1 · Recall against curated databases
 
@@ -42,7 +42,7 @@ is not an error. Precision is measured on hand-annotated papers (§ 2).
 
 `mme-eval sheet` draws papers at random from the databases; a person annotates every value (correct /
 partly / wrong) and every value missed; `mme-eval score` gives precision, recall and F1 with 95 % bootstrap
-intervals, by property, and `mme-eval agree` the agreement of two annotators (Cohen's κ). **These numbers
+intervals, by property and field by field, and `mme-eval agree` the agreement of two annotators (Cohen's κ). **These numbers
 depend on the annotation and are not in this document**: report them from `Evaluation/scores/report.md`.
 
 ### A first measurement of precision (activation energies, November 2026)
@@ -65,7 +65,7 @@ depend on the annotation and are not in this document**: report them from `Evalu
 | F | 76 | 37 % (27–48 %) | 62 % (51–72 %) |
 | G (after fixing what F showed) | 82 | 41 % (31–52 %) | 57 % (47–67 %) |
 
-(95 % Wilson intervals.)
+(95 % intervals.)
 
 **What the numbers mean.**
 - **The number itself** is read correctly almost always (95 % on an earlier round of 80 values).
@@ -82,13 +82,15 @@ depend on the annotation and are not in this document**: report them from `Evalu
 - **No simple filter of the columns reached 90 %** on both rounds.
 
 **What to do about it.** The values of a publication should be checked by a person; `mme-eval sheet` makes the
-workbook for that. The judgements behind this table are kept with the audit, not in this repository.
+workbook for that. The judgements behind this table are not kept in this repository: treat the figures as an
+indication until an annotation replaces them.
 
 ## 3 · What is read, and what is not
 
 - **Properties.** Activation energies, ionic and electronic conductivities and diffusion coefficients are
-  the quantities checked and ranked; other properties are extracted on a best-effort basis
-  (`properties.csv`) and not evaluated.
+  the quantities the rules are built for (activation energies and ionic conductivities are ranked); other
+  properties (`properties.csv`) are extracted on a best-effort basis. The evaluation workbook lists them too, but
+  no precision has been measured for them.
 - **Units.** Energies in eV, meV, kJ/mol, kcal/mol; conductivities in S/cm, mS/cm, µS/cm, S/m, mS/m, µS/m and
   inverse ohms (Ω⁻¹ cm⁻¹, mho/cm); diffusion coefficients in cm²/s and m²/s. A value in another unit, or
   with its unit only in a figure axis, is not read.
@@ -111,9 +113,11 @@ workbook for that. The judgements behind this table are kept with the audit, not
   value goes to LiBH4. A material named in a role that is never the sample takes no value — an electrode of
   a battery ("NCA//Li", "a LiFePO4 full cell"), a reagent ("NaH2PO4 as a phosphate source"), a filler, the
   salt of a polymer electrolyte, a group of a longer name ("TpPa-SO3Li"); such a value is kept without a
-  material (`unassigned_values.csv`). A doped sample a paper calls by its parent's name ("the Ta-doped
-  LLZO") is given to the parent compound, and flagged (`needs_check`: doped sample). The worked example
-  (`examples/`) shows the first case.
+  material (`unassigned_values.csv`). A doped sample a paper names after its parent ("Ta-LLZO", "the
+  Ta-doped LLZO", "Al-substituted Li7La3Zr2O12") is a material of its own, `Ta-doped Li7La3Zr2O12`, ranked
+  apart from the parent; it carries the parent's composition, since the dopant's amount is not in its name. A
+  value whose sentence speaks of a doped sample without naming it is flagged (`needs_check`: doped sample). The
+  worked example (`resources/examples/`) shows the first case.
 - **Transport component.** Bulk / grain boundary / total / surface is taken from the paper's words and from
   table headers (Ea,bulk, σ gb, σ tot); without them it is assumed (total for a conductivity) and the basis
   column says so. Filter on `n_assumed` before drawing conclusions from a component.
@@ -126,14 +130,12 @@ workbook for that. The judgements behind this table are kept with the audit, not
 The web part downloads only legal copies: open-access copies, and the full texts of Elsevier and Wiley
 through their text-and-data-mining APIs when the user's institution subscribes (on its network, or with
 Elsevier's institutional token). A PDF put into a papers folder by hand has no record of its source; it is
-extracted, but `mme-release` leaves it out of a published dataset unless it is one of the authors' own
-(part 1), and leaves out any paper the log of an earlier downloader records as coming from a shadow
-library (`excluded.csv` lists them). A curated benchmark therefore covers only the papers with an open copy.
+extracted, but by default it is not drawn for the evaluation unless it is one of the user's own (part 1), and
+neither is any paper the log of an earlier downloader records as coming from a shadow library. A curated benchmark therefore covers only the papers with an open copy.
 
 ## 5 · Confidence and the values to check
 
-The `confidence` column is a heuristic score, not a calibrated probability; `mme-eval score` reports its
-calibration (expected calibration error, Brier score) on the annotated papers. On 60 values read by hand
+The `confidence` column is a heuristic score, not a calibrated probability. On 60 values read by hand
 (2026-11-09) it separated right from wrong values only weakly (mean 0.66 for right values, 0.56 for wrong
 ones). The `plausibility` column flags values outside the range known for ion conductors, or carried by
 electrons rather than an ion. The `needs_check` column says "yes", with the reasons, for a value worth a

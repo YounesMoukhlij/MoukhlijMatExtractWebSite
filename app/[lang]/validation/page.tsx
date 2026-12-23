@@ -31,7 +31,7 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
       <PageHeader
         eyebrow="Validation"
         title="What was measured — including what does not work well"
-        lead="A reviewer should know how far to trust a database before using it. These are the measurements of version 1.1.0, as the repository reports them, with their intervals and their methods. Every number can be reproduced with the commands given."
+        lead="A reviewer should know how far to trust a database before using it. These are the measurements made in November 2026, as the repository reports them, with their intervals and their methods. The held-out evaluation of § 4 will replace the first precision figures."
       />
 
       <Container className="pt-12">
@@ -64,10 +64,16 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
       >
         <Figure
           number="1"
-          caption="Share of activation energies fully correct, and correct if the doubtful cases are counted right, with 95 % Wilson intervals. Round G was measured after fixing what round F showed. Source: docs/LIMITATIONS.md § 2."
+          caption="Share of activation energies fully correct, and correct if the doubtful cases are counted right, with 95 % intervals. Round G was measured after fixing what round F showed. Source: docs/LIMITATIONS.md § 2."
         >
           <PrecisionChart />
         </Figure>
+        <div className="mt-6 max-w-3xl">
+          <Callout tone="note" title="An indication, not a benchmark">
+            The judgements behind these two rounds were not kept with the project, so they cannot be checked again. Doped
+            samples have also become materials of their own since, and the effect of that change has not been measured yet.
+          </Callout>
+        </div>
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <Card>
             <h3 className="font-display text-xl text-ink">When is a value fully correct?</h3>
@@ -141,12 +147,12 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
           rows={[
             [<Kbd key="c">confidence</Kbd>, "60 values read by hand (2026-11-09)", "separates right from wrong only weakly: mean 0.66 for right values, 0.56 for wrong ones"],
             [<Kbd key="n">needs_check</Kbd>, "the same 60 values", "flagged 4 of 12 wrong values, and 11 of 39 right ones; about a third of the web database"],
-            ["Arrhenius cross-check", "the current web database", "11 values checkable, 6 inconsistent with the paper’s own conductivities"],
+            ["Arrhenius cross-check", "the web database, November 2026", "11 values checkable, 6 inconsistent with the paper’s own conductivities"],
           ]}
         />
         <p className="mt-5 max-w-3xl text-sm text-muted">
-          <Kbd>mme-eval score</Kbd> reports the calibration of the confidence column on every annotated set: share of right
-          values per bin, expected calibration error and Brier score.
+          So a flag says where to look first, and an unflagged value can still be wrong. Use the confidence score to sort
+          values, not as a probability.
         </p>
       </Section>
 
@@ -154,14 +160,14 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
         id="protocol"
         number="4"
         title="A protocol fixed before the draw"
-        lead="The held-out evaluation for the garnet/NASICON study was written on 2026-11-14, before any of its papers was drawn or looked at. Nothing in it may change after the draw; a later change is reported as a deviation, with its reason."
+        lead="The held-out evaluation for the garnet/NASICON study was written on 2026-11-14, before any of its papers was drawn or looked at. Changes made since are listed in it, all made before any paper was annotated; a change after the draw is reported as a deviation, with its reason."
         className="border-t border-rule"
       >
         <div className="grid gap-4 md:grid-cols-3">
           {[
             ["Held-out papers", "Papers used before to develop or check the rules are removed from the database before the draw, and listed."],
-            ["Fixed draw", "60 papers, seed 20261114, drawn with and without extracted values, so recall counts what was missed."],
-            ["Per-field precision", "Number, material, component, origin, kind, attribution, ion — so a reader sees which part fails. Wilson and bootstrap intervals."],
+            ["Fixed draw", "60 papers, seed 20261114, drawn with and without extracted values, so recall counts what was missed. Extended to 90 if they give fewer than 96 activation energies."],
+            ["Scores per field", "Number, material, component, origin, kind, attribution, ion — so a reader sees which part fails. Bootstrap intervals over the papers, since the values of one paper are not independent."],
           ].map(([h, b]) => (
             <Card key={h}>
               <h3 className="font-semibold text-ink">{h}</h3>
@@ -180,7 +186,7 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
         id="measure"
         number="5"
         title="Measure it yourself"
-        lead="The same tool that produced these numbers ships with MME. Draw papers at random, mark each value, and compute the scores — on your own database, for your own publication."
+        lead="The evaluation tool ships with MME. Draw papers at random, mark each value, and compute the scores — on your own database, for your own publication."
         className="border-t border-rule"
       >
         <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
@@ -188,7 +194,7 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
             title="mme-eval"
             code={`mme-eval sheet                     # 60 papers drawn at random -> Evaluation/annotation.xlsx
 # annotate it: its Guide sheet says how (correct / partly / wrong, values missed)
-mme-eval score                     # precision, recall, F1, 95 % bootstrap intervals
+mme-eval score                     # precision, recall, F1, per field, 95 % intervals
 mme-eval agree a.xlsx b.xlsx       # two annotators: Cohen's kappa
 mme-eval reference                 # recall against OBELiX and Liverpool
 mme-eval score --predictions cde.csv   # another tool, scored the same way`}
@@ -225,7 +231,7 @@ mme-eval score --predictions cde.csv   # another tool, scored the same way`}
           rows={[
             ["tests", "Ubuntu 24.04 · Python 3.11, 3.12, 3.13 — macOS, Windows · Python 3.13", `the full suite (${facts.tests} tests in ${facts.testFiles} files), with Tesseract and the spaCy model installed`],
             ["package", "Ubuntu 24.04 · Python 3.13", "builds the wheel, installs it in a clean environment, runs every command from outside the source folder, checks the metadata, and that no secret or test ships"],
-            ["worked example", "every test run", "extracts the two example papers again and compares with examples/expected_values.csv"],
+            ["worked example", "every test run", "extracts the two example papers again and compares with resources/examples/expected_values.csv"],
           ]}
         />
       </Section>

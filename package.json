@@ -8,7 +8,8 @@
     "build": "next build && node scripts/pages-fallbacks.mjs",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "sync": "node scripts/sync-content.mjs"
+    "sync": "node scripts/sync-content.mjs",
+    "methodology": "node scripts/build-methodology.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

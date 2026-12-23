@@ -2,11 +2,11 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Globe, Menu, X } from "lucide-react";
+import { Check, ChevronDown, Download, Globe, Menu, X } from "lucide-react";
 import Link, { useI18n } from "@/components/i18n";
 import { Wordmark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { docsMenu } from "@/lib/site";
+import { docsMenu, site } from "@/lib/site";
 import { localeInfo, locales, switchLocale, type Locale } from "@/lib/i18n/config";
 
 /** Closes a popover on an outside click or Escape. */
@@ -90,6 +90,7 @@ function LanguageMenu({ onNight, align = "end" }: { onNight: boolean; align?: "s
 /**
  * Over the night panel at the top of every page: white logo, a pill of links, an outlined pill button.
  * Once the page scrolls, the whole bar becomes one frosted pill.
+ * From 1280 to 1440 px the bar is set tighter: the French and Spanish labels would not fit otherwise.
  */
 export function SiteHeader() {
   const { lang, t } = useI18n();
@@ -167,7 +168,7 @@ export function SiteHeader() {
                     aria-expanded={docsOpen}
                     aria-haspopup="true"
                     onClick={() => setDocsOpen((o) => !o)}
-                    className={`flex items-center gap-1 rounded-full px-4 py-2 text-[0.95rem] transition ${
+                    className={`flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.88rem] transition min-[90rem]:px-4 min-[90rem]:text-[0.95rem] ${
                       isActive(item.href) ? "bg-ink/[0.06]" : "hover:bg-ink/[0.05]"
                     }`}
                   >
@@ -195,7 +196,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`block whitespace-nowrap rounded-full px-4 py-2 text-[0.95rem] transition ${
+                    className={`block whitespace-nowrap rounded-full px-2.5 py-2 text-[0.88rem] transition min-[90rem]:px-4 min-[90rem]:text-[0.95rem] ${
                       isActive(item.href) ? "bg-ink/[0.06]" : "hover:bg-ink/[0.05]"
                     }`}
                   >
@@ -208,9 +209,22 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* the methodology, as LaTeX: a file of public/, so a plain link */}
+          <a
+            href={site.methodology}
+            download
+            title={t.nav.methodologyHint}
+            aria-label={t.nav.methodologyHint}
+            className={`hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[0.88rem] font-medium transition xl:flex min-[90rem]:px-5 min-[90rem]:text-[0.95rem] ${
+              solid ? "border-ink/20 hover:border-ink/50" : "border-white/45 hover:border-white hover:bg-white/10"
+            }`}
+          >
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t.nav.methodology}
+          </a>
           <Link
             href="/get-started"
-            className={`hidden h-11 items-center whitespace-nowrap rounded-full border px-6 text-[0.95rem] font-medium transition sm:flex ${
+            className={`hidden h-11 items-center whitespace-nowrap rounded-full border px-6 text-[0.95rem] font-medium transition sm:flex xl:px-4 xl:text-[0.88rem] min-[90rem]:px-6 min-[90rem]:text-[0.95rem] ${
               solid ? "border-ink/20 hover:border-ink/50" : "border-white/45 hover:border-white hover:bg-white/10"
             }`}
           >
@@ -250,6 +264,13 @@ export function SiteHeader() {
               </Link>
             ),
           )}
+          <a href={site.methodology} download className="flex items-center gap-3 rounded-2xl px-4 py-3 text-[1rem]">
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {t.nav.methodology}
+              <span className="block text-xs text-muted">{t.nav.methodologyHint}</span>
+            </span>
+          </a>
           {/* on a phone, the language and the theme live here */}
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-rule px-2 pt-3 sm:hidden">
             <LanguageMenu onNight={false} align="start" />

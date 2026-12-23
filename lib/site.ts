@@ -8,7 +8,7 @@ export const asset = (path: string) => `${basePath}${path}`;
 export const site = {
   name: "MoukhlijMatExtract",
   short: "MME",
-  tagline: "Extract · Rank · Classify",
+  tagline: "Extract · Classify · Rank",
   description:
     "Open-source software that mines the scientific literature for solid-state battery data — solid electrolytes, cathodes and anodes — and keeps every value traceable to its source.",
   version: "1.1.0",
@@ -20,8 +20,10 @@ export const site = {
   // `pip install moukhlijmatextract` is how users install MME. Set to false only if the site goes live before the
   // package is on PyPI: the install page then says so.
   pypiPublished: true,
-  // The worked example for pip users (built by `npm run sync` from the repository's examples/).
+  // The worked example for pip users (built by `npm run sync` from the repository's resources/examples/).
   exampleKit: asset("/downloads/mme-worked-example.zip"),
+  // The methodology in LaTeX, with the logos of its title page (built by `npm run methodology` from content/methodology/).
+  methodology: asset("/downloads/mme-methodology.zip"),
   // Set once Zenodo has minted the software DOI, e.g. "10.5281/zenodo.1234567".
   doi: null as string | null,
   // The institution, named the same way everywhere on the site.
@@ -67,13 +69,13 @@ export const docsMenu = [
   { href: "/cite", label: "Cite MME", note: "BibTeX, APA, CFF" },
 ] as const;
 
-// Counted from the repository at version 1.1.0 (+ unreleased changes), 2026-11-17.
+// Counted from the repository at version 1.1.0 (+ unreleased changes), 2026-12-23.
 export const facts = {
-  tests: 705,
-  testFiles: 32,
-  sourceLines: 32_800,
+  tests: 1312,
+  testFiles: 93,
+  sourceLines: 54_200,
   searchSources: 25,
-  fetchSources: 17,
+  fetchSources: 20,
   families: 20,
   domains: 3,
   commands: 9,
