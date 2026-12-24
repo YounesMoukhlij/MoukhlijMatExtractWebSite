@@ -123,7 +123,11 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">PyPI</dt>
                   <dd className="text-right font-mono text-[0.8rem]">
-                    <a className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href={site.pypi}>moukhlijmatextract</a>
+                    {site.pypiPublished ? (
+                      <a className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href={site.pypi}>moukhlijmatextract</a>
+                    ) : (
+                      "not published yet"
+                    )}
                   </dd>
                 </div>
               </dl>

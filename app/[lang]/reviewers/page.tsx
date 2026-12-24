@@ -4,7 +4,7 @@ import { EnglishOnly } from "@/components/EnglishOnly";
 import Link from "@/components/i18n";
 import { Callout, Container, DataTable, Kbd, PageHeader } from "@/components/ui";
 import { CodeBlock } from "@/components/CodeBlock";
-import { facts, site } from "@/lib/site";
+import { facts, installCommand, site } from "@/lib/site";
 import { ExampleKitDownload } from "@/components/ExampleKit";
 import { exampleCommands } from "@/lib/demo";
 
@@ -21,16 +21,21 @@ const steps = [
   {
     id: "install",
     time: "5 min",
-    title: "Install with pip",
+    title: "Install MME",
     body: (
       <>
         Python 3.11 or newer and Tesseract OCR are needed; Tk for the windows. One <Kbd>pip install</Kbd> gives the main
         window and every command; on first start, MME makes <Kbd>~/MoukhlijMatExtract</Kbd> with the job files and the
-        documents. To match the version of a published result, pin it: <Kbd>moukhlijmatextract=={site.version}</Kbd>.
+        documents.{" "}
+        {site.pypiPublished ? (
+          <>To match the version of a published result, pin it: <Kbd>moukhlijmatextract=={site.version}</Kbd>.</>
+        ) : (
+          <>The package is not on PyPI yet, so this command installs the current source code from GitHub.</>
+        )}
       </>
     ),
     code: `python3 -m venv mme-env && source mme-env/bin/activate
-pip install moukhlijmatextract
+${installCommand}
 python -m spacy download en_core_web_sm
 mme --version                # MoukhlijMatExtract ${site.version} (mme)`,
   },
@@ -41,7 +46,7 @@ mme --version                # MoukhlijMatExtract ${site.version} (mme)`,
     body: (
       <>
         Download two open-access papers (CC BY) and the values MME extracts from them, then take them through
-        extraction, classification and ranking, offline. Version {site.version} gives the 11 values of{" "}
+        extraction, ranking and classification, offline. Version {site.version} gives the 11 values of{" "}
         <Kbd>expected_values.csv</Kbd> — the program’s output, errors included, not a corrected answer.{" "}
         <Link href="/#example" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">See them</Link>.
       </>
@@ -146,7 +151,7 @@ const claims: [string, React.ReactNode][] = [
   ["Extracts activation energies, conductivities and diffusion coefficients", <>run the <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="#demo">worked example</Link>; compare with <Kbd>expected_values.csv</Kbd></>],
   ["Every value is traceable to its source", <>columns <Kbd>page</Kbd>, <Kbd>source</Kbd>, <Kbd>sentence</Kbd>, <Kbd>basis</Kbd> of any quantity table</>],
   ["Accuracy is measured", <><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/limitations">LIMITATIONS.md</Link> §§ 1–2; <Kbd>mme-eval</Kbd></>],
-  ["Results are reproducible", <><Kbd>run_manifest.json</Kbd>, <Kbd>extracted_with</Kbd> in <Kbd>papers.csv</Kbd>, a pinned version on PyPI, <Kbd>requirements.lock</Kbd></>],
+  ["Results are reproducible", <><Kbd>run_manifest.json</Kbd>, <Kbd>extracted_with</Kbd> in <Kbd>papers.csv</Kbd>, {site.pypiPublished && "a pinned version on PyPI, "}<Kbd>requirements.lock</Kbd></>],
   ["Only legal copies are used", <>the source, license and retrieval date of each paper in <Kbd>papers.csv</Kbd>, and in the record beside each PDF</>],
   ["Rankings carry their uncertainty", <>columns <Kbd>rank_95</Kbd>, <Kbd>p_top10</Kbd>, <Kbd>evidence</Kbd> of the ranking tables</>],
   ["It works on Linux, macOS and Windows", <>the CI workflow, <Kbd>.github/workflows/tests.yml</Kbd></>],
@@ -154,7 +159,7 @@ const claims: [string, React.ReactNode][] = [
 ];
 
 const faq: [string, React.ReactNode][] = [
-  ["Does it use a large language model or a cloud service?", "No. Extraction is rule-based, with spaCy for sentence parsing and pymatgen for compositions. It runs entirely on the user’s computer; only the web search and the optional metadata lookup use the network."],
+  ["Does it use a large language model or a cloud service?", "Not to extract. Extraction is rule-based, with spaCy for sentence parsing and pymatgen for compositions, and it runs on the user’s computer. One option, off by default, asks a language model for a second opinion on a value in the Verify tab. That model also runs on the user’s computer (Ollama), so no text of a paper is sent out, and its opinion never changes a value, a check, the ranking or a dataset. No cloud service is used."],
   ["Does it need the internet?", <>Not for your own PDFs: <Kbd>--offline</Kbd> leaves out the metadata lookup, and the worked example runs offline. The web search does.</>],
   ["Where do the downloaded papers come from?", "Open-access copies and, with the user’s institutional subscription, publishers’ text-and-data-mining APIs. Never from shadow libraries."],
   ["Will it change or delete my files?", <>It never deletes your input PDFs. <em>Delete outputs…</em> moves only what a part wrote to the Trash, from where it can be restored.</>],

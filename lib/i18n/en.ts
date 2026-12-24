@@ -27,6 +27,8 @@ const en = {
       ["Command reference", "every option of every command"],
       ["Data dictionary", "every column of every table"],
       ["Known limitations", "with the measurements"],
+      ["Explore the data", "search, filter, download"],
+      ["For laboratories", "privacy, files, licence"],
       ["Changelog", "release by release"],
       ["Cite MME", "BibTeX, APA, CFF"],
     ],

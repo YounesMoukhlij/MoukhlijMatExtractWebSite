@@ -26,6 +26,8 @@ const es: Dict = {
       ["Referencia de comandos", "cada opción de cada comando"],
       ["Diccionario de datos", "cada columna de cada tabla"],
       ["Limitaciones conocidas", "con las mediciones"],
+      ["Explorar los datos", "buscar, filtrar, descargar"],
+      ["Para laboratorios", "privacidad, archivos, licencia"],
       ["Registro de cambios", "versión a versión"],
       ["Citar MME", "BibTeX, APA, CFF"],
     ],

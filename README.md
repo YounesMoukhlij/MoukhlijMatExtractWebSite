@@ -10,8 +10,10 @@ Tailwind CSS 4, every page prerendered as static HTML and hosted on GitHub Pages
 |---|---|
 | `/` | overview, the pipeline, the three domains, what a value carries, the worked example, credibility |
 | `/method` | how each step works: reading, materials, kinds of energy, flags, classification, ranking, ML datasets, web sources |
-| `/validation` | precision and recall with 95 % intervals, what the flags are worth, the evaluation protocol |
-| `/get-started` | requirements, installation, the demo, the five parts from the window and the terminal |
+| `/validation` | "How accurate is it?": each figure of `LIMITATIONS.md` with its date, sample and uncertainty; checking values in the Verify tab |
+| `/get-started` | "Your first results in 10 minutes": installation on each system, the two example papers, reading a row, problems, the five parts |
+| `/explore` | "Explore the data": the table of values, searched and filtered in the browser from `public/data/values.csv` |
+| `/laboratories` | what MME does and does not do, what goes online, where files are kept, systems, licence, citing, reporting |
 | `/reviewers` | a 20-minute path through the project; each claim with the file or command that verifies it |
 | `/docs`, `/docs/[slug]` | the repository's own `docs/*.md`, rendered (manual, commands, data dictionary, …) |
 | `/changelog` | `CHANGELOG.md`, rendered |
@@ -26,7 +28,7 @@ with the switcher, kept in the `mme-lang` cookie), else English: see `scripts/pa
 - **The text** of the navigation, footer, home page and About page is in `lib/i18n/<lang>.ts`. English (`en.ts`) is the
   reference: TypeScript refuses a dictionary that lacks a key. Names, journals, paper titles and program output
   (column names, flags) are never translated.
-- **The technical pages** (Method, Validation, Get started, Reviewers, Cite, Docs, Changelog) stay in English — the
+- **The technical pages** (Method, Validation, Get started, Explore, Laboratories, Reviewers, Cite, Docs, Changelog) stay in English — the
   working language of the field — with a short note in the reader's language (`components/EnglishOnly.tsx`).
 - **Right to left:** Arabic pages are `dir="rtl"`; layouts use logical spacing (`ps-`, `me-`, `start-`, `text-start`),
   and code, formulas and charts always read left to right.
@@ -58,10 +60,21 @@ npm run build        # production build (also type-checks)
   MacTeX). Its version, date and number of tests are at the top of the `.tex`.
 - **Facts and links.** `content/facts.json` (written by `npm run sync`) holds the version and the number of tests; `lib/site.ts` the
   repository URL, the other counts,
-  `pypiPublished` (true: users install with pip; set it to false only if the site goes live before the package is on
-  PyPI) and `doi` (set once Zenodo mints it).
+  `pypiPublished` (false until the package is on PyPI; **set it to true on the day it is published**: the install commands
+  and notes of every page follow) and `doi` (set once Zenodo mints it).
 - **The worked example.** `lib/demo.ts` holds the 11 values of `resources/examples/expected_values.csv` with their fields,
   from `mme-local extract -i resources/examples/papers --offline`. Update it when a release changes them.
+- **The table of values** (`/explore`). To publish a database made by MME:
+
+  ```bash
+  npm run data -- ~/MoukhlijMatExtract/WebScraping/web_output --label "Solid electrolytes, 2027"
+  ```
+
+  It writes `public/data/values.csv` and `content/data.json` from the tables of the database and from your checks in
+  `~/MoukhlijMatExtract/Verification/` (`--verification <folder>`, or `--no-verification`): a corrected value is published as
+  corrected, a value marked wrong is left out. Values read with *Digitize a plot…* are not included. The sentences of the papers
+  are never copied. The present file holds the two example papers (`--example --no-verification`), made from an extraction with
+  `--offline`; remake it when `expected_values.csv` changes.
 - **The measurements.** `components/charts.tsx` (`precision`, `recall`) and `app/validation/page.tsx`,
   from `docs/LIMITATIONS.md`.
 
@@ -76,6 +89,8 @@ npm run build && npm run check   # about a minute; needs Google Chrome
   project's version, and the values of `lib/demo.ts` against `content/expected_values.csv`.
 - **`scripts/check-browser.mjs`:** in Chrome, that the header fits in the ten languages, that no page scrolls sideways, that
   no script fails, and that axe finds no serious accessibility problem in light or dark.
+- **`scripts/check-explorer.mjs`** (run by the one before): every filter, the sorting, the keyboard, the phone layout and the
+  downloads of `/explore`, and its speed with 30,000 generated rows.
 
 The same checks run on every pull request (`checks.yml`) and before every deployment: if one fails, the site stays as it is.
 

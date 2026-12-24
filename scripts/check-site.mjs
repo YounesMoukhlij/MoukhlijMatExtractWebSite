@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { records } from "../lib/demo.ts";
+import { parseCsv, quotingColumns, requiredColumns } from "../lib/explore.ts";
 
 const out = "out";
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -61,6 +62,17 @@ const expected = readFileSync("content/expected_values.csv", "utf8").trim().spli
 const shown = records.map((r) => key(r.paper, r.property, r.material, r.value, r.attribution, r.page));
 for (const row of expected.filter((r) => !shown.includes(r))) problems.push(`lib/demo.ts lacks a value of expected_values.csv: ${row}`);
 for (const row of shown.filter((r) => !expected.includes(r))) problems.push(`lib/demo.ts has a value not in expected_values.csv: ${row}`);
+
+// 4. the table of "Explore the data" ---------------------------------------------------------------------------------------
+const data = parseCsv(readFileSync(join(out, "data", "values.csv"), "utf8"));
+const about = JSON.parse(readFileSync("content/data.json", "utf8"));
+for (const c of requiredColumns.filter((c) => !data.columns.includes(c))) problems.push(`public/data/values.csv has no column ${c}`);
+for (const c of data.columns.filter((c) => quotingColumns.includes(c))) problems.push(`public/data/values.csv quotes the papers: column ${c}`);
+if (about.values !== data.rows.length) problems.push(`content/data.json says ${about.values} values, public/data/values.csv holds ${data.rows.length}: run \`npm run data\``);
+if (about.example) { // the values of the two example papers, exactly those the project expects
+  const listed = data.rows.map((r) => key(r.doi.includes("chemmater") ? "garnet" : "argyrodite", r.property === "activation_energy" ? "Ea" : "σ", r.material_formula, Number(r.value), r.attribution, r.page));
+  if (listed.sort().join("\n") !== [...expected].sort().join("\n")) problems.push("public/data/values.csv differs from expected_values.csv: run `npm run data` on a new extraction of the example papers");
+}
 
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));

@@ -12,7 +12,7 @@ import { CopyPill } from "@/components/home/CopyPill";
 import { Portrait } from "@/components/Portrait";
 import { Emblem } from "@/components/Emblem";
 import { Icon3D } from "@/components/Icon3D";
-import { count, facts, site } from "@/lib/site";
+import { count, docsMenu, facts, installCommand, site } from "@/lib/site";
 import { papers, records } from "@/lib/demo";
 import { team } from "@/lib/team";
 import { getDict } from "@/lib/i18n";
@@ -187,10 +187,17 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-[1.05rem] leading-relaxed text-white/70">{h.installLead}</p>
           <div className="mt-10 flex flex-col items-center gap-4">
-            <CopyPill text="pip install moukhlijmatextract" />
+            <CopyPill text={installCommand} />
             <Link href="/get-started" className="text-sm text-white/70 underline decoration-white/30 underline-offset-4 hover:text-white">
               {h.installGuide}
             </Link>
+            <p className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              {docsMenu.map((d, i) => ({ href: d.href, label: t.nav.menu[i][0] })).filter((d) => d.href === "/explore" || d.href === "/laboratories").map((d) => (
+                <Link key={d.href} href={d.href} className="text-sm text-white/70 underline decoration-white/30 underline-offset-4 hover:text-white">
+                  {d.label}
+                </Link>
+              ))}
+            </p>
           </div>
         </div>
       </section>

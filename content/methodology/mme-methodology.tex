@@ -32,7 +32,7 @@
 
 % --- What to change when the document is updated ---------------------------------------------------------------------
 \newcommand{\mmeversion}{1.0.0}
-\newcommand{\mmetests}{1,319}
+\newcommand{\mmetests}{1,346}
 \newcommand{\docdate}{December 2026}
 
 \hypersetup{
@@ -181,7 +181,8 @@ of an eV lower at usual temperatures. MME keeps the convention of the paper, and
 \begin{description}[leftmargin=0pt,itemsep=3pt]
   \item[Rules, not a language model.] The extraction uses explicit rules, the grammatical analysis of spaCy
     \cite{spacy} and the chemistry of pymatgen \cite{pymatgen}. It runs on a personal computer and calls no cloud
-    service or large language model. The same files, version and language model give the same values.
+    service. No large language model takes part in the extraction or the ranking; one can be asked for an opinion, as an
+    option (Section~\ref{sec:opinion}). The same files, version and language model give the same values.
   \item[Every value keeps its source.] The page, section, sentence, table cell or caption is stored beside the number.
   \item[What is assumed is said.] When a paper does not state a condition, the likeliest answer is stored and marked
     \code{assumed}, with the reason.
@@ -516,6 +517,27 @@ loses them. The tab can list first the activation energies behind the best-ranke
 matters most to the result, then ranks again. The ranking and the ML datasets use those of the activation energies: a rejected value takes no part, and a
 corrected one takes part as corrected.
 
+\subsection{An optional second opinion from a language model}
+\label{sec:opinion}
+In the \emph{Verify} tab, a language model can be asked whether it agrees with a value. The option is off by default. The
+model runs on the user's computer through the program Ollama, so no text of a paper is sent out. Five models are
+offered (Qwen3.5 2B, 4B, 9B and 27B, and Gemma~4 31B), and MME says which ones the computer has the memory for.
+
+\begin{itemize}
+  \item \textbf{What the model reads:} the title of the paper, the sentence of the value (for a table, its caption, row
+    and column), the number, and a list of the materials named there. It is not told which one the extraction chose.
+  \item \textbf{What it is asked:} whether the number is the quantity in question, and to which material of the list it
+    belongs. It can only choose an answer of the list, and ``the text does not say'' is always one of them. The
+    temperature of the model is zero and its seed is fixed.
+  \item \textbf{What MME concludes:} \emph{agrees} when both answers match the extraction, \emph{disagrees} when the
+    quantity or the material is another one, \emph{can't tell} when the text does not say.
+\end{itemize}
+
+An opinion helps to choose which values to check first. It never changes a value, a check, the ranking or a dataset. The
+answers are stored with the model, its exact version and the question asked, so that they can be reported in an article.
+The tab counts how often the model was right on the values checked by hand; at least 50 are needed before relying on it.
+The accuracy of these opinions has not been measured in this document.
+
 \subsection{Values given only as a plot}
 \label{sec:digitize}
 Many papers give an activation energy only as the slope of an Arrhenius plot. The user can digitise it: two ticks of
@@ -812,7 +834,7 @@ MME is free software under the GNU Affero General Public License, version 3 or l
 
 \begin{tabularx}{\textwidth}{@{}P{2.8cm}Y@{}}
 Source code & \url{https://github.com/YounesMoukhlij/MoukhlijMatExtract} \\
-Package & \url{https://pypi.org/project/moukhlijmatextract/} \\
+Package & \code{moukhlijmatextract}, not yet published on PyPI (24 December 2026) \\
 Website & \url{https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite/} \\
 Contact & Younes Moukhlij, \href{mailto:younes.moukhlij@usms.ac.ma}{younes.moukhlij@usms.ac.ma} \\
 ORCID & \url{https://orcid.org/0009-0005-7348-7942} \\

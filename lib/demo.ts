@@ -142,8 +142,8 @@ export function formulaParts(formula: string): { text: string; sub: boolean }[] 
   return parts;
 }
 
-/** The three commands that take the worked example through extraction, classification and ranking. Kept in a plain
+/** The three commands that take the worked example through extraction, ranking and classification. Kept in a plain
    module, not the client component, so server pages receive the text itself. */
 export const exampleCommands = `mme-local    extract -i "$PWD/papers" -o "$PWD/output/database" --offline
-mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"
-mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"`;
+mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"
+mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"`;

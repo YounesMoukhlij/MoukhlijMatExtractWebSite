@@ -4,7 +4,10 @@ All notable changes to MoukhlijMatExtract are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — after 1.1.0
+## [1.0.0] — not released yet
+
+The first public release. The sections below it, by date, are the development versions that led to it; they were never
+published.
 
 ### Evaluation and documents (December 2026)
 - `mme-eval score` also gives precision, recall and F1 field by field; `mme-eval agree`, Cohen's kappa field by field.
@@ -63,6 +66,12 @@ All notable changes to MoukhlijMatExtract are recorded here. The format follows
 
 ### Added
 
+- **An AI second opinion on the values, in the Verify tab (optional, off).** A model that runs on this computer (Ollama)
+  rereads the sentence of a value and says whether it agrees: "agrees", "disagrees" or "can't tell", beside the value.
+  "AI opinion…" shows five models, Qwen3.5 2B, 4B, 9B and 27B and Gemma 4 31B, with what this computer has the memory
+  for, and counts how often the model chosen was right on the values checked by hand. It changes no value, check or
+  ranking; nothing is sent out, installed or downloaded without being asked. The answers are kept in `AI opinions/`,
+  with the model, its version and the question.
 - **The top candidates first, in the Verify tab.** “Values: behind the top candidates” lists the activation energies the
   best-ranked materials rest on, in the order of the ranking: the first 10, 20, 50 or 100 of one ion and transport
   component, or of all. “Rank again” ranks with the checks made since. Nothing is written: the ranking is made in the
@@ -1202,7 +1211,7 @@ one row of 123 changed, for the better.
 - **NMR relaxation** ("SLR rates", "spin-lattice", relaxometry) counts as a measurement; a value given for "X = Cl,
   Br" no longer falls back on the paragraph's material.
 
-## [1.1.0]
+## Development version — November 2026
 
 ### Added
 
@@ -1644,7 +1653,7 @@ one row of 123 changed, for the better.
 - `make install` now also installs the project itself in editable mode (`pip install -e .`), so the
   `mme-*` commands run the code of the folder, not an older copy installed earlier.
 
-## [1.0.2] — 2026-10-29
+## Development version — 2026-10-29
 
 ### Changed
 - Every command now works inside `~/MoukhlijMatExtract`, whatever folder it is started from, and
@@ -1668,9 +1677,9 @@ one row of 123 changed, for the better.
 - The Classification window no longer shows a message box when it is opened before any database
   exists; it says to run part 1 or 2 first.
 
-## [1.0.0] — 2026-10-25
+## Development version — 2026-10-25
 
-First public release.
+The first installable version.
 
 ### Added
 - **Part 1 · LocalExtraction** — extract structured data from your own PDFs (text, tables, figures,

@@ -1,18 +1,20 @@
 // Opens the built site in Chrome and checks what only a browser shows: the header fits in every language, no page scrolls
-// sideways, no script fails, and no serious accessibility problem (axe, WCAG 2.1 A and AA) in light and in dark.
+// sideways, no script fails, and no serious accessibility problem (axe, WCAG 2.1 A and AA) in light and in dark. It also uses
+// the table of values (check-explorer.mjs).
 // Run after `npm run build` (part of `npm run check`). Uses the installed Google Chrome; nothing is downloaded.
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
+import { checkExplorer } from "./check-explorer.mjs";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const locales = ["en", "fr", "ar", "es", "it", "de", "pt", "ru", "zh", "ja"]; // as lib/i18n/config.ts
-const technical = ["method", "validation", "get-started", "reviewers", "cite", "docs", "docs/manual", "changelog"]; // in English
+const technical = ["method", "validation", "get-started", "explore", "laboratories", "reviewers", "cite", "docs", "docs/manual", "changelog"]; // in English
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".txt": "text/plain" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".txt": "text/plain", ".csv": "text/csv" };
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
   let file = join("out", normalize(path.startsWith(base) ? path.slice(base.length) : "/missing"));
@@ -68,7 +70,9 @@ async function run(job) {
   await context.close();
 }
 const total = jobs.length;
+let explorer = "";
 try {
+  explorer = await checkExplorer(browser, origin, problems); // first and alone: it times the large table
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
       try { await run(job); } catch (e) { problems.push(`${job.url} at ${job.width} px: not checked: ${e.message.split("\n")[0]}`); }
@@ -82,4 +86,4 @@ if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ ${total} page views in Chrome`);
+console.log(`${explorer}\n✓ ${total} page views in Chrome`);

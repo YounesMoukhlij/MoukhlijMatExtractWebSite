@@ -5,7 +5,9 @@ import Link from "@/components/i18n";
 import { DocLayout } from "@/components/DocLayout";
 import { EnglishOnly } from "@/components/EnglishOnly";
 import { Markdown } from "@/components/Markdown";
+import { Callout, Kbd } from "@/components/ui";
 import { docs, getDoc } from "@/lib/content";
+import { site } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -31,6 +33,15 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
   return (
     <EnglishOnly lang={lang}>
     <DocLayout active={slug} title={doc.meta.title} summary={doc.meta.summary} file={repoPath} headings={doc.headings}>
+      {slug === "manual" && !site.pypiPublished && (
+        <div className="mb-10">
+          <Callout tone="warn" title="Not on PyPI yet">
+            Where the manual says <Kbd>pip install moukhlijmatextract</Kbd>, follow{" "}
+            <Link href="/get-started#install" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">these steps</Link>{" "}
+            instead until the package is published.
+          </Callout>
+        </div>
+      )}
       <Markdown source={doc.body} base={repoPath.replace(/[^/]+$/, "")} />
       <nav aria-label="Next and previous documents" className="mt-16 grid gap-4 border-t border-rule pt-8 sm:grid-cols-2">
         {prev ? (

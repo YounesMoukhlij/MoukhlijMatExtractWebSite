@@ -27,8 +27,8 @@ export const affiliations: Record<Affiliation["id"], Affiliation> = {
     short: "FPK",
     name: "Multidisciplinary Faculty of Khouribga",
     kind: "Faculty",
-    href: "http://www.fpk.ac.ma",
-    logoSource: "fpk.ac.ma",
+    href: "https://www.usms.ac.ma",
+    logoSource: "usms.ac.ma",
   },
   ls2me: {
     id: "ls2me",
