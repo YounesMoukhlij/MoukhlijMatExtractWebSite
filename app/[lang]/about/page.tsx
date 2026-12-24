@@ -6,6 +6,7 @@ import { Portrait } from "@/components/Portrait";
 import { ContactLinks } from "@/components/ContactLinks";
 import { Emblem } from "@/components/Emblem";
 import { team } from "@/lib/team";
+import { site } from "@/lib/site";
 import { getDict } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -56,6 +57,14 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
               <div data-reveal className={`lg:col-span-5 ${i % 2 ? "lg:order-2" : ""}`}>
                 <div className="mx-auto max-w-[22rem] sm:max-w-sm lg:sticky lg:top-28 lg:max-w-none">
                   <Portrait id={p.id} name={p.name} />
+                  {p.id === "moukhlij" && (
+                    <>
+                      <ContactLinks className="mt-5 justify-center" />
+                      <p className="mt-3 text-center text-sm text-ink-2">
+                        {a.links.email}: <span dir="ltr" className="select-all font-medium text-ink">{site.author.email}</span>
+                      </p>
+                    </>
+                  )}
                   {p.metrics && (
                     <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                       {[
