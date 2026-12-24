@@ -43,6 +43,10 @@
   --seq-2: #9ec5f4;
   --seq-3: #5598e7;
   --seq-4: #256abf;
+  --logo-side: #13224a;
+  --logo-left: #3f63b5;
+  --logo-right: #8fa9dd;
+  --logo-ion: #e0a81c;
 }
 
 /* Dark: chosen with the toggle (data-theme), or the system's choice before any script runs. */
@@ -78,6 +82,10 @@
   --seq-2: #1c5cab;
   --seq-3: #3987e5;
   --seq-4: #86b6ef;
+  --logo-side: #ffffff;
+  --logo-left: #9db6ea;
+  --logo-right: #5d7fc9;
+  --logo-ion: #f3d34a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -112,7 +120,19 @@
   --seq-2: #1c5cab;
   --seq-3: #3987e5;
   --seq-4: #86b6ef;
+  --logo-side: #ffffff;
+  --logo-left: #9db6ea;
+  --logo-right: #5d7fc9;
+  --logo-ion: #f3d34a;
   }
+}
+
+/* The logo on a night panel, whatever the theme. */
+.logo-on-night {
+  --logo-side: #ffffff;
+  --logo-left: #9db6ea;
+  --logo-right: #5d7fc9;
+  --logo-ion: #f3d34a;
 }
 
 @theme inline {

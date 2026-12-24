@@ -1,19 +1,24 @@
-/** The mark: a cell seen edge-on — anode, solid electrolyte, cathode — with one ion crossing. */
-export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
+/**
+ * The mark: an M made of two crystal polyhedra that share a corner, one ion passing between them. The files to use
+ * elsewhere are in brand/. Its colours follow the theme (--logo-* in globals.css); `onNight` is for the night panels,
+ * which stay dark in both themes.
+ */
+export function LogoMark({ className = "h-8 w-8", onNight = false }: { className?: string; onNight?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" fill="none">
-      <rect x="4" y="5" width="24" height="5" rx="2.5" fill="currentColor" />
-      <rect x="4" y="13.5" width="24" height="5" rx="2.5" fill="currentColor" opacity="0.35" />
-      <rect x="4" y="22" width="24" height="5" rx="2.5" fill="currentColor" />
-      <circle cx="21" cy="16" r="3.4" fill="#4fd8ff" />
+    <svg viewBox="2 6 60 52" className={`${onNight ? "logo-on-night" : ""} ${className}`} aria-hidden="true">
+      <path fill="var(--logo-side)" d="M15 8 4 56h11Z" />
+      <path fill="var(--logo-left)" d="M15 8v48l17-12Z" />
+      <path fill="var(--logo-right)" d="M49 8 32 44l17 12Z" />
+      <path fill="var(--logo-side)" d="M49 8v48h11Z" />
+      <circle fill="var(--logo-ion)" cx="32" cy="19" r="6" />
     </svg>
   );
 }
 
-export function Wordmark({ className = "" }: { className?: string }) {
+export function Wordmark({ className = "", onNight = false }: { className?: string; onNight?: boolean }) {
   return (
     <span className={`keep-italic flex items-center gap-2 ${className}`}>
-      <LogoMark />
+      <LogoMark onNight={onNight} />
       <span className="text-[1.3rem] font-medium leading-none tracking-[-0.03em]">
         MoukhlijMat<span className="accent-italic text-[1.45rem]">Extract</span>
       </span>

@@ -47,6 +47,8 @@ export const team: Person[] = [
     links: [
       { label: "ORCID", href: "https://orcid.org/0009-0005-7348-7942" },
       { label: "E-mail", href: "mailto:younes.moukhlij@usms.ac.ma" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/younesmoukhlij/" },
+      { label: "GitHub", href: "https://github.com/YounesMoukhlij" },
       { label: "Source code", href: "https://github.com/YounesMoukhlij/MoukhlijMatExtract" },
     ],
     sources: ["MoukhlijMatExtract repository (README, CITATION.cff)"],
