@@ -1,6 +1,7 @@
 import { Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "./Icons";
 import { site } from "@/lib/site";
+import { CopyEmail } from "./CopyEmail";
 
 const links = [
   { href: `mailto:${site.author.email}`, text: site.author.email, name: "E-mail", Icon: Mail },
@@ -8,12 +9,12 @@ const links = [
   { href: site.author.github, text: "GitHub", name: "GitHub", Icon: GitHubIcon },
 ];
 
-/** The author's e-mail, LinkedIn and GitHub, each written out. The profiles open in a new tab. */
+/** The author's e-mail (with a copy button), LinkedIn and GitHub, each written out. The profiles open in a new tab. */
 export function ContactLinks({ onNight = false, className = "" }: { onNight?: boolean; className?: string }) {
   return (
     <ul dir="ltr" className={`flex flex-wrap gap-2.5 ${className}`}>
       {links.map(({ href, text, name, Icon }) => (
-        <li key={name} className="max-w-full">
+        <li key={name} className="flex max-w-full flex-wrap items-center gap-1.5 [justify-content:inherit]">
           <a
             href={href}
             {...(href.startsWith("http") ? { target: "_blank", rel: "me noopener", "aria-label": `${site.author.name}, ${name}` } : {})}
@@ -24,6 +25,7 @@ export function ContactLinks({ onNight = false, className = "" }: { onNight?: bo
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 break-words">{text}</span>
           </a>
+          {href.startsWith("mailto:") && <CopyEmail email={text} onNight={onNight} />}
         </li>
       ))}
     </ul>
