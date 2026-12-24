@@ -203,7 +203,7 @@ export function SiteHeader() {
       >
         <Link href="/" className="shrink-0 rounded-full" aria-label={t.nav.home}>
           <span dir="ltr">
-            <Wordmark />
+            <Wordmark onNight={!solid} />
           </span>
         </Link>
 

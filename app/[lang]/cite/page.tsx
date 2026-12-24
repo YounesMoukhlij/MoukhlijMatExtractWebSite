@@ -4,6 +4,7 @@ import { EnglishOnly } from "@/components/EnglishOnly";
 import { Callout, Container, PageHeader } from "@/components/ui";
 import { CitationBlock } from "@/components/CitationBlock";
 import { OrcidIcon } from "@/components/Icons";
+import { ContactLinks } from "@/components/ContactLinks";
 import { site } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -104,7 +105,7 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
                 <a href={`https://orcid.org/${site.author.orcid}`} className="flex items-center gap-2 text-ink-2 hover:text-ink">
                   <OrcidIcon className="h-4 w-4" /> {site.author.orcid}
                 </a>
-                <a href={`mailto:${site.author.email}`} className="block text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">{site.author.email}</a>
+                <ContactLinks className="pt-2" />
               </div>
             </div>
             <div className="rounded-[24px] bg-surface shadow-[var(--shadow)] p-6 text-sm">

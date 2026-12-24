@@ -49,6 +49,8 @@ export const site = {
     school: "1337 Coding School",
     email: "younes.moukhlij@usms.ac.ma",
     orcid: "0009-0005-7348-7942",
+    linkedin: "https://www.linkedin.com/in/younesmoukhlij/",
+    github: "https://github.com/YounesMoukhlij",
   },
 } as const;
 

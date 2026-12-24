@@ -1,5 +1,6 @@
 import Link from "@/components/i18n";
 import { Wordmark } from "./Logo";
+import { ContactLinks } from "./ContactLinks";
 import { Emblem } from "./Emblem";
 import { docsMenu, installCommand, site } from "@/lib/site";
 import type { Dict } from "@/lib/i18n/en";
@@ -43,7 +44,6 @@ export function SiteFooter({ t }: { t: Dict }) {
         ...(site.pypiPublished ? [{ href: site.pypi, label: f.pypi }] : []),
         { href: site.repo, label: f.source },
         { href: `https://orcid.org/${site.author.orcid}`, label: "ORCID" },
-        { href: `mailto:${site.author.email}`, label: f.contact },
       ],
     },
   ];
@@ -54,7 +54,7 @@ export function SiteFooter({ t }: { t: Dict }) {
         <div className="relative mx-auto grid max-w-6xl gap-12 px-6 pb-10 pt-16 sm:px-10 lg:grid-cols-[1.3fr_2fr]">
           <div>
             <span dir="ltr" className="inline-block">
-              <Wordmark />
+              <Wordmark onNight />
             </span>
             <p className="mt-5 max-w-sm text-[0.95rem] leading-relaxed text-white/65">{f.tagline}</p>
             <address className="mt-6 not-italic">
@@ -75,6 +75,10 @@ export function SiteFooter({ t }: { t: Dict }) {
                 <Emblem key={o} id={o} size="md" link />
               ))}
             </div>
+            <p className="mt-7 text-xs uppercase tracking-[0.08em] text-white/60">
+              {f.contact} · <span dir="ltr" className="normal-case tracking-normal">{site.author.name}</span>
+            </p>
+            <ContactLinks onNight className="mt-3" />
             <div dir="ltr" className="mt-7 flex w-fit items-center gap-3 rounded-full bg-white/10 py-2 pe-2 ps-4 font-mono text-[0.85rem] text-white/90 ring-1 ring-white/15">
               {site.pypiPublished ? installCommand : `MME ${site.version}`}
               <Link href="/get-started" className="rounded-full bg-charge px-3 py-1 font-sans text-xs font-medium text-charge-ink">

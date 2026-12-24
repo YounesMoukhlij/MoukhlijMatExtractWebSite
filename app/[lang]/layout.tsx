@@ -88,6 +88,7 @@ const jsonLd = {
     "@type": "Person",
     name: site.author.name,
     identifier: `https://orcid.org/${site.author.orcid}`,
+    sameAs: [site.author.linkedin, site.author.github],
     affiliation: {
       "@type": "ResearchOrganization",
       name: `${site.institution.lab} (${site.institution.labShort})`,

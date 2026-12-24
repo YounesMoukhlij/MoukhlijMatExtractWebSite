@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
-import { ButtonLink, Container, Eyebrow, PageHeader } from "@/components/ui";
+import { Container, Eyebrow, PageHeader } from "@/components/ui";
 import { Portrait } from "@/components/Portrait";
+import { ContactLinks } from "@/components/ContactLinks";
 import { Emblem } from "@/components/Emblem";
 import { team } from "@/lib/team";
-import { site } from "@/lib/site";
 import { getDict } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -23,7 +23,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const a = t.about;
   const people = team.map((p) => ({ ...p, tr: a.people[p.id as keyof typeof a.people] }));
   const linkLabel = (label: string) =>
-    label === "ORCID" ? a.links.orcid : label === "E-mail" ? a.links.email : label === "Source code" ? a.links.source : a.links.openalex;
+    label === "ORCID" ? a.links.orcid : label === "E-mail" ? a.links.email : label === "Source code" ? a.links.source : label === "Publications (OpenAlex)" ? a.links.openalex : label;
 
   return (
     <>
@@ -183,7 +183,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
           ))}
         </div>
 
-        <div className="night-panel night-panel-grain relative mt-20 overflow-hidden rounded-[32px] px-7 py-14 text-white sm:px-14">
+        <div id="contact" className="night-panel night-panel-grain relative mt-20 scroll-mt-28 overflow-hidden rounded-[32px] px-7 py-14 text-white sm:px-14">
           <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
             <div>
               <h2 className="font-display text-[2rem] font-normal leading-[1.08] sm:text-[2.6rem]">
@@ -191,11 +191,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
               </h2>
               <p className="mt-4 max-w-xl text-white/70">{a.contactBody}</p>
             </div>
-            <div className="flex flex-wrap gap-3 lg:justify-end">
-              <ButtonLink href={`mailto:${site.author.email}`} variant="charge">
-                <span dir="ltr">{site.author.email}</span>
-              </ButtonLink>
-            </div>
+            <ContactLinks onNight className="lg:justify-end" />
           </div>
         </div>
       </Container>
