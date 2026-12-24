@@ -31,7 +31,7 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
       <PageHeader
         eyebrow="Method"
         title="From a PDF to a classified, ranked database"
-        lead={`A rule-based pipeline that runs on a laptop: no cloud service and no language-model API. Each step is described here as it is implemented, with the choices it makes and what it does when it cannot be sure.`}
+        lead={`A rule-based pipeline that runs on a laptop: no cloud service, and no AI model decides a value. Each step is described here as it is implemented, with the choices it makes and what it does when it cannot be sure.`}
       >
         <div className="mt-8 flex flex-wrap gap-3">
           {[
@@ -263,6 +263,16 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
               the database, so a rebuild never loses them; the ranking uses those of the activation energies
               (<Kbd>--verified-only</Kbd> ranks checked values alone). It can list first the values behind the top
               candidates.
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">An AI second opinion, if you want one</h3>
+            <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
+              Off by default. A language model that runs on your own computer, with the free program{" "}
+              <a className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="https://ollama.com">Ollama</a>, rereads the sentence of a value and says <em>agrees</em>,{" "}
+              <em>disagrees</em> or <em>can’t tell</em>: is the number the right quantity, and of the right material? It is not
+              told what the extraction chose. It never changes a value, a check, the ranking or a dataset, and its answers are
+              kept with the exact model and question.
             </p>
           </Card>
           <Card>

@@ -294,7 +294,12 @@ export function SiteHeader() {
           aria-label="Main"
           className="mx-auto mt-2 max-w-[1360px] rounded-[28px] bg-surface p-3 text-ink shadow-[0_24px_60px_-20px_rgb(10_16_36/0.45)] ring-1 ring-ink/10 xl:hidden"
         >
-          {[...nav.filter((n) => !n.menu), { href: "/docs", label: t.nav.documentation }, { href: "/get-started", label: t.nav.getStarted }].map(
+          {[
+            ...nav.filter((n) => !n.menu),
+            ...docsMenu.map((d, i) => ({ href: d.href as string, label: t.nav.menu[i]?.[0] ?? d.label })).filter((d) => ["/explore", "/laboratories"].includes(d.href)),
+            { href: "/docs", label: t.nav.documentation },
+            { href: "/get-started", label: t.nav.getStarted },
+          ].map(
             (item) => (
               <Link
                 key={item.href}

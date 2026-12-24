@@ -1,0 +1,9 @@
+{
+  "label": "Example data",
+  "example": true,
+  "made": "2026-12-24",
+  "extractedWith": "MoukhlijMatExtract 1.0.0",
+  "values": 11,
+  "papers": 2,
+  "checked": 0
+}

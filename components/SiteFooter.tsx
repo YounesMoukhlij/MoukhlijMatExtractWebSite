@@ -1,11 +1,12 @@
 import Link from "@/components/i18n";
 import { Wordmark } from "./Logo";
 import { Emblem } from "./Emblem";
-import { site } from "@/lib/site";
+import { docsMenu, installCommand, site } from "@/lib/site";
 import type { Dict } from "@/lib/i18n/en";
 
 export function SiteFooter({ t }: { t: Dict }) {
   const f = t.footer;
+  const fromMenu = (href: string) => ({ href, label: t.nav.menu[docsMenu.findIndex((d) => d.href === href)][0] });
   const columns = [
     {
       title: f.project,
@@ -20,6 +21,7 @@ export function SiteFooter({ t }: { t: Dict }) {
       title: f.use,
       links: [
         { href: "/get-started", label: t.nav.getStarted },
+        fromMenu("/explore"),
         { href: "/docs/manual", label: f.manual },
         { href: "/docs/commands", label: f.commands },
         { href: "/docs/data-dictionary", label: f.dictionary },
@@ -29,6 +31,7 @@ export function SiteFooter({ t }: { t: Dict }) {
       title: f.evidence,
       links: [
         { href: "/reviewers", label: t.nav.reviewers },
+        fromMenu("/laboratories"),
         { href: "/docs/limitations", label: f.limitations },
         { href: "/docs/evaluation-protocol", label: f.protocol },
         { href: "/cite", label: f.cite },
@@ -37,7 +40,7 @@ export function SiteFooter({ t }: { t: Dict }) {
     {
       title: f.elsewhere,
       links: [
-        { href: site.pypi, label: f.pypi },
+        ...(site.pypiPublished ? [{ href: site.pypi, label: f.pypi }] : []),
         { href: site.repo, label: f.source },
         { href: `https://orcid.org/${site.author.orcid}`, label: "ORCID" },
         { href: `mailto:${site.author.email}`, label: f.contact },
@@ -73,7 +76,7 @@ export function SiteFooter({ t }: { t: Dict }) {
               ))}
             </div>
             <div dir="ltr" className="mt-7 flex w-fit items-center gap-3 rounded-full bg-white/10 py-2 pe-2 ps-4 font-mono text-[0.85rem] text-white/90 ring-1 ring-white/15">
-              pip install moukhlijmatextract
+              {site.pypiPublished ? installCommand : `MME ${site.version}`}
               <Link href="/get-started" className="rounded-full bg-charge px-3 py-1 font-sans text-xs font-medium text-charge-ink">
                 {f.guide}
               </Link>

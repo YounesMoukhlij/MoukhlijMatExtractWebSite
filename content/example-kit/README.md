@@ -5,13 +5,13 @@ MME to check an installation, with no network and no papers of your own.
 
 ## Run it
 
-Install MME (`pip install moukhlijmatextract`, then `python -m spacy download en_core_web_sm`), unzip this folder,
+Install MME (https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite/en/get-started/ says how), unzip this folder,
 and from inside it:
 
 ```bash
 mme-local    extract -i "$PWD/papers" -o "$PWD/output/database" --offline
-mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"
 mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"
+mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"
 ```
 
 MME's commands work from `~/MoukhlijMatExtract`, so a relative path is read from there: `$PWD/` gives the full

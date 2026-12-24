@@ -26,6 +26,8 @@ const de: Dict = {
       ["Befehlsreferenz", "jede Option jedes Befehls"],
       ["Datenwörterbuch", "jede Spalte jeder Tabelle"],
       ["Bekannte Grenzen", "mit den Messungen"],
+      ["Daten erkunden", "suchen, filtern, herunterladen"],
+      ["Für Labore", "Datenschutz, Dateien, Lizenz"],
       ["Änderungsprotokoll", "Version für Version"],
       ["MME zitieren", "BibTeX, APA, CFF"],
     ],

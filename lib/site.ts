@@ -19,9 +19,9 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite",
   repo: "https://github.com/YounesMoukhlij/MoukhlijMatExtract",
   pypi: "https://pypi.org/project/moukhlijmatextract/",
-  // `pip install moukhlijmatextract` is how users install MME. Set to false only if the site goes live before the
-  // package is on PyPI: the install page then says so.
-  pypiPublished: true,
+  // Is `moukhlijmatextract` on PyPI? Not on 2026-12-24 (https://pypi.org/pypi/moukhlijmatextract/json answers 404).
+  // Set to true on the day it is published: every install command and note of the site then changes by itself.
+  pypiPublished: false as boolean,
   // The worked example for pip users (built by `npm run sync` from the repository's resources/examples/).
   exampleKit: asset("/downloads/mme-worked-example.zip"),
   // The methodology, as a PDF and as LaTeX with the logos of its title page (both built by `npm run methodology` from
@@ -52,6 +52,9 @@ export const site = {
   },
 } as const;
 
+/** The one command that installs MME today. The archive of GitHub needs no Git. */
+export const installCommand = site.pypiPublished ? "pip install moukhlijmatextract" : `pip install ${site.repo}/archive/main.zip`;
+
 export const repoFile = (path: string) => `${site.repo}/blob/main/${path.replace(/^\.?\//, "")}`;
 export const repoTree = (path: string) => `${site.repo}/tree/main/${path.replace(/^\.?\//, "")}`;
 
@@ -68,6 +71,8 @@ export const docsMenu = [
   { href: "/docs/commands", label: "Command reference", note: "every option of every command" },
   { href: "/docs/data-dictionary", label: "Data dictionary", note: "every column of every table" },
   { href: "/docs/limitations", label: "Known limitations", note: "with the measurements" },
+  { href: "/explore", label: "Explore the data", note: "search, filter, download" },
+  { href: "/laboratories", label: "For laboratories", note: "privacy, files, licence" },
   { href: "/changelog", label: "Changelog", note: "release by release" },
   { href: "/cite", label: "Cite MME", note: "BibTeX, APA, CFF" },
 ] as const;
