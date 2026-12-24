@@ -19,11 +19,9 @@ path of this folder (in PowerShell too). It takes about a minute.
 
 ## What should come out
 
-`expected_values.csv` lists the 11 activation energies and ionic conductivities the source code of
-23 December 2026 extracts from the two papers (`output/database/activation_energy.csv` and `ionic_conductivity.csv`). The list is what the program
+`expected_values.csv` lists the 11 activation energies and ionic conductivities MoukhlijMatExtract 1.0.0
+extracts from the two papers (`output/database/activation_energy.csv` and `ionic_conductivity.csv`). The list is what the program
 gives, not a corrected answer: two values are given to the wrong material, and the documentation says why.
-
-A version installed from PyPI before that date may give fewer values, or name a doped sample by its parent compound.
 
 ## The papers
 

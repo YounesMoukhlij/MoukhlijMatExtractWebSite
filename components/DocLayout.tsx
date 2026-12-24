@@ -27,7 +27,7 @@ export function DocLayout({
     <>
     <PageHeader eyebrow="Documentation" title={title} lead={summary}>
       {file && (
-        <p className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/55">
+        <p className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/60">
           <span>
             From the repository: <code className="font-mono">{file}</code>
           </span>

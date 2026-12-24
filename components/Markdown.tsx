@@ -34,9 +34,17 @@ export function Markdown({ source, base = "docs/" }: { source: string; base?: st
       if (to.startsWith("/")) return <Link href={to} {...rest}>{children}</Link>;
       return <a href={to} {...rest}>{children}</a>;
     },
+    // long lines scroll: the keyboard must reach them
+    pre({ children, node: _node, ...rest }) {
+      return (
+        <pre tabIndex={0} {...rest}>
+          {children}
+        </pre>
+      );
+    },
     table({ children, node: _node, ...rest }) {
       return (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table {...rest}>{children}</table>
         </div>
       );

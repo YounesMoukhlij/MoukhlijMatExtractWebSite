@@ -17,7 +17,8 @@ const en = {
     reviewers: "For reviewers",
     getStarted: "Get Started",
     methodology: "Methodology",
-    methodologyHint: "Download the methodology in LaTeX (.zip: the .tex file and its logos)",
+    methodologyPdf: "PDF, to read",
+    methodologyTex: "LaTeX source, with the logos (.zip)",
     documentation: "Documentation",
     allDocs: "All documents",
     allDocsNote: "the project’s documentation, rendered",
@@ -104,11 +105,11 @@ const en = {
       ["Domains", "electrolytes · cathodes · anodes"],
       ["Solid-electrolyte families", "20 job files"],
       ["Quantities", "Ea · σ ionic · σ electronic · D"],
-      ["Automated tests", "1,312 on 3 platforms"],
+      ["Automated tests", "{tests} on 3 platforms"],
       ["Interface", "one window · 9 commands"],
       ["Runs on", "macOS · Linux · Windows · Python ≥ 3.11"],
     ],
-    provenanceNote: "A real row, extracted by MME 1.1.0 from the worked example of the repository.",
+    provenanceNote: "A real row, extracted by MME {version} from the worked example of the repository.",
     provenanceSource: "source",
     page: "page",
     domainsEyebrow: "Three domains",
@@ -196,7 +197,7 @@ const en = {
       ["An evaluation protocol written before the draw", "The held-out garnet/NASICON evaluation fixes its papers, seed, fields and statistics in advance; a later change is reported as a deviation."],
       ["Every run is recorded", "run_manifest.json keeps the command, settings, version, language model, package versions and the SHA-256 of every file a run left."],
       ["Legal copies only", "Open-access copies and institutional text-and-data-mining APIs. Shadow libraries are never used."],
-      ["Tested on every platform", "1,312 automated tests on Python 3.11–3.13 (Linux) and 3.13 (macOS, Windows); the built wheel is installed and run in a clean environment."],
+      ["Tested on every platform", "{tests} automated tests on Python 3.11–3.13 (Linux) and 3.13 (macOS, Windows); the built wheel is installed and run in a clean environment."],
       ["Open and citable", "Free software under the GNU AGPL, with CITATION.cff and Zenodo metadata, so a result can be traced to the exact version."],
     ],
     installEyebrow: "Get started",
@@ -296,7 +297,7 @@ const en = {
 export default en;
 export type Dict = typeof en;
 
-/** "{n} tests" + {n: 1312} → "1312 tests" */
+/** "{n} tests" + {n: 12} → "12 tests" */
 export function fmt(s: string, vars: Record<string, string | number>): string {
   return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
 }

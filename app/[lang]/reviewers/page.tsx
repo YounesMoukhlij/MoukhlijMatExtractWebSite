@@ -41,10 +41,9 @@ mme --version                # MoukhlijMatExtract ${site.version} (mme)`,
     body: (
       <>
         Download two open-access papers (CC BY) and the values MME extracts from them, then take them through
-        extraction, classification and ranking, offline. The current source code gives the 11 values of{" "}
-        <Kbd>expected_values.csv</Kbd> — the program’s output, errors included, not a corrected answer. A version
-        installed from PyPI before it may give fewer.{" "}
-        <Link href="/#example" className="text-accent hover:underline">See them</Link>.
+        extraction, classification and ranking, offline. Version {site.version} gives the 11 values of{" "}
+        <Kbd>expected_values.csv</Kbd> — the program’s output, errors included, not a corrected answer.{" "}
+        <Link href="/#example" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">See them</Link>.
       </>
     ),
     kit: true,
@@ -102,7 +101,7 @@ make demo                    # the worked example, from resources/examples/`,
       <>
         Draw papers at random, mark each value, and score: precision, recall and F1, overall and field by
         field, with bootstrap intervals, and Cohen’s kappa between two annotators.{" "}
-        <Link href="/validation" className="text-accent hover:underline">What was measured so far</Link>.
+        <Link href="/validation" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">What was measured so far</Link>.
       </>
     ),
     code: `mme-eval sheet --papers 20 --seed 3     # a workbook to annotate
@@ -116,7 +115,7 @@ mme-eval score                          # -> Evaluation/scores/report.md`,
       <>
         Written for users of the data and for reviewers: recall against curated databases, values only in figures,
         compositions, units, components, confidence — each with its measurement.{" "}
-        <Link href="/docs/limitations" className="text-accent hover:underline">docs/LIMITATIONS.md</Link>.
+        <Link href="/docs/limitations" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">docs/LIMITATIONS.md</Link>.
       </>
     ),
   },
@@ -125,33 +124,33 @@ mme-eval score                          # -> Evaluation/scores/report.md`,
 const manifest = `{
   "part": "extraction",
   "status": "finished",
-  "seconds": 13.9,
-  "command": "mme-local extract -i …/examples/papers -o … --offline",
+  "seconds": 4.5,
+  "command": "mme-local extract -i …/resources/examples/papers -o … --offline",
   "settings": { "workers": 4, "metadata_lookup": false, "domain": "electrolyte" },
   "environment": {
-    "software": "MoukhlijMatExtract 1.1.0",
+    "software": "MoukhlijMatExtract 1.0.0",
     "python": "3.13.12",
     "language_model": "en_core_web_sm 3.8.0",
     "tesseract": "5.5.3",
     "packages": { "spacy": "3.8.16", "PyMuPDF": "2.0", "pymatgen": "2026.10.24", … },
-    "git": { "commit": "c503657…", "uncommitted_changes": true }
+    "git": { "commit": "4a95a49…", "uncommitted_changes": false }
   },
   "counts": { "pdfs_new": 2, "papers_added": 2 },
   "outputs": {
-    "activation_energy.csv": { "rows": 4, "sha256": "c4695c31…" },
+    "activation_energy.csv": { "rows": 4, "sha256": "831f553e…" },
     …
   }
 }`;
 
 const claims: [string, React.ReactNode][] = [
-  ["Extracts activation energies, conductivities and diffusion coefficients", <>run the <Link className="text-accent hover:underline" href="#demo">worked example</Link>; compare with <Kbd>expected_values.csv</Kbd></>],
+  ["Extracts activation energies, conductivities and diffusion coefficients", <>run the <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="#demo">worked example</Link>; compare with <Kbd>expected_values.csv</Kbd></>],
   ["Every value is traceable to its source", <>columns <Kbd>page</Kbd>, <Kbd>source</Kbd>, <Kbd>sentence</Kbd>, <Kbd>basis</Kbd> of any quantity table</>],
-  ["Accuracy is measured", <><Link className="text-accent hover:underline" href="/docs/limitations">LIMITATIONS.md</Link> §§ 1–2; <Kbd>mme-eval</Kbd></>],
+  ["Accuracy is measured", <><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/limitations">LIMITATIONS.md</Link> §§ 1–2; <Kbd>mme-eval</Kbd></>],
   ["Results are reproducible", <><Kbd>run_manifest.json</Kbd>, <Kbd>extracted_with</Kbd> in <Kbd>papers.csv</Kbd>, a pinned version on PyPI, <Kbd>requirements.lock</Kbd></>],
   ["Only legal copies are used", <>the source, license and retrieval date of each paper in <Kbd>papers.csv</Kbd>, and in the record beside each PDF</>],
   ["Rankings carry their uncertainty", <>columns <Kbd>rank_95</Kbd>, <Kbd>p_top10</Kbd>, <Kbd>evidence</Kbd> of the ranking tables</>],
   ["It works on Linux, macOS and Windows", <>the CI workflow, <Kbd>.github/workflows/tests.yml</Kbd></>],
-  ["The evaluation is not tuned to its test set", <><Link className="text-accent hover:underline" href="/docs/evaluation-protocol">EVALUATION_PROTOCOL.md</Link>: held-out papers, fixed seed, written before the draw</>],
+  ["The evaluation is not tuned to its test set", <><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/evaluation-protocol">EVALUATION_PROTOCOL.md</Link>: held-out papers, fixed seed, written before the draw</>],
 ];
 
 const faq: [string, React.ReactNode][] = [
@@ -175,7 +174,7 @@ export default async function ReviewersPage({ params }: { params: Promise<{ lang
       >
         <div className="mt-8 max-w-3xl">
           <Callout tone="note" title="The complete manual">
-            <Link href="/docs/manual" className="text-accent hover:underline">docs/MANUAL.md</Link> covers installing, every step
+            <Link href="/docs/manual" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">docs/MANUAL.md</Link> covers installing, every step
             for electrolytes, cathodes and anodes, the outputs, measuring the accuracy and reproducing a result.
           </Callout>
         </div>
@@ -202,10 +201,10 @@ export default async function ReviewersPage({ params }: { params: Promise<{ lang
                       <p className="border-b border-rule px-4 py-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">
                         run_manifest.json · one run, abridged
                       </p>
-                      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[0.76rem] leading-[1.7] text-ink-2">{manifest}</pre>
+                      <pre tabIndex={0} className="overflow-x-auto px-4 py-3.5 font-mono text-[0.76rem] leading-[1.7] text-ink-2">{manifest}</pre>
                       <p className="border-t border-rule px-4 py-2.5 text-xs leading-relaxed text-muted">
-                        A real run of the worked example (November 2026), from a working copy — hence <Kbd>uncommitted_changes: true</Kbd>. The
-                        evaluation protocol requires a tagged commit with <Kbd>false</Kbd> for a published result.
+                        A real run of the worked example with version 1.0.0, on 24 December 2026, from a clean commit. For a
+                        published result, <Kbd>uncommitted_changes</Kbd> must be <Kbd>false</Kbd>.
                       </p>
                     </div>
                   )}

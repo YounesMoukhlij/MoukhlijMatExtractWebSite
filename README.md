@@ -43,20 +43,41 @@ npm run build        # production build (also type-checks)
 
 ## Keep it in step with the project
 
+- **Every day, by itself.** `.github/workflows/sync.yml` compares the project's `main` with the commit in
+  `content/facts.json`. When the project has moved, it copies the documents, counts the tests, builds and checks the site,
+  and opens a pull request that says whether the checks passed. Nothing goes online until you merge it. Once, on GitHub:
+  **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**.
+  It does not rewrite the pages: read the changelog in the pull request, and update them where the project now differs.
 - **Documents and the worked example.** `content/` holds copies of the repository's documents, so the site builds on
   its own, and `public/downloads/mme-worked-example.zip` the example for pip users (the two CC BY papers of
   `resources/examples/`, `expected_values.csv` and `content/example-kit/README.md`). After the project's docs or examples change:
   `npm run sync` (reads `../MoukhlijMatExtract`, or `MME_DIR=/path npm run sync`; needs `zip`).
-- **The methodology.** The *Methodology* button of the navigation downloads `public/downloads/mme-methodology.zip`:
-  `content/methodology/mme-methodology.tex` with the logos of its title page, ready for `latexmk -pdf` or Overleaf.
-  After an edit of the `.tex`: `npm run methodology` (needs `zip`). It states its version and date on the title page.
-- **Facts and links.** `lib/site.ts` holds the version, the repository URL, the counts shown on the site,
+- **The methodology.** The *Methodology* button of the navigation downloads `public/downloads/mme-methodology.pdf`, or
+  `mme-methodology.zip`: `content/methodology/mme-methodology.tex` with the logos of its title page, ready for
+  `latexmk -pdf` or Overleaf. After an edit of the `.tex`: `npm run methodology` makes both (needs `zip` and TeX Live or
+  MacTeX). Its version, date and number of tests are at the top of the `.tex`.
+- **Facts and links.** `content/facts.json` (written by `npm run sync`) holds the version and the number of tests; `lib/site.ts` the
+  repository URL, the other counts,
   `pypiPublished` (true: users install with pip; set it to false only if the site goes live before the package is on
   PyPI) and `doi` (set once Zenodo mints it).
 - **The worked example.** `lib/demo.ts` holds the 11 values of `resources/examples/expected_values.csv` with their fields,
   from `mme-local extract -i resources/examples/papers --offline`. Update it when a release changes them.
 - **The measurements.** `components/charts.tsx` (`precision`, `recall`) and `app/validation/page.tsx`,
   from `docs/LIMITATIONS.md`.
+
+## Check
+
+```bash
+npm run build && npm run check   # about a minute; needs Google Chrome
+```
+
+- **Types:** `tsc`.
+- **`scripts/check-site.mjs`:** every internal link and anchor, the methodology downloads against the `.tex` and the
+  project's version, and the values of `lib/demo.ts` against `content/expected_values.csv`.
+- **`scripts/check-browser.mjs`:** in Chrome, that the header fits in the ten languages, that no page scrolls sideways, that
+  no script fails, and that axe finds no serious accessibility problem in light or dark.
+
+The same checks run on every pull request (`checks.yml`) and before every deployment: if one fails, the site stays as it is.
 
 ## Deploy on GitHub Pages
 

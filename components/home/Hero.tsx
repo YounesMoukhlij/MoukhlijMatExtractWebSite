@@ -2,7 +2,7 @@ import Link from "@/components/i18n";
 import { Check, FileSearch, Gauge, Scale, ShieldCheck } from "lucide-react";
 import { HeroScene } from "@/components/three";
 import { AppleMark, Icon3D, LinuxMark, WindowsMark, type Glyph, type Tone } from "@/components/Icon3D";
-import { facts, site } from "@/lib/site";
+import { count, facts, site } from "@/lib/site";
 import { fmt, type Dict } from "@/lib/i18n/en";
 
 const icons = [ShieldCheck, FileSearch, Gauge, Scale];
@@ -13,7 +13,7 @@ const platforms: { name: string; python: string; glyph: Glyph; tone: Tone }[] = 
   { name: "macOS", python: "Python 3.13", glyph: AppleMark, tone: "apple" },
 ];
 
-export function Hero({ t }: { t: Dict }) {
+export function Hero({ t, lang }: { t: Dict; lang: string }) {
   const h = t.home;
   return (
     <section className="px-3 pt-3 sm:px-5 sm:pt-5">
@@ -30,9 +30,9 @@ export function Hero({ t }: { t: Dict }) {
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-charge" aria-hidden="true" />
             <span>
               {site.institution.labShort}
-              <span className="text-white/45"> · </span>
+              <span className="text-white/60"> · </span>
               {t.inst.faculty}
-              <span className="text-white/45"> · </span>
+              <span className="text-white/60"> · </span>
               {site.institution.universityShort}
             </span>
           </p>
@@ -71,14 +71,14 @@ export function Hero({ t }: { t: Dict }) {
                   </span>
                 </span>
                 <span className="mt-1.5 text-[0.75rem] font-medium text-white/85">{p.name}</span>
-                <span dir="ltr" className="whitespace-nowrap text-[0.62rem] leading-tight text-white/50">{p.python}</span>
+                <span dir="ltr" className="whitespace-nowrap text-[0.62rem] leading-tight text-white/60">{p.python}</span>
               </li>
             ))}
           </ul>
           <p className="mt-2.5 text-[0.95rem] text-white/85">
             {fmt(h.ciPlatforms, { n: platforms.length })} ·{" "}
             <Link href="/reviewers#tests" className="underline underline-offset-4 hover:text-white">
-              {fmt(h.ciTests, { n: facts.tests })}
+              {fmt(h.ciTests, { n: count(facts.tests, lang) })}
             </Link>
           </p>
         </div>

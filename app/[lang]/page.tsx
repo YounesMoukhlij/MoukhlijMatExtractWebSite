@@ -12,10 +12,11 @@ import { CopyPill } from "@/components/home/CopyPill";
 import { Portrait } from "@/components/Portrait";
 import { Emblem } from "@/components/Emblem";
 import { Icon3D } from "@/components/Icon3D";
-import { site } from "@/lib/site";
+import { count, facts, site } from "@/lib/site";
 import { papers, records } from "@/lib/demo";
 import { team } from "@/lib/team";
 import { getDict } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n/en";
 import { isLocale } from "@/lib/i18n/config";
 
 const checkLinks = ["/validation", "/docs/evaluation-protocol", "/reviewers#reproduce", "/method#sources", "/reviewers#tests", "/cite"];
@@ -26,11 +27,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const { lang } = await params;
   const t = getDict(isLocale(lang) ? lang : "en");
   const h = t.home;
+  const tests = count(facts.tests, lang);
   const eas = records.filter((r) => r.property === "Ea");
 
   return (
     <>
-      <Hero t={t} />
+      <Hero t={t} lang={lang} />
       <InstitutionStrip t={t} />
 
       {/* The problem, and one real record ------------------------------------------------------- */}
@@ -42,19 +44,21 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {h.whyA} <span className="text-muted">{h.whyMuted}</span> <span className="accent-italic text-[1.1em]">{h.whyAccent}</span>{" "}
               {h.whyB}
             </p>
-            <dl data-reveal className="mt-14 rounded-[24px] bg-surface px-6 py-4 shadow-[var(--shadow)]">
+            <div data-reveal className="mt-14 rounded-[24px] bg-surface px-6 py-4 shadow-[var(--shadow)]">
               <p className="flex items-center justify-between border-b border-rule pb-3 pt-1 text-xs uppercase tracking-[0.08em] text-muted">
                 <span>{h.specTitle}</span>
                 <span dir="ltr">v{site.version}</span>
               </p>
+              <dl>
               {h.spec.map(([k, v]) => (
                 <div key={k} className="flex items-baseline gap-3 border-b border-dashed border-rule py-3 text-[0.95rem] last:border-0">
                   <dt className="min-w-0 text-ink-2">{k}</dt>
                   <span className="min-w-4 flex-1 border-b border-dotted border-rule-strong" aria-hidden="true" />
-                  <dd className="min-w-0 text-end font-medium text-ink">{v}</dd>
+                  <dd className="min-w-0 text-end font-medium text-ink">{fmt(v, { tests })}</dd>
                 </div>
               ))}
-            </dl>
+              </dl>
+            </div>
           </div>
           <div data-reveal className="lg:pt-16 [perspective:1400px]">
             <div className="transition-transform duration-700 [transform:rotateY(-7deg)_rotateX(3deg)] hover:[transform:none] rtl:[transform:rotateY(7deg)_rotateX(3deg)]">
@@ -159,7 +163,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   <Icon3D glyph={checkIcons[i]} tone="ink" surface="paper" />
                   <span>
                     <span className="block text-[1.25rem] font-medium tracking-tight text-ink">{title}</span>
-                    <span className="mt-2 block text-[0.96rem] leading-relaxed text-ink-2">{body}</span>
+                    <span className="mt-2 block text-[0.96rem] leading-relaxed text-ink-2">{fmt(body, { tests })}</span>
                   </span>
                   <span className="mt-1 flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 transition group-hover:border-ink group-hover:bg-ink group-hover:text-paper">
                     <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />

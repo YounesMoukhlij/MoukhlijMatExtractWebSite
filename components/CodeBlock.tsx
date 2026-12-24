@@ -30,20 +30,20 @@ export function CodeBlock({ code, title, className = "" }: { code: string; title
   return (
     <div dir="ltr" className={`overflow-hidden rounded-[20px] bg-night text-start text-[#e6e9f2] ${className}`}>
       <div className="flex items-center justify-between px-5 pb-1 pt-3.5">
-        <span className="text-xs text-white/45">{title ?? "terminal"}</span>
+        <span className="text-xs text-white/60">{title ?? "terminal"}</span>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-white/55 transition hover:bg-white/10 hover:text-white"
-          aria-label={t.common.copyCommands}
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-white/60 transition hover:bg-white/10 hover:text-white"
+          title={t.common.copyCommands}
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? t.common.copied : t.common.copy}
         </button>
       </div>
-      <pre className="overflow-x-auto px-5 pb-4 pt-1 font-mono text-[0.8rem] leading-[1.8]">
+      <pre tabIndex={0} className="overflow-x-auto px-5 pb-4 pt-1 font-mono text-[0.8rem] leading-[1.8]">
         {lines.map((line, i) => {
-          if (/^\s*#/.test(line)) return <div key={i} className="italic text-white/40">{line}</div>;
+          if (/^\s*#/.test(line)) return <div key={i} className="italic text-white/60">{line}</div>;
           const m = /^(.*?)(\s+#\s.*)$/.exec(line);
           return (
             <div key={i}>
@@ -51,7 +51,7 @@ export function CodeBlock({ code, title, className = "" }: { code: string; title
               {m ? (
                 <>
                   {m[1]}
-                  <span className="italic text-white/40">{m[2]}</span>
+                  <span className="italic text-white/60">{m[2]}</span>
                 </>
               ) : (
                 line

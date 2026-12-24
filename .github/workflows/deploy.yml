@@ -31,6 +31,10 @@ jobs:
           # "/MoukhlijMatExtractWebSite" on github.io; empty once a custom domain is set.
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+      # A site that fails its checks is not put online.
+      - run: npm run check
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - run: touch out/.nojekyll # serve the _next/ folder as is
       - uses: actions/upload-pages-artifact@v3
         with:

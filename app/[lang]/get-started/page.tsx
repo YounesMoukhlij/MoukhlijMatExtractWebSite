@@ -97,8 +97,8 @@ export default async function GetStartedPage({ params }: { params: Promise<{ lan
               <DataTable
                 head={["Requirement", "Why", "How to get it"]}
                 rows={[
-                  [<b key="p" className="text-ink">Python 3.11+</b>, "runs MME", <a key="pl" className="text-accent hover:underline" href="https://www.python.org/downloads/">python.org</a>],
-                  [<b key="t" className="text-ink">Tesseract OCR</b>, "reads scanned or image-only PDFs", <span key="tl">macOS <Kbd>brew install tesseract</Kbd> · Ubuntu <Kbd>sudo apt install tesseract-ocr</Kbd> · Windows <a className="text-accent hover:underline" href="https://github.com/UB-Mannheim/tesseract/wiki">installer</a></span>],
+                  [<b key="p" className="text-ink">Python 3.11+</b>, "runs MME", <a key="pl" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="https://www.python.org/downloads/">python.org</a>],
+                  [<b key="t" className="text-ink">Tesseract OCR</b>, "reads scanned or image-only PDFs", <span key="tl">macOS <Kbd>brew install tesseract</Kbd> · Ubuntu <Kbd>sudo apt install tesseract-ocr</Kbd> · Windows <a className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="https://github.com/UB-Mannheim/tesseract/wiki">installer</a></span>],
                   [<b key="k" className="text-ink">Tk</b>, "draws the windows; the terminal commands work without it", <span key="kl">included with python.org installers · Homebrew <Kbd>brew install python-tk@3.13</Kbd> · Ubuntu <Kbd>sudo apt install python3-tk</Kbd></span>],
                 ]}
               />
@@ -163,10 +163,8 @@ mme help                       # every command at a glance`} />
             <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-2">
               MME works from <Kbd>~/MoukhlijMatExtract</Kbd>, so a relative path would be read from there: <Kbd>$PWD/</Kbd>{" "}
               gives the full path (in PowerShell too). The values in <Kbd>output/database/activation_energy.csv</Kbd> and{" "}
-              <Kbd>ionic_conductivity.csv</Kbd> are to be compared with the 11 of <Kbd>expected_values.csv</Kbd> —{" "}
-              <Link href="/#example" className="text-accent hover:underline">including the two it gets wrong</Link>. That list is
-              from the current source code: a version installed from PyPI before it may give fewer values, or name a doped
-              sample by its parent.
+              <Kbd>ionic_conductivity.csv</Kbd> should match the 11 of <Kbd>expected_values.csv</Kbd> —{" "}
+              <Link href="/#example" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">including the two it gets wrong</Link>.
             </p>
             <p className="mt-3 text-sm text-muted">
               From the source code, <Kbd>make demo</Kbd> does the same with the copy in <Kbd>resources/examples/</Kbd>.
@@ -182,7 +180,7 @@ mme help                       # every command at a glance`} />
               <em>☰ Manual</em> lists every command and option, with a search box. Every part works inside that one folder,
               whatever folder you start from:
             </p>
-            <pre className="mt-5 overflow-x-auto rounded-[20px] bg-surface shadow-[var(--shadow)] p-4 font-mono text-[0.78rem] leading-[1.7] text-ink-2">{`~/MoukhlijMatExtract/
+            <pre tabIndex={0} className="mt-5 overflow-x-auto rounded-[20px] bg-surface shadow-[var(--shadow)] p-4 font-mono text-[0.78rem] leading-[1.7] text-ink-2">{`~/MoukhlijMatExtract/
 ├── configs/                     job files of the web search (yours to edit)
 ├── docs/                        the manual, commands, data dictionary, limitations
 ├── LocalExtraction/papers/      ← put your own PDFs here
@@ -240,9 +238,9 @@ mme help                       # every command at a glance`} />
           <div className="rounded-[24px] bg-surface shadow-[var(--shadow)]-2 p-6">
             <p className="font-display text-xl text-ink">Going further</p>
             <ul className="mt-3 space-y-2 text-[0.95rem]">
-              <li><Link className="text-accent hover:underline" href="/docs/manual">The manual</Link> <span className="text-muted">— every step, for electrolytes, cathodes and anodes</span></li>
-              <li><Link className="text-accent hover:underline" href="/docs/commands">The command reference</Link> <span className="text-muted">— every option of every command</span></li>
-              <li><Link className="text-accent hover:underline" href="/docs/data-dictionary">The data dictionary</Link> <span className="text-muted">— every column of every table</span></li>
+              <li><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/manual">The manual</Link> <span className="text-muted">— every step, for electrolytes, cathodes and anodes</span></li>
+              <li><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/commands">The command reference</Link> <span className="text-muted">— every option of every command</span></li>
+              <li><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/data-dictionary">The data dictionary</Link> <span className="text-muted">— every column of every table</span></li>
             </ul>
           </div>
         </div>

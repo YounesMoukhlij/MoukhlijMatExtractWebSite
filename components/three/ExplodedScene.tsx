@@ -102,7 +102,7 @@ export default function ExplodedScene({
           }`}
         >
           <span className="font-medium">{l.title}</span>
-          <span className={`hidden sm:inline ${highlight === k ? "text-charge-ink/60" : "text-white/55"}`}> · {l.note}</span>
+          <span className={`hidden sm:inline ${highlight === k ? "text-charge-ink/75" : "text-white/60"}`}> · {l.note}</span>
         </div>
       ))}
     </div>

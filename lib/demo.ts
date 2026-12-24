@@ -1,5 +1,5 @@
 // The worked example of the repository (resources/examples/): two open-access CC BY papers, extracted by
-// MoukhlijMatExtract 1.1.0 + unreleased changes, with `mme-local extract -i resources/examples/papers --offline`, on 2026-12-23.
+// MoukhlijMatExtract 1.0.0 with `mme-local extract -i resources/examples/papers --offline`, on 2026-12-24.
 // These are the 11 values of resources/examples/expected_values.csv, with the fields the database stores beside them.
 // `note` is the assessment given in resources/examples/README.md — the program's output, not a corrected answer.
 

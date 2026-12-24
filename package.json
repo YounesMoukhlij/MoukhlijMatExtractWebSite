@@ -8,6 +8,7 @@
     "build": "next build && node scripts/pages-fallbacks.mjs",
     "start": "next start",
     "lint": "tsc --noEmit",
+    "check": "npm run lint && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-site.mjs && node scripts/check-browser.mjs",
     "sync": "node scripts/sync-content.mjs",
     "methodology": "node scripts/build-methodology.mjs"
   },
@@ -31,6 +32,8 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/three": "^0.187.0",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },

@@ -156,7 +156,7 @@ export default function HeroScene() {
         <p dir="ltr" className="text-[0.8rem] text-white/85">
           Li<sub>3x</sub>La<sub>2/3−x</sub>TiO<sub>3</sub>
         </p>
-        <p className="mt-0.5 text-[0.7rem] text-white/50">{t.home.layers.electrolyte[0]}</p>
+        <p className="mt-0.5 text-[0.7rem] text-white/60">{t.home.layers.electrolyte[0]}</p>
       </div>
     </div>
   );

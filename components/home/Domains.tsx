@@ -50,17 +50,17 @@ export function Domains() {
                   >
                     <span className="flex items-baseline justify-between gap-4">
                       <span className="text-xl font-medium tracking-tight">{d.title}</span>
-                      <span dir="ltr" className={`font-mono text-xs ${active === d.layer ? "text-night/50" : "text-white/45"}`}>{d.file}</span>
+                      <span dir="ltr" className={`font-mono text-xs ${active === d.layer ? "text-night/75" : "text-white/60"}`}>{d.file}</span>
                     </span>
                     <span className={`mt-2 block text-[0.93rem] leading-relaxed ${active === d.layer ? "text-night/70" : "text-white/65"}`}>
                       {d.body}
                     </span>
-                    <span className={`mt-3 block text-xs ${active === d.layer ? "text-night/55" : "text-white/45"}`}>{d.classes}</span>
+                    <span className={`mt-3 block text-xs ${active === d.layer ? "text-night/75" : "text-white/60"}`}>{d.classes}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 max-w-lg text-xs leading-relaxed text-white/45">{h.domainsNote}</p>
+            <p className="mt-6 max-w-lg text-xs leading-relaxed text-white/60">{h.domainsNote}</p>
           </div>
           <div className="relative min-h-[400px] sm:min-h-[600px]" aria-hidden="true">
             <ExplodedScene highlight={active} labels={labels} />

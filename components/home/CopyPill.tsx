@@ -21,11 +21,10 @@ export function CopyPill({ text }: { text: string }) {
         }
       }}
       className="group inline-flex max-w-full items-center gap-4 rounded-full bg-white/10 py-2.5 ps-6 pe-2.5 ring-1 ring-white/20 backdrop-blur transition hover:bg-white/15"
-      aria-label={`${t.common.copy}: ${text}`}
       dir="ltr"
     >
       <span className="truncate font-mono text-[0.95rem] text-white sm:text-[1.08rem]">
-        <span className="text-ion/80">❯ </span>
+        <span className="text-ion/80" aria-hidden="true">❯ </span>
         {text}
       </span>
       <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-charge px-5 text-sm font-medium text-charge-ink transition group-hover:bg-charge-strong">

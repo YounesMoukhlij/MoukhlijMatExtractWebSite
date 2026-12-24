@@ -80,7 +80,7 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
               <div className="mt-3 space-y-3 text-[0.95rem] leading-relaxed text-ink-2">
                 <p>
                   MoukhlijMatExtract is free software under the{" "}
-                  <a className="text-accent hover:underline" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License</a>,
+                  <a className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License</a>,
                   version 3 or later. It reads PDFs with PyMuPDF, which is licensed under the AGPL; a program built on it and
                   shared must be shared under the same terms. Every other dependency is under a permissive license (MIT, BSD,
                   Apache-2.0).
@@ -104,7 +104,7 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
                 <a href={`https://orcid.org/${site.author.orcid}`} className="flex items-center gap-2 text-ink-2 hover:text-ink">
                   <OrcidIcon className="h-4 w-4" /> {site.author.orcid}
                 </a>
-                <a href={`mailto:${site.author.email}`} className="block text-accent hover:underline">{site.author.email}</a>
+                <a href={`mailto:${site.author.email}`} className="block text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">{site.author.email}</a>
               </div>
             </div>
             <div className="rounded-[24px] bg-surface shadow-[var(--shadow)] p-6 text-sm">
@@ -123,7 +123,7 @@ export default async function CitePage({ params }: { params: Promise<{ lang: str
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">PyPI</dt>
                   <dd className="text-right font-mono text-[0.8rem]">
-                    <a className="text-accent hover:underline" href={site.pypi}>moukhlijmatextract</a>
+                    <a className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href={site.pypi}>moukhlijmatextract</a>
                   </dd>
                 </div>
               </dl>

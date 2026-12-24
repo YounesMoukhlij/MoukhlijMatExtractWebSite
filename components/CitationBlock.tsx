@@ -25,7 +25,7 @@ export function CitationBlock({ label, text, wrap = false }: { label: string; te
           {copied ? "copied ✓" : "copy"}
         </button>
       </div>
-      <pre className={`${wrap ? "whitespace-pre-wrap break-words" : "overflow-x-auto whitespace-pre"} px-4 py-4 font-mono text-[0.8rem] leading-[1.7] text-ink-2`}>{text}</pre>
+      <pre tabIndex={wrap ? undefined : 0} className={`${wrap ? "whitespace-pre-wrap break-words" : "overflow-x-auto whitespace-pre"} px-4 py-4 font-mono text-[0.8rem] leading-[1.7] text-ink-2`}>{text}</pre>
     </div>
   );
 }

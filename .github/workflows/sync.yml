@@ -1,0 +1,129 @@
+name: Sync with the project
+
+# Every morning: if MoukhlijMatExtract's main has moved since the commit in content/facts.json, copy its documents, count
+# its tests, check the site, and open (or update) one pull request. Nothing goes online until it is merged.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+env:
+  BRANCH: sync/project
+  NEXT_PUBLIC_BASE_PATH: /MoukhlijMatExtractWebSite
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: YounesMoukhlij/MoukhlijMatExtract
+          ref: main
+          path: project
+          persist-credentials: false
+
+      - name: Has the project moved?
+        id: project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          new=$(git -C project rev-parse HEAD)
+          old=$(jq -r .commit content/facts.json)
+          echo "old=$old" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          moved=true
+          if [ "$new" = "$old" ]; then moved=false; fi
+          # A pull request already open: leave it alone if it is up to date, or if someone has added to it.
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            if [ "$(git show "origin/$BRANCH:content/facts.json" | jq -r .commit)" = "$new" ]; then moved=false; fi
+            if git log --format=%ae "origin/main..origin/$BRANCH" | grep -qv 'github-actions\[bot\]'; then
+              echo "::notice::The open pull request has commits of yours: it is not touched. Merge it to get the next sync."
+              moved=false
+            fi
+          fi
+          echo "moved=$moved" >> "$GITHUB_OUTPUT"
+          # out of the site's folder, so that neither git nor the build sees it
+          mv project "$RUNNER_TEMP/project"
+
+      - uses: actions/setup-python@v5
+        if: steps.project.outputs.moved == 'true'
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        if: steps.project.outputs.moved == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Copy the documents, count the tests
+        if: steps.project.outputs.moved == 'true'
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r "$RUNNER_TEMP/project/requirements.txt" pytest
+          npm ci
+          MME_DIR="$RUNNER_TEMP/project" MME_PYTHON="$RUNNER_TEMP/venv/bin/python" npm run sync
+
+      - name: Build and check
+        id: check
+        if: steps.project.outputs.moved == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          { npm run build && npm run check; } 2>&1 | tee "$RUNNER_TEMP/check.log"
+
+      - name: Open the pull request
+        if: steps.project.outputs.moved == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD: ${{ steps.project.outputs.old }}
+          NEW: ${{ steps.project.outputs.new }}
+          CHECK: ${{ steps.check.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add content public/downloads
+          git commit -m "Sync with MoukhlijMatExtract ${NEW:0:7}"
+          git push --force origin "$BRANCH"
+
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "The project's \`main\` moved: [what changed](https://github.com/YounesMoukhlij/MoukhlijMatExtract/compare/$OLD...$NEW)."
+            echo
+            echo "This copies its documents, its changelog, its version and its number of tests. It does not rewrite the pages or"
+            echo "the methodology: read the changelog, and update them where the project now differs."
+            echo
+            if [ "$CHECK" = success ]; then
+              echo "**Checks: passed.**"
+            else
+              echo "**Checks: failed.** Merging this would not put the site online until they pass."
+              echo
+              echo '```'
+              if grep -q "✗" "$RUNNER_TEMP/check.log"; then
+                grep "✗" "$RUNNER_TEMP/check.log" | head -40
+              else
+                tail -40 "$RUNNER_TEMP/check.log"
+              fi
+              echo '```'
+            fi
+          } > "$body"
+
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$body"
+          elif ! gh pr create --base main --head "$BRANCH" --title "Sync with the project" --body-file "$body"; then
+            echo "::error::The branch $BRANCH is pushed, but GitHub refused the pull request. Allow it in Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
+            exit 1
+          fi

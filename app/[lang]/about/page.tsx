@@ -42,7 +42,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
               <a href={`#${p.id}`} className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-white/90 hover:bg-white/15">
                 {p.honorific ? `${p.honorific} ` : ""}
                 {p.name}
-                <span className="text-white/50">· {p.tr.role}</span>
+                <span className="text-white/60">· {p.tr.role}</span>
               </a>
             </li>
           ))}

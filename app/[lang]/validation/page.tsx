@@ -105,7 +105,7 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
       <Section
         number="2"
         title="Recall against curated databases"
-        lead="mme-eval reference looks for every entry of two curated databases of lithium solid electrolytes among the conductivities MME extracts from the same papers — their legal open copies only. Measured on 2026-11-08 with version 1.1.0."
+        lead="mme-eval reference looks for every entry of two curated databases of lithium solid electrolytes among the conductivities MME extracts from the same papers — their legal open copies only. Measured on 2026-11-08, before the release of version 1.0.0."
         className="border-t border-rule"
       >
         <Figure
@@ -176,7 +176,7 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
           ))}
         </div>
         <p className="mt-6">
-          <Link href="/docs/evaluation-protocol" className="text-[0.95rem] font-medium text-accent hover:underline">
+          <Link href="/docs/evaluation-protocol" className="text-[0.95rem] font-medium text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">
             Read the full protocol →
           </Link>
         </p>

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Download, Globe, Menu, X } from "lucide-react";
+import { Check, ChevronDown, Download, FileCode, FileText, Globe, Menu, X } from "lucide-react";
 import Link, { useI18n } from "@/components/i18n";
 import { Wordmark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -48,7 +48,7 @@ function LanguageMenu({ onNight, align = "end" }: { onNight: boolean; align?: "s
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={t.nav.language}
+        aria-label={`${t.nav.language}: ${lang}`}
         className={`flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium uppercase transition ${
           onNight ? "bg-white/12 text-white ring-1 ring-white/25 hover:bg-white/20" : "bg-ink/[0.06] text-ink hover:bg-ink/10"
         }`}
@@ -82,6 +82,59 @@ function LanguageMenu({ onNight, align = "end" }: { onNight: boolean; align?: "s
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+/** The two downloads of the methodology. Files of public/, so plain links. */
+function MethodologyLinks({ className = "", onChoose }: { className?: string; onChoose?: () => void }) {
+  const { t } = useI18n();
+  const formats = [
+    { href: site.methodology.pdf, label: t.nav.methodologyPdf, Icon: FileText },
+    { href: site.methodology.tex, label: t.nav.methodologyTex, Icon: FileCode },
+  ];
+  return (
+    <ul className={className}>
+      {formats.map(({ href, label, Icon }) => (
+        <li key={href}>
+          <a href={href} download onClick={onChoose} className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[0.92rem] hover:bg-paper">
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The "Methodology" button of the bar: a PDF to read, or the LaTeX source. */
+function MethodologyMenu({ solid }: { solid: boolean }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, () => setOpen(false), ref);
+  return (
+    <div ref={ref} className="relative hidden xl:block">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="methodology-menu"
+        onClick={() => setOpen((o) => !o)}
+        className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[0.88rem] font-medium transition min-[90rem]:px-5 min-[90rem]:text-[0.95rem] ${
+          solid ? "border-ink/20 hover:border-ink/50" : "border-white/45 hover:border-white hover:bg-white/10"
+        }`}
+      >
+        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {t.nav.methodology}
+      </button>
+      {open && (
+        <div
+          id="methodology-menu"
+          className="absolute end-0 top-full z-10 mt-3 w-max min-w-full rounded-3xl bg-surface p-2 text-ink shadow-[0_24px_60px_-20px_rgb(10_16_36/0.45)] ring-1 ring-ink/10"
+        >
+          <MethodologyLinks onChoose={() => setOpen(false)} />
+        </div>
       )}
     </div>
   );
@@ -209,19 +262,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* the methodology, as LaTeX: a file of public/, so a plain link */}
-          <a
-            href={site.methodology}
-            download
-            title={t.nav.methodologyHint}
-            aria-label={t.nav.methodologyHint}
-            className={`hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[0.88rem] font-medium transition xl:flex min-[90rem]:px-5 min-[90rem]:text-[0.95rem] ${
-              solid ? "border-ink/20 hover:border-ink/50" : "border-white/45 hover:border-white hover:bg-white/10"
-            }`}
-          >
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {t.nav.methodology}
-          </a>
+          <MethodologyMenu solid={solid} />
           <Link
             href="/get-started"
             className={`hidden h-11 items-center whitespace-nowrap rounded-full border px-6 text-[0.95rem] font-medium transition sm:flex xl:px-4 xl:text-[0.88rem] min-[90rem]:px-6 min-[90rem]:text-[0.95rem] ${
@@ -264,13 +305,10 @@ export function SiteHeader() {
               </Link>
             ),
           )}
-          <a href={site.methodology} download className="flex items-center gap-3 rounded-2xl px-4 py-3 text-[1rem]">
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              {t.nav.methodology}
-              <span className="block text-xs text-muted">{t.nav.methodologyHint}</span>
-            </span>
-          </a>
+          <div className="px-4 py-3">
+            <p className="text-[1rem]">{t.nav.methodology}</p>
+            <MethodologyLinks className="-mx-3 mt-1" />
+          </div>
           {/* on a phone, the language and the theme live here */}
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-rule px-2 pt-3 sm:hidden">
             <LanguageMenu onNight={false} align="start" />

@@ -3,6 +3,8 @@
 import { Formula, Pill } from "./ui";
 import { useI18n } from "./i18n";
 import { papers, records, type DemoRecord } from "@/lib/demo";
+import { fmt } from "@/lib/i18n/en";
+import { site } from "@/lib/site";
 import { FlagIcon } from "./Icons";
 
 /* The five parts, as a flow. HTML, so it reflows to one column on a phone. ------------------- */
@@ -28,7 +30,7 @@ function Node({
     <div className="overflow-hidden rounded-xl border border-ink/15 bg-surface shadow-[var(--shadow)]">
       {input && (
         <p className="border-b border-dashed border-rule-strong bg-paper px-4 py-2 text-[0.75rem] text-muted">
-          <span className="font-mono text-[0.68rem] uppercase tracking-wider text-muted/80">{inLabel} · </span>
+          <span className="font-mono text-[0.68rem] uppercase tracking-wider text-muted">{inLabel} · </span>
           {input}
         </p>
       )}
@@ -144,7 +146,7 @@ export function ProvenanceCard({ record = records[1] }: { record?: DemoRecord })
         </div>
       </div>
       <p className="mt-3 text-center text-xs text-muted">
-        {t.home.provenanceNote}
+        {fmt(t.home.provenanceNote, { version: site.version })}
       </p>
     </div>
   );
@@ -195,7 +197,7 @@ function PaperRows({ paper }: { paper: keyof typeof papers }) {
       <tr className="border-t border-rule-strong bg-paper/60">
         <td colSpan={6} className="px-4 py-2.5 text-[0.8rem] text-ink-2">
           <span className="font-medium text-ink">{meta.authors}</span> <span className="italic">{meta.journal}</span> ({meta.year}) ·{" "}
-          <a className="text-accent" href={`https://doi.org/${meta.doi}`}>doi:{meta.doi}</a> · CC BY 4.0
+          <a className="text-accent underline decoration-accent/35 underline-offset-2" href={`https://doi.org/${meta.doi}`}>doi:{meta.doi}</a> · CC BY 4.0
         </td>
       </tr>
       {rows.map((r, i) => (

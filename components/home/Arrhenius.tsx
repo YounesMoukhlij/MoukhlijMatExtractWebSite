@@ -122,7 +122,7 @@ export function Arrhenius() {
                   Math.abs(ea - p.ea) < 0.001 ? "bg-ink text-paper" : "bg-ink/[0.05] text-ink-2 hover:bg-ink/10"
                 }`}
               >
-                {p.label} · {p.ea} eV <span className="opacity-60">({p.note})</span>
+                {p.label} · {p.ea} eV <span>({p.note})</span>
               </button>
             ))}
           </div>

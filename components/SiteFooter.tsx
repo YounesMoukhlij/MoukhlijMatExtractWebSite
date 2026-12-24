@@ -55,7 +55,7 @@ export function SiteFooter({ t }: { t: Dict }) {
             </span>
             <p className="mt-5 max-w-sm text-[0.95rem] leading-relaxed text-white/65">{f.tagline}</p>
             <address className="mt-6 not-italic">
-              <p className="text-xs uppercase tracking-[0.08em] text-white/45">{f.developedAt}</p>
+              <p className="text-xs uppercase tracking-[0.08em] text-white/60">{f.developedAt}</p>
               <p className="mt-2 text-[0.98rem] leading-snug text-white">
                 {t.inst.lab} ({site.institution.labShort})
               </p>
@@ -65,7 +65,7 @@ export function SiteFooter({ t }: { t: Dict }) {
               <p className="text-[0.98rem] leading-snug text-white">
                 {t.inst.university} ({site.institution.universityShort})
               </p>
-              <p className="mt-1 text-sm text-white/55">{t.inst.place}</p>
+              <p className="mt-1 text-sm text-white/60">{t.inst.place}</p>
             </address>
             <div className="mt-5 inline-flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-white px-4 py-3">
               {(["usms", "fpk", "ls2me"] as const).map((o) => (
@@ -82,7 +82,7 @@ export function SiteFooter({ t }: { t: Dict }) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {columns.map((col) => (
               <div key={col.title}>
-                <h2 className="text-sm text-white/45">{col.title}</h2>
+                <h2 className="text-sm text-white/60">{col.title}</h2>
                 <ul className="mt-4 space-y-2.5 text-[0.93rem]">
                   {col.links.map((l) => (
                     <li key={l.href}>
@@ -106,7 +106,7 @@ export function SiteFooter({ t }: { t: Dict }) {
           solid<span className="accent-italic">state</span>
         </p>
         <div className="relative border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-white/50 sm:flex-row sm:justify-between sm:px-10">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-white/60 sm:flex-row sm:justify-between sm:px-10">
             <p>
               © 2026 {site.author.name} · {site.institution.labShort}, {site.institution.facultyShort}, {site.institution.universityShort}. {f.license}
             </p>

@@ -33,14 +33,22 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
         title="From a PDF to a classified, ranked database"
         lead={`A rule-based pipeline that runs on a laptop: no cloud service and no language-model API. Each step is described here as it is implemented, with the choices it makes and what it does when it cannot be sure.`}
       >
-        <a
-          href={site.methodology}
-          download
-          className="mt-8 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/45 px-6 text-[0.95rem] font-medium text-white transition hover:border-white hover:bg-white/10"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Full methodology, LaTeX (.zip)
-        </a>
+        <div className="mt-8 flex flex-wrap gap-3">
+          {[
+            { href: site.methodology.pdf, label: "Full methodology, PDF" },
+            { href: site.methodology.tex, label: "LaTeX source (.zip)" },
+          ].map((f) => (
+            <a
+              key={f.href}
+              href={f.href}
+              download
+              className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/45 px-6 text-[0.95rem] font-medium text-white transition hover:border-white hover:bg-white/10"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {f.label}
+            </a>
+          ))}
+        </div>
       </PageHeader>
 
       <Section number="1" title="Overview">
@@ -224,7 +232,7 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             <h3 className="font-mono text-sm text-ink">confidence</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
               A 0–1 heuristic score of the extraction — not a calibrated probability. It separates right from wrong
-              values only weakly (<Link className="text-accent hover:underline" href="/validation">measured</Link>).
+              values only weakly (<Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/validation">measured</Link>).
             </p>
           </Card>
         </div>
@@ -253,7 +261,8 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
               Each activation energy, conductivity or diffusion coefficient is shown beside the PDF page it was read
               from, its sentence marked. A person marks it correct, wrong, or corrects it. The verdicts are kept outside
               the database, so a rebuild never loses them; the ranking uses those of the activation energies
-              (<Kbd>--verified-only</Kbd> ranks checked values alone).
+              (<Kbd>--verified-only</Kbd> ranks checked values alone). It can list first the values behind the top
+              candidates.
             </p>
           </Card>
           <Card>
@@ -449,7 +458,7 @@ mme-ml-export --family NASICON --target sigma --temperature room --ion Li+`}
         </div>
         <p className="mt-6 text-sm text-muted">
           Twenty job files cover the families of solid electrolytes, each with its own queries and database —{" "}
-          <Link className="text-accent hover:underline" href="/docs/families">see the families</Link>.
+          <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/families">see the families</Link>.
         </p>
       </Section>
 
@@ -481,7 +490,7 @@ mme-ml-export --family NASICON --target sigma --temperature room --ion Li+`}
           ))}
         </div>
         <p className="mt-6 text-sm text-muted">
-          Every column is described in the <Link className="text-accent hover:underline" href="/docs/data-dictionary">data dictionary</Link>, which also
+          Every column is described in the <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/data-dictionary">data dictionary</Link>, which also
           ships inside each database.
         </p>
       </Section>

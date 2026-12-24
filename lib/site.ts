@@ -1,4 +1,6 @@
-// One place for every fact and link the site shows about the project. Update it with each release.
+// One place for every fact and link the site shows about the project. The version, its date and the number of tests come
+// from the project itself: `npm run sync` writes them to content/facts.json. The rest is updated by hand.
+import counted from "@/content/facts.json";
 
 // The path prefix the site is served under (GitHub Pages: "/MoukhlijMatExtractWebSite"). <Link> and the router add it
 // themselves; plain <a href> and <img src> to files in public/ need `asset()`.
@@ -11,8 +13,8 @@ export const site = {
   tagline: "Extract · Classify · Rank",
   description:
     "Open-source software that mines the scientific literature for solid-state battery data — solid electrolytes, cathodes and anodes — and keeps every value traceable to its source.",
-  version: "1.1.0",
-  released: "2026-11-08",
+  version: counted.version,
+  released: counted.released,
   license: "AGPL-3.0-or-later",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite",
   repo: "https://github.com/YounesMoukhlij/MoukhlijMatExtract",
@@ -22,8 +24,9 @@ export const site = {
   pypiPublished: true,
   // The worked example for pip users (built by `npm run sync` from the repository's resources/examples/).
   exampleKit: asset("/downloads/mme-worked-example.zip"),
-  // The methodology in LaTeX, with the logos of its title page (built by `npm run methodology` from content/methodology/).
-  methodology: asset("/downloads/mme-methodology.zip"),
+  // The methodology, as a PDF and as LaTeX with the logos of its title page (both built by `npm run methodology` from
+  // content/methodology/).
+  methodology: { pdf: asset("/downloads/mme-methodology.pdf"), tex: asset("/downloads/mme-methodology.zip") },
   // Set once Zenodo has minted the software DOI, e.g. "10.5281/zenodo.1234567".
   doi: null as string | null,
   // The institution, named the same way everywhere on the site.
@@ -69,11 +72,9 @@ export const docsMenu = [
   { href: "/cite", label: "Cite MME", note: "BibTeX, APA, CFF" },
 ] as const;
 
-// Counted from the repository at version 1.1.0 (+ unreleased changes), 2026-12-23.
 export const facts = {
-  tests: 1312,
-  testFiles: 93,
-  sourceLines: 54_200,
+  tests: counted.tests,
+  testFiles: counted.testFiles,
   searchSources: 25,
   fetchSources: 20,
   families: 20,
@@ -81,3 +82,9 @@ export const facts = {
   commands: 9,
   ciTargets: 3, // operating systems: Linux (Python 3.11–3.13), macOS and Windows (Python 3.13)
 };
+
+/** 1319 as the reader's language writes it: 1,319 · 1 319 · 1319. */
+export function count(n: number, lang: string): string {
+  const separator = ({ en: ",", zh: ",", ja: ",", fr: "\u202f", ru: "\u202f" } as Record<string, string>)[lang] ?? "";
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+}
