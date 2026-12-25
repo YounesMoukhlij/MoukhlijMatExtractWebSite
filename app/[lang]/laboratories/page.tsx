@@ -102,7 +102,7 @@ export default async function LaboratoriesPage({ params }: { params: Promise<{ l
         <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
           <pre tabIndex={0} className="overflow-x-auto rounded-[20px] bg-surface p-5 font-mono text-[0.78rem] leading-[1.8] text-ink-2 shadow-[var(--shadow)]">{`~/MoukhlijMatExtract/
 ├── .env                          your e-mail and API keys
-├── configs/                      settings of the web search
+├── configs/                      job files of the web search: electrolyte/, cathode/, anode/
 ├── LocalExtraction/papers/       ← your own PDFs
 ├── LocalExtraction/local_output/ values of your PDFs
 ├── WebScraping/papers/           PDFs downloaded by MME

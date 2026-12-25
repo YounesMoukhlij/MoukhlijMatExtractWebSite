@@ -103,7 +103,7 @@ const en = {
     whyB: "and every number it keeps leads back to its page, its table, its sentence.",
     specTitle: "Specifications",
     spec: [
-      ["Literature services searched", "25"],
+      ["Literature services searched", "76"],
       ["Domains", "electrolytes · cathodes · anodes"],
       ["Solid-electrolyte families", "20 job files"],
       ["Quantities", "Ea · σ ionic · σ electronic · D"],
@@ -159,7 +159,7 @@ const en = {
       in: "in",
       out: "out",
       p1: ["1 · Local extraction", "your PDFs, scanned or born-digital", "text, tables, captions, equations; OCR for scanned pages"],
-      p2: ["2 · Web scraping", "keywords, across 25 literature services", "search, screen, download the legal copies, extract"],
+      p2: ["2 · Web scraping", "keywords, across 76 literature services", "search, screen, download the legal copies, extract"],
       db: ["The database", "one CSV per quantity · xlsx · json", "every value with its source"],
       p3: ["3 · Classification", "by crystal family and by chemical family", "one database per class"],
       p4: ["4 · Ranking", "by activation energy or conductivity, each mobile ion and transport component on its own", "ranked materials · rank intervals · HTML report"],

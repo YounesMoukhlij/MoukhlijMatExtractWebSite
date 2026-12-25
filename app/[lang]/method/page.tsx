@@ -17,10 +17,25 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   });
 }
 
-const searchSources = [
-  "OpenAlex", "arXiv", "Crossref", "Semantic Scholar", "Europe PMC", "OpenAIRE", "DOAJ", "CORE", "Springer Nature",
-  "J-STAGE", "DataCite", "Zenodo", "figshare", "OSF", "PLOS", "BASE", "Dimensions", "The Lens", "Scopus",
-  "Web of Science", "IEEE Xplore", "NASA ADS", "NASA NTRS", "LA Referencia", "theses.fr",
+// The 76 sources of SOURCES in the project's core/WebScraping/averageScrap/job.py, by kind.
+const searchSources: [string, string[]][] = [
+  ["Indexes, publishers and open repositories", [
+    "OpenAlex", "arXiv", "Crossref", "Semantic Scholar", "Europe PMC", "OpenAIRE", "DOAJ", "CORE", "Springer Nature",
+    "J-STAGE", "DataCite", "Zenodo", "figshare", "OSF", "PLOS", "BASE", "Dimensions", "The Lens", "Scopus",
+    "Web of Science", "IEEE Xplore", "NASA ADS", "NASA NTRS", "LA Referencia", "theses.fr", "OSTI.GOV", "HAL",
+    "CiNii Research",
+  ]],
+  ["National archives, research institutes and journals", [
+    "SwePub (Sweden)", "NVA (Norway)", "MPG.PuRe (Max Planck Society)", "Fraunhofer Society", "German National Library",
+    "TR Dizin (Türkiye)", "ISTEX (France)", "CNR (Italy)", "NIMS (Japan)", "Korea Citation Index", "KoreaScience",
+    "Journal of Inorganic Materials (China)", "Materials Reports (China)",
+  ]],
+  ["University repositories", [
+    "MIT", "Maryland", "Virginia Tech", "Minnesota", "Washington", "Wisconsin", "Colorado State", "Delaware", "Cambridge",
+    "Edinburgh", "Toronto", "Calgary", "Waterloo", "Alberta", "McMaster", "Ottawa", "Queen’s (Canada)", "Aalto", "Giessen",
+    "Ulm", "Stuttgart", "Hannover", "TU Berlin", "HU Berlin", "Brno", "Ural Federal", "NTU Singapore", "UNSW Sydney",
+    "Kyoto", "Hong Kong Polytechnic", "National Taiwan", "NYCU (Taiwan)", "IISER Pune", "IIT Guwahati", "Thapar Institute",
+  ]],
 ];
 
 export default async function MethodPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -436,7 +451,7 @@ mme-ml-export --family NASICON --target sigma --temperature room --ion Li+`}
           {[
             ["Search", `Keywords of a job file, across ${facts.searchSources} services; OpenAlex also searches the full text. Lists of DOIs and, optionally, the papers citing and cited by those kept widen the search.`],
             ["Screen", "Topic, property and excluded words give each paper a score; below the minimum, it is left out. Candidates can be reviewed."],
-            ["Download", `Legal copies only, from up to ${facts.fetchSources} sources tried in order: open-access links, repositories, preprint servers, and publishers’ text-and-data-mining APIs on a subscribing institution’s network.`],
+            ["Download", `Legal copies only, from up to ${facts.fetchSources} sources tried in order: open-access links, repositories, OpenAlex’s own copies, preprint servers, and publishers’ text-and-data-mining APIs on a subscribing institution’s network.`],
             ["Extract", "The same extraction as part 1, into the web database. Interrupted runs go on where they stopped."],
           ].map(([h, b], i) => (
             <li key={h} className="rounded-[24px] bg-surface shadow-[var(--shadow)] p-5">
@@ -448,11 +463,16 @@ mme-ml-export --family NASICON --target sigma --temperature room --ion Li+`}
         </ol>
         <div className="mt-8">
           <p className="text-sm font-medium text-ink">The services searched</p>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {searchSources.map((s) => (
-              <li key={s} className="rounded-md border border-rule bg-surface px-2.5 py-1 text-xs text-ink-2">{s}</li>
-            ))}
-          </ul>
+          {searchSources.map(([kind, names]) => (
+            <div key={kind} className="mt-4">
+              <p className="text-sm text-muted">{kind} ({names.length})</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {names.map((s) => (
+                  <li key={s} className="rounded-md border border-rule bg-surface px-2.5 py-1 text-xs text-ink-2">{s}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <Callout tone="note" title="No shadow libraries">
@@ -467,8 +487,9 @@ mme-ml-export --family NASICON --target sigma --temperature room --ion Li+`}
           </Callout>
         </div>
         <p className="mt-6 text-sm text-muted">
-          Twenty job files cover the families of solid electrolytes, each with its own queries and database —{" "}
-          <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/families">see the families</Link>.
+          Job files are ready for 20 families of solid electrolytes, 12 of cathodes and 11 of anodes, each with its own queries
+          and database —{" "}
+          <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/families">see them all</Link>.
         </p>
       </Section>
 

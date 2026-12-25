@@ -102,7 +102,7 @@ const de: Dict = {
     whyB: "und jede Zahl, die es behält, führt zurück zu ihrer Seite, ihrer Tabelle, ihrem Satz.",
     specTitle: "Kenndaten",
     spec: [
-      ["Durchsuchte Literaturdienste", "25"],
+      ["Durchsuchte Literaturdienste", "76"],
       ["Bereiche", "Elektrolyte · Kathoden · Anoden"],
       ["Festelektrolyt-Familien", "20 Suchaufträge"],
       ["Größen", "Ea · σ ionisch · σ elektronisch · D"],
@@ -158,7 +158,7 @@ const de: Dict = {
       in: "Eingabe",
       out: "Ausgabe",
       p1: ["1 · Lokale Extraktion", "Ihre PDFs, gescannt oder digital", "Text, Tabellen, Bildunterschriften, Gleichungen; OCR für gescannte Seiten"],
-      p2: ["2 · Websuche", "Suchbegriffe, über 25 Literaturdienste", "suchen, sichten, legale Kopien herunterladen, extrahieren"],
+      p2: ["2 · Websuche", "Suchbegriffe, über 76 Literaturdienste", "suchen, sichten, legale Kopien herunterladen, extrahieren"],
       db: ["Die Datenbank", "eine CSV pro Größe · xlsx · json", "jeder Wert mit seiner Quelle"],
       p3: ["3 · Klassifikation", "nach Kristallfamilie und chemischer Familie", "eine Datenbank pro Klasse"],
       p4: ["4 · Rangliste", "nach Aktivierungsenergie oder Leitfähigkeit, jedes mobile Ion und jede Transportkomponente für sich", "geordnete Materialien · Rangintervalle · HTML-Bericht"],
