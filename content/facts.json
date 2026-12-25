@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "released": "2026-11-08",
-  "tests": 1346,
-  "testFiles": 95,
-  "commit": "62af5fa54a18fa9298b5dd77b1de166ff8ccaef1"
+  "tests": 1433,
+  "testFiles": 100,
+  "commit": "bb81817fababeab66b0718688dd2ab6134659845"
 }

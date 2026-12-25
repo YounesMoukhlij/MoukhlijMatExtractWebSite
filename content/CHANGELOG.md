@@ -13,12 +13,133 @@ published.
 - `mme-eval score` also gives precision, recall and F1 field by field; `mme-eval agree`, Cohen's kappa field by field.
 - The documents say what the program does: bootstrap intervals only, no calibration scores, the current commands,
   setup steps and download sources, the measured precision, and an evaluation protocol that can be followed.
-- `scripts/families/make_family_jobs.py` writes the family job files as they are (their own full-text searches and
-  every download source) instead of overwriting them with older settings.
 - Development status: Beta.
+
+### Added
+
+- **A log that reads at a glance:** in the Activity tab and at the bottom of the Web scraping and Local extraction
+  windows, each line is the time, a coloured sign (▶ step, ✓ done, ! warning, ✕ problem), a few plain words, then the
+  details in grey. Lines that repeat are joined: the pages of a PDF read as images, the papers saved so far, the
+  sources of one keyword, the PDFs skipped. Each paper read takes one line. “Copy the log” copies the full messages.
+- **One job file per electrode material:** 12 for cathodes (`cathode_lco`, `cathode_nmc_nca`, `cathode_olivine`,
+  `cathode_sulfur`, …) and 11 for anodes (`anode_graphite`, `anode_silicon`, `anode_lithium_metal`, …), beside those of
+  the electrolyte families. `docs/FAMILIES.md` lists them.
+- **The job files are in three folders:** `configs/electrolyte/`, `configs/cathode/` and `configs/anode/`, in
+  `~/MoukhlijMatExtract` as in the source (`resources/configs/`). The list of the Web scraping window shows the three.
+  The job files an earlier version put in `configs/` move into their folder at the next start, with your changes; a
+  job file of your own stays where it is. A path without the folder (`--job configs/halide.yaml`) still works.
+- **“After 1 · Fetch DOIs, search the articles”**, a box of the Web scraping window: the fetch goes on by itself into
+  2 · Search. Ticked or unticked during the fetch, it holds; a fetch stopped or failed goes no further.
+- **Fetch DOIs asks every search source of the job**, not only OpenAlex, Crossref, Semantic Scholar and arXiv:
+  Europe PMC, OpenAIRE, DOAJ, J-STAGE, Scopus, NASA ADS, Zenodo, DataCite and the others of `search.sources`, through
+  the clients 2 · Search uses. A source whose key is not set is left out, with a line saying so. One keyword of the
+  test run gave 887 new DOIs instead of 242.
+- **Three new search sources:** `osti` (OSTI.GOV, the US Department of Energy's index: articles, many as the public
+  accepted manuscript, and national-laboratory reports), `hal` (HAL, the French national open archive) and `cinii`
+  (CiNii Research, Japan; an optional free application ID, `CINII_APPID`). New jobs search them; an existing job file
+  uses them once they are added to its `search.sources`.
+- **The API keys are checked each time they are about to be used** (`mme-web`, `mme-dois`, the Web scraping window, and
+  the key of Materials Project in the Classification window): one small request
+  per key that is set, all at once, about two seconds. A key its service refuses — expired, revoked, mistyped, or a
+  subscription that ended — is said with where a new one is had. In the two windows, the
+  **API keys…** button carries a red badge with the number of keys refused; clicked, it opens the keys, each card saying
+  what its service answered.
+  A key saved from any window is checked again by itself.
+  A service that does not answer is "not checked", never a bad key. Elsevier's key is checked with its institutional
+  token when one is set, as the program uses it. `MME_SKIP_KEY_CHECK=1` turns the check off.
+- **4,274 more queries in the job files** (5,396 before): for every family of electrolytes, cathodes and anodes, single
+  compositions taken from recent papers and reviews, and recent subjects (oxyhalides, high-entropy materials,
+  Wadsley-Roth anodes, interphases, machine-learned potentials). The topic words gained the new formulas. A job file
+  already in `~/MoukhlijMatExtract/configs` is yours and is not changed.
+- **More queries for the garnet and NASICON jobs:** machine learning and prediction (75 and 62 queries).
+
+### Changed
+
+- **The Web scraping window is simpler:** the job file, the four steps, Stop, Pause and the progress are in view; the
+  rest opens with the dark red button **Options “Must see” ▾** — which steps follow one another, “Download at most”, the articles filter, the results
+  folder, Webscraping settings…, Check setup, Get the rest with my browser…, Evaluate…, Delete outputs…. Folded away,
+  every option holds, and a line says which are on. The steps of a search and the progress bar show while they are of
+  use. The list of papers has about twice the room. Each time the window opens, after “Before you start”, a small
+  window in the middle points to the Options and says what they hold.
+  “Don't show this message again” turns that window off; a box of the Options brings it back. Neither has the
+  “Keep the computer awake” switch: that of the main window is right behind them.
+  On a small screen (1024 × 768), the options opened take most of the window, so there is little to scroll.
+- **A window started from a terminal runs under the name MME**, not “python3.13”, from its first moment: in the Dock,
+  the app switcher, the menu bar and the title of the terminal's tab (macOS, Linux). MoukhlijMatExtract.app keeps its
+  name.
+- **“Check setup” is a window to read at a glance:** whether the setup is ready, how many services work, need a look or
+  wait for a key, then each of them under “The essentials”, “Finding the papers” and “Downloading the papers”, shown
+  the moment it answers. A key that is not set is no longer shown as a fault: its line has a button to where it is had.
+  “Check again”, “Copy the report”, and a box to show only what does not work. `mme-web --check` prints each line as it
+  comes.
+- **The “Activation energies” tab is gone** from the Local extraction and Web scraping windows: it repeated the Verify
+  tab, which shows the same values beside their pages. One line above the tabs says what the results folder holds, with
+  the “Results” menu (every table, the folder, the workbook, the rebuild). A finished extraction opens the Verify tab.
+- **“☕ Keep the computer awake” is in one place:** at the bottom of every window, the main window and the dialogs
+  included, and nowhere else.
+- **The website is a button, “Project Website ↗”**, after the words “See the documentation online:”, at the bottom of
+  every window, in place of its long address.
+- **All the help is behind one button, “☰ Manual”.** Its window has three tabs: how to use the program and what it
+  needs; the flow of the project; every command with its options. The Requirements and Make commands buttons are gone
+  from the main window.
+- **The flow shows the commands.** Each step of the Process flow (the “⇄ Flow” button of every window, and the Manual)
+  names its command; clicked, it gives every command of the step, with a link that copies it: those of the program
+  installed with pip (`pip install moukhlijmatextract`, `mme gui`, `mme local`, `mme web --stage fetch`, …), from any
+  folder, then the `make` ones of the source code.
+- **Work already done is not repeated.** Fetch DOIs no longer looks up, at every run, the details of the DOIs that
+  OpenAlex and Crossref had already answered for (a look-up that got no answer is still tried again); the search no
+  longer asks for the abstracts of papers already downloaded.
+- **Fetch DOIs no longer waits for its slowest source.** Each source has its own line of keywords: a keyword waits 15 s
+  at most for a source once another has answered, and a slower one catches up on its own while the search goes on. A
+  source that refused goes on with its line after its rest; after three refusals in a row its searches are left to the
+  watcher for an hour. A long list is no longer saved after every keyword, but often enough to lose only seconds.
+- **Fetch DOIs says what it waits for.** Its keywords all asked, the window stayed on the last one while the slower
+  sites ended their searches, as if it were stuck. It now says which sites it waits for, how many searches each has
+  left and the time left.
+- **Fetch DOIs ends sooner.** Once the last keyword is asked, the slower sources only end their searches of the job's
+  own keywords; the added ones (topic and property words) they had not reached, or had refused, are left for the next
+  run, instead of holding this one for days.
+- **Fetch DOIs started again goes on from where it was.** The window counts the searches (keyword × source), those of
+  the earlier runs too: stopped at 63 %, it shows 63 % again, not keyword 1. The keywords every source has answered are
+  passed over at once.
+- **The slow sites no longer hold up a search started again.** The keywords only they have still to answer wait in their
+  own line, and the added keywords the most sites have still to answer come first: the fast sites get their new searches
+  at once. While a keyword waits, the window says which sites are being asked.
+- **Fetch DOIs asks a source that refuses its key only once.** It asked it again at every keyword, each time refused.
+  It now says so once, with the service's own words (“You cannot consume this service”: the subscription of the key is
+  not approved yet), and goes on without it; the next run asks it again.
+- **Fetch DOIs reports the searches it missed.** At the end, the log and the result card say how many, by which sites and
+  why (key refused, slow or busy site, error); “Show the missed searches” opens their list, one line per site and
+  keyword (`dois.missed.csv`, beside the DOI list). The next run asks them again.
+- **Zenodo gives only papers on the subject.** It matches any one word of a keyword (“migration” brought papers on
+  people moving abroad): the papers without most of the words are left out, and the search ends where the subject does.
+- **The words of a measurement alone no longer make a paper on the subject** (Crossref, Zenodo): for “Li3LuCl6
+  activation energy”, a page on activation energy in general is left out. A formula written with subscripts is found.
+- **OpenAIRE answers again:** its address had changed, and every search and abstract look-up there failed.
+- **Fetch DOIs asks its sources at the same time.** OpenAlex, Crossref, Semantic Scholar and arXiv are asked together
+  for each keyword, so a keyword takes as long as its slowest source instead of the four added up (two keywords: 15 s
+  instead of 24 s). Pause and Stop reach every source; the answers are added in the same order as before.
+- **A source whose limit is used up rests until it resets.** When a source says it takes no more requests for longer
+  than a minute (OpenAlex's daily budget), Fetch DOIs stops asking it until then, instead of waiting through five
+  retries — almost four minutes — at every keyword. Its searches are left to the watcher and to the next run.
+- **A source that refuses or does not answer sits out ten minutes.** Once its own retries are spent, Fetch DOIs leaves
+  its searches of the next ten minutes to the watcher, so that one source down does not hold up every keyword.
+- **“Created by” is no longer at the bottom of every window**: the author is named in About.
+- **The program wears its own logo.** The drawings of `brand/` are the icon of the windows and of the Mac app, the
+  mark at the top of every window, and the logo of the README.
+- **The small “please wait” window is larger and says more:** the program's name and mark, the name of the step under
+  way (on several lines when it is long), and how long it has lasted.
 
 ### Fixed
 
+- **`mme-dois` uses the keys of the API keys window.** Run as a command, Fetch DOIs read only the `.env` file an
+  earlier version kept beside the package, so a key replaced in the window (CORE's, in the case found) was still sent
+  in its old, refused form. It now reads `~/MoukhlijMatExtract/.env` first, like every other part.
+- **PDFs that are copies of a paper of the database are no longer counted as left to extract.** The count went by the
+  file's name only, so a paper saved twice under two names was announced as “to extract” before every run, though the
+  run read none of them again. A copy counts once, until a run has recognised it.
+- **“Extraction failed” is no longer said when nothing was left to extract.** A run whose only unread PDFs are damaged
+  or incomplete now says “Nothing new to extract”, names them, and says what to do. Any failure names its PDFs.
 - **Closing a window or quitting during a run no longer loses the last batch.** A part window closed (or “‹ Back”)
   while its step ran disappeared at once while the step went on saving with no window; quitting the main window (its
   close button or ⌘Q) then ended the program with the save half done, and the papers of the last batch were lost
