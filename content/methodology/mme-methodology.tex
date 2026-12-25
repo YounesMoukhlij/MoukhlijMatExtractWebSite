@@ -32,7 +32,7 @@
 
 % --- What to change when the document is updated ---------------------------------------------------------------------
 \newcommand{\mmeversion}{1.0.0}
-\newcommand{\mmetests}{1,346}
+\newcommand{\mmetests}{1,503}
 \newcommand{\docdate}{December 2026}
 
 \hypersetup{
@@ -257,12 +257,14 @@ Evaluation & \code{mme-eval} & a database and a person's checks & precision, rec
 \subsection{The job file}
 A search is described by a job file: queries, years, sources, screening words, download folder and domain. There is
 one job for each domain, twenty for the families of solid electrolytes (garnet, NASICON, argyrodite, halide and
-others), and one that joins garnet and NASICON. Each job has its own search record and its own database.
+others), one that joins garnet and NASICON, twelve for the classes of cathodes and eleven for those of anodes. Each job has its own search record and its own database.
 
 \subsection{Search}
-Every query is sent to up to 25 literature services: OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, OpenAIRE,
+Every query is sent to up to 76 sources. Twenty-eight are indexes, publishers and open repositories: OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, OpenAIRE,
 DOAJ, CORE, Springer Nature, J-STAGE, DataCite, Zenodo, figshare, OSF, PLOS, BASE, Dimensions, The Lens, Scopus, Web of
-Science, IEEE Xplore, NASA ADS, NASA NTRS, LA Referencia and theses.fr. A service that needs a key is skipped until the
+Science, IEEE Xplore, NASA ADS, NASA NTRS, LA Referencia, theses.fr, OSTI.GOV, HAL and CiNii Research. Thirteen are
+national archives, research institutes and journals, such as SwePub, the German National Library, ISTEX, the Max Planck
+Society, NIMS and the Korea Citation Index. Thirty-five are university repositories, mostly for theses. A service that needs a key is skipped until the
 user has one. Three further routes widen the search:
 \begin{itemize}
   \item \textbf{Full-text search.} OpenAlex returns the works whose full text holds given phrases, such as
@@ -294,8 +296,8 @@ never decides.
 
 \subsection{Download}
 \label{sec:download}
-For each accepted paper, up to 20 lawful sources are tried in order: publisher interfaces for text and data mining,
-open-access links, arXiv, institutional and subject repositories, preprint servers, and archived copies of papers under
+For each accepted paper, up to 21 lawful sources are tried in order: publisher interfaces for text and data mining,
+open-access links, arXiv, institutional and subject repositories, the copies kept by OpenAlex, preprint servers, and archived copies of papers under
 a Creative Commons licence. A file is kept only if it is a readable PDF whose first pages carry the title of the paper.
 The rules on access are strict:
 \begin{itemize}

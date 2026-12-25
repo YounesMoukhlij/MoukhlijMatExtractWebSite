@@ -6,9 +6,9 @@ import type { LayerKey } from "@/components/three/Cell";
 import { useI18n } from "@/components/i18n";
 
 const domainMeta: { layer: LayerKey; file: string }[] = [
-  { layer: "anode", file: "configs/anode.yaml" },
-  { layer: "electrolyte", file: "configs/sse.yaml + 20 family jobs" },
-  { layer: "cathode", file: "configs/cathode.yaml" },
+  { layer: "anode", file: "configs/anode/ · 12 jobs" },
+  { layer: "electrolyte", file: "configs/electrolyte/ · 22 jobs" },
+  { layer: "cathode", file: "configs/cathode/ · 13 jobs" },
 ];
 
 /** The three domains of MME beside the cell pulled apart into its layers: pointing at one lights its layer. */

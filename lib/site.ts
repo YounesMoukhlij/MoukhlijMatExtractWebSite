@@ -82,8 +82,8 @@ export const docsMenu = [
 export const facts = {
   tests: counted.tests,
   testFiles: counted.testFiles,
-  searchSources: 25,
-  fetchSources: 20,
+  searchSources: 76, // SOURCES of core/WebScraping/averageScrap/job.py
+  fetchSources: 21, // RESOLVERS of the same file
   families: 20,
   domains: 3,
   commands: 9,

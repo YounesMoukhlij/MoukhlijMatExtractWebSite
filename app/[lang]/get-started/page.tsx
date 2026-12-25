@@ -97,7 +97,7 @@ const parts = [
   {
     n: "1",
     title: "Extract your own PDFs",
-    gui: "Copy your PDFs into ~/MoukhlijMatExtract/LocalExtraction/papers/, open 1 · Local extraction and press Start extraction. Values arrive in the Activation energies tab.",
+    gui: "Copy your PDFs into ~/MoukhlijMatExtract/LocalExtraction/papers/, open 1 · Local extraction and press Start extraction. When it ends, the Verify tab opens: each value beside the page it was read from.",
     code: `mme-local                                   # the new PDFs of LocalExtraction/papers/
 mme-local extract -i ~/Desktop/articles     # another folder
 mme-local --domain cathode -i /path/to/pdfs -o LocalExtraction/output_cathode`,
@@ -105,11 +105,11 @@ mme-local --domain cathode -i /path/to/pdfs -o LocalExtraction/output_cathode`,
   {
     n: "2",
     title: "Find and extract papers from the web",
-    gui: "Open 2 · Web scraping and give your contact e-mail. Press Search, review the Candidates, then Download (tick “then extract them”). Search settings… edits the job file in a form; API keys… adds optional keys.",
+    gui: "Open 2 · Web scraping and give your contact e-mail. Press 2 · Search, review the Candidates, then 3 · Download and 4 · Extract; the Options can make each step follow the one before. 1 · Fetch DOIs, optional, first collects more papers for the same keywords. Search settings… edits the job file in a form; API keys… adds optional keys.",
     code: `mme-web run --check               # test the network, the API keys and the folders
 mme-web                           # search, download and extract, as the job file says
 mme-web run --limit 50            # at most 50 papers in this run
-mme-web run --job configs/cathode.yaml --output WebScraping/web_output_cathode`,
+mme-web run --job configs/cathode/cathode.yaml --output WebScraping/web_output_cathode`,
   },
   {
     n: "3",
@@ -332,7 +332,7 @@ export default async function GetStartedPage({ params }: { params: Promise<{ lan
             </ol>
             <p className={`mt-6 ${text}`}>Everything is kept in that one folder:</p>
             <pre tabIndex={0} className="mt-4 overflow-x-auto rounded-[20px] bg-surface p-4 font-mono text-[0.78rem] leading-[1.7] text-ink-2 shadow-[var(--shadow)]">{`~/MoukhlijMatExtract/
-├── configs/                     job files of the web search (yours to edit)
+├── configs/                     job files of the web search: electrolyte/, cathode/, anode/ (yours to edit)
 ├── docs/                        the manual, commands, data dictionary, limitations
 ├── LocalExtraction/papers/      ← put your own PDFs here
 ├── LocalExtraction/local_output/   database of part 1

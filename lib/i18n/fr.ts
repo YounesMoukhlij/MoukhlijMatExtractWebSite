@@ -102,7 +102,7 @@ const fr: Dict = {
     whyB: "et chaque nombre conservé renvoie à sa page, à son tableau, à sa phrase.",
     specTitle: "Caractéristiques",
     spec: [
-      ["Services bibliographiques interrogés", "25"],
+      ["Services bibliographiques interrogés", "76"],
       ["Domaines", "électrolytes · cathodes · anodes"],
       ["Familles d’électrolytes solides", "20 fichiers de recherche"],
       ["Grandeurs", "Ea · σ ionique · σ électronique · D"],
@@ -158,7 +158,7 @@ const fr: Dict = {
       in: "entrée",
       out: "sortie",
       p1: ["1 · Extraction locale", "vos PDF, numérisés ou natifs", "texte, tableaux, légendes, équations ; OCR pour les pages numérisées"],
-      p2: ["2 · Recherche sur le web", "mots-clés, sur 25 services bibliographiques", "chercher, trier, télécharger les copies légales, extraire"],
+      p2: ["2 · Recherche sur le web", "mots-clés, sur 76 services bibliographiques", "chercher, trier, télécharger les copies légales, extraire"],
       db: ["La base de données", "un CSV par grandeur · xlsx · json", "chaque valeur avec sa source"],
       p3: ["3 · Classification", "par famille cristalline et par famille chimique", "une base de données par classe"],
       p4: ["4 · Classement", "par énergie d’activation ou conductivité, chaque ion mobile et chaque composante du transport séparément", "matériaux classés · intervalles de rang · rapport HTML"],

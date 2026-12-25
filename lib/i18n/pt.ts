@@ -102,7 +102,7 @@ const pt: Dict = {
     whyB: "e cada número que guarda remete para a sua página, a sua tabela, a sua frase.",
     specTitle: "Especificações",
     spec: [
-      ["Serviços bibliográficos consultados", "25"],
+      ["Serviços bibliográficos consultados", "76"],
       ["Domínios", "eletrólitos · cátodos · ânodos"],
       ["Famílias de eletrólitos sólidos", "20 ficheiros de pesquisa"],
       ["Grandezas", "Ea · σ iónica · σ eletrónica · D"],
@@ -158,7 +158,7 @@ const pt: Dict = {
       in: "entrada",
       out: "saída",
       p1: ["1 · Extração local", "os seus PDF, digitalizados ou nativos", "texto, tabelas, legendas, equações; OCR para páginas digitalizadas"],
-      p2: ["2 · Pesquisa na web", "palavras-chave, em 25 serviços bibliográficos", "pesquisar, filtrar, transferir as cópias legais, extrair"],
+      p2: ["2 · Pesquisa na web", "palavras-chave, em 76 serviços bibliográficos", "pesquisar, filtrar, transferir as cópias legais, extrair"],
       db: ["A base de dados", "um CSV por grandeza · xlsx · json", "cada valor com a sua fonte"],
       p3: ["3 · Agrupamento", "por família cristalina e por família química", "uma base de dados por classe"],
       p4: ["4 · Classificação", "por energia de ativação ou condutividade, cada ião móvel e cada componente do transporte em separado", "materiais ordenados · intervalos de posição · relatório HTML"],
