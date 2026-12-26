@@ -165,8 +165,8 @@ options:
 ```text
 usage: mme-web run [-h] [--job JOB] [--output OUTPUT] [--workers WORKERS] [--verbose]
                    [--stage {discover,fetch,extract}] [--yes] [--limit LIMIT] [--dois [FILE]]
-                   [--check] [--probe-doi PROBE_DOI] [--rescreen] [--refresh] [--snowball]
-                   [--update] [--rebuild]
+                   [--check] [--probe-doi PROBE_DOI] [--rescreen] [--retry KIND [KIND ...]]
+                   [--refresh] [--snowball] [--update] [--rebuild]
 
 options:
   -h, --help            show this help message and exit
@@ -197,6 +197,11 @@ options:
                         screened before and not downloaded yet (after a word was changed, or
                         screen.propose_closed set to true). A yes or no set by hand in the review
                         list is decided again too
+  --retry KIND [KIND ...]
+                        First put back in line the papers given up on: failed, closed (no free
+                        copy found, or three tries failed) and/or rejected (decided again with the
+                        settings of now; the second copy of a paper that could not be had is tried
+                        in its place). A no set by hand stays
   --refresh             Search again the queries already searched (by default a query a source
                         answered in the last 30 days is skipped)
   --snowball            Also follow the citations of the papers kept, for this run
@@ -319,15 +324,15 @@ MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 ```text
 usage: mme-rank [-h] [--source DIR [DIR ...]] [--rank-by {activation-energy,ionic-conductivity}]
                 [--out DIR] [--criteria FILE] [--domain {electrolyte,cathode,anode}]
-                [--policy {consensus,optimistic,conservative}] [--by-phase]
+                [--policy {consensus,optimistic,conservative}] [--by-phase] [--all-values]
                 [--origin {experimental,simulation}] [--attribution {this-work,cited}] [--ion ION]
                 [--component NAME]
                 [--kind {arrhenius,migration_barrier,bvse,local_hop,vtf,unspecified}]
                 [--family NAME] [--element SYMBOL [SYMBOL ...]] [--min-confidence 0-1]
                 [--materials-project] [--verified-only] [--stated-temperature-only]
-                [--stated-composition-only]
-                [--include-flagged] [--bootstrap N] [--top N] [--format FORMAT [FORMAT ...]]
-                [--no-files] [--open] [--quiet] [--no-color] [--force] [--version]
+                [--stated-composition-only] [--include-flagged] [--bootstrap N] [--top N]
+                [--format FORMAT [FORMAT ...]] [--no-files] [--open] [--quiet] [--no-color]
+                [--force] [--version]
 
 Ranks the materials of the MoukhlijMatExtract database by activation energy (the lowest first, the
 default) or by ionic conductivity at room temperature (the highest first, --rank-by ionic-
@@ -356,17 +361,21 @@ options:
                         (criteria_anode.toml), unless --criteria names a file (default:
                         electrolyte)
   --policy {consensus,optimistic,conservative}
-                        Which value stands for a material that has several: consensus =
-                        confidence-weighted median of the material's values; optimistic = best
-                        value reported for the material (lowest Ea, highest conductivity);
-                        conservative = worst value reported for the material (highest Ea, lowest
-                        conductivity) (default: the one of the criteria file)
+                        Which value stands for a material that has several: consensus = median of
+                        the material's values; optimistic = best value reported for the material
+                        (lowest Ea, highest conductivity); conservative = worst value reported for
+                        the material (highest Ea, lowest conductivity) (default: the one of the
+                        criteria file)
   --by-phase            Rank the phases of a composition apart (cubic / tetragonal, β / γ) when
                         the database names them
   --force, -f           Rank again even when nothing has changed since the last ranking written
   --version             show program's version number and exit
 
 which values take part:
+  --all-values          Rank every value in range. By default the ranking is strict: only
+                        materials that hold the mobile ion and have 3 values or more from 2 papers
+                        or more, of one kind of energy (arrhenius, unless --kind names another)
+                        or, for a conductivity, at a temperature the paper states
   --origin {experimental,simulation}
                         Only measured values, or only computed ones
   --attribution {this-work,cited}
@@ -381,8 +390,8 @@ which values take part:
                         Rank one kind of energy only (the energy_kind column): arrhenius (the
                         slope of long-range transport: impedance, molecular dynamics),
                         migration_barrier (a static barrier of one hop, NEB), bvse, local_hop (NMR
-                        relaxation), vtf. Different kinds are different quantities; by default all
-                        take part
+                        relaxation), vtf. Different kinds are different quantities: arrhenius by
+                        default, all of them with --all-values
   --family NAME         Only the materials of this crystal family, as 3 · Classification gives it
                         (garnet, NASICON, argyrodite, "no known crystal family", …). Run the
                         classification first: the extraction knows the family of some materials
@@ -400,10 +409,10 @@ which values take part:
                         this option
   --stated-temperature-only
                         Ranking by ionic conductivity: only the conductivities whose temperature
-                        the paper states (at room temperature). By default those quoted without a
-                        temperature take part too, taken to be at room temperature and marked
-                        "room temperature assumed" (a value of a high-temperature phase can be
-                        among them)
+                        the paper states (at room temperature). It is the default; with --all-
+                        values, those quoted without a temperature take part too, taken to be at
+                        room temperature and marked "room temperature assumed" (a value of a high-
+                        temperature phase can be among them)
   --stated-composition-only
                         Only the materials of a definite composition: leaves out the doped samples
                         whose amount the paper does not state (Ga-doped Li7La3Zr2O12) and the
@@ -438,7 +447,7 @@ Younes Moukhlij.
 ```text
 usage: mme-rank gui [-h] [--source DIR [DIR ...]]
                     [--rank-by {activation-energy,ionic-conductivity}] [--out DIR]
-                    [--criteria FILE]
+                    [--criteria FILE] [--all-values]
 
 The window of the selection.
 
@@ -453,6 +462,7 @@ options:
   --out, -o DIR         Folder to write the ranking into (default: SelectingTopMaterial/results,
                         or results_ionic_conductivity for a ranking by conductivity)
   --criteria FILE       Criteria file to use instead of the one shipped
+  --all-values          Open with “Strict” unticked: every value in range ranked
 ```
 
 ## mme-ml-export
@@ -504,7 +514,7 @@ options:
   --no-needs-check      Leave out the values marked worth a look too
   --min-confidence MIN_CONFIDENCE
                         Smallest extraction confidence kept (0 to 1)
-  --verified-only       Activation energies checked by hand only
+  --verified-only       Only the values checked by hand
   --keep-duplicates     Keep a value repeated in its paper or quoted from another paper (default:
                         counted once, its original kept)
   --per-value           dataset.csv with one row per value, not per material
