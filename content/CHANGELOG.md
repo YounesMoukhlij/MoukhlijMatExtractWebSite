@@ -9,6 +9,27 @@ All notable changes to MoukhlijMatExtract are recorded here. The format follows
 The first public release. The sections below it, by date, are the development versions that led to it; they were never
 published.
 
+### Values read and ranked (December 2026)
+These change what an extraction reads and what a ranking gives.
+- “10−12 mS/cm” is the power of ten it is, no longer the range 10 to 12. “10–14 mS/cm”, with a dash, stays a range, and
+  `needs_check` names the values where the two cannot be told apart.
+- A “±” or a “×” that the PDF lost is put back: “0.34  0.05 eV” is 0.34 ± 0.05 eV (the error was read as the value) and
+  “2.210-5 S/cm” is 2.2 × 10−5 S/cm.
+- A value whose mobile ion neither the paper nor the formula names is of no ion (`mobile_ion` NONE), where it was taken
+  for Li+. The values an earlier version called Li+ for that reason are left out of the Li+ rankings and datasets too.
+- No extraction starts without the spaCy model `en_core_web_sm`, and no other model is used: the same PDF gives the same
+  values on every computer.
+- The lines of a table are found about 19 times faster, with the same result.
+- **The ranking is strict by default:** only materials that hold the mobile ion, with 3 values or more from 2 papers or
+  more, of one kind of energy (`arrhenius`) or, for a conductivity, at a temperature the paper states. `--all-values`, or
+  *Strict* unticked in the window, ranks every value in range as before.
+- The value that stands for a material is the plain median of its values: the extraction's confidence, which does not
+  tell right values from wrong ones, weighs nothing any more.
+- A material that rests on one value has no rank interval (“one value”), where it had a narrow, certain-looking one.
+- The checks by hand of the conductivities and of the diffusion coefficients count in the ranking and in the ML datasets,
+  where “checked by hand only” let every one of them through.
+- The Arrhenius cross-check is about 5 times faster, with the same result.
+
 ### Evaluation and documents (December 2026)
 - `mme-eval score` also gives precision, recall and F1 field by field; `mme-eval agree`, Cohen's kappa field by field.
 - The documents say what the program does: bootstrap intervals only, no calibration scores, the current commands,
@@ -40,6 +61,9 @@ published.
   uses them once they are added to its `search.sources`.
 - **A job file that searches every source gets the ones added later**, as it already did for the download sources; one
   that left some out keeps its choice, and a new source you untick stays off (`search.sources_known`).
+- **“Test again…”** (the Candidates tab) and `mme-web run --retry` put back in line the papers that failed, were closed or
+  were rejected, with new tries. The second copy of a paper that could not be had (its preprint, say) is tried in its
+  place, after it, and never both.
 - **Eight university repositories are searched**, for their theses and the articles their researchers deposited:
   Maryland and Virginia Tech (United States), Cambridge (United Kingdom), Toronto and Calgary (Canada), Aalto (Finland),
   NTU (Singapore) and UNSW (Australia). Their files are downloaded from the repository itself. Free, no key.
