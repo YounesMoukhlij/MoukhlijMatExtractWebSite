@@ -48,6 +48,7 @@ mme --version                # MoukhlijMatExtract ${site.version} (mme)`,
         Download two open-access papers (CC BY) and the values MME extracts from them, then take them through
         extraction, ranking and classification, offline. Version {site.version} gives the 11 values of{" "}
         <Kbd>expected_values.csv</Kbd> — the program’s output, errors included, not a corrected answer.{" "}
+        <Kbd>--all-values</Kbd> is needed here: by default the ranking keeps only materials with three values from two papers.{" "}
         <Link href="/#example" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">See them</Link>.
       </>
     ),
@@ -104,7 +105,8 @@ make demo                    # the worked example, from resources/examples/`,
     title: "Measure the accuracy yourself",
     body: (
       <>
-        Draw papers at random, mark each value, and score: precision, recall and F1, overall and field by
+        Draw papers at random (from a web database, only the articles about batteries; <Kbd>--any-subject</Kbd> draws from all),
+        mark each value, and score: precision, recall and F1, overall and field by
         field, with bootstrap intervals, and Cohen’s kappa between two annotators.{" "}
         <Link href="/validation" className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent">What was measured so far</Link>.
       </>
@@ -153,6 +155,7 @@ const claims: [string, React.ReactNode][] = [
   ["Accuracy is measured", <><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/limitations">LIMITATIONS.md</Link> §§ 1–2; <Kbd>mme-eval</Kbd></>],
   ["Results are reproducible", <><Kbd>run_manifest.json</Kbd>, <Kbd>extracted_with</Kbd> in <Kbd>papers.csv</Kbd>, {site.pypiPublished && "a pinned version on PyPI, "}<Kbd>requirements.lock</Kbd></>],
   ["Only legal copies are used", <>the source, license and retrieval date of each paper in <Kbd>papers.csv</Kbd>, and in the record beside each PDF</>],
+  ["A ranked material rests on several papers", <>by default, 3 values or more from 2 papers or more, of one kind of energy: columns <Kbd>evidence</Kbd> and the numbers of values and papers</>],
   ["Rankings carry their uncertainty", <>columns <Kbd>rank_95</Kbd>, <Kbd>p_top10</Kbd>, <Kbd>evidence</Kbd> of the ranking tables</>],
   ["It works on Linux, macOS and Windows", <>the CI workflow, <Kbd>.github/workflows/tests.yml</Kbd></>],
   ["The evaluation is not tuned to its test set", <><Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/evaluation-protocol">EVALUATION_PROTOCOL.md</Link>: held-out papers, fixed seed, written before the draw</>],
@@ -163,7 +166,7 @@ const faq: [string, React.ReactNode][] = [
   ["Does it need the internet?", <>Not for your own PDFs: <Kbd>--offline</Kbd> leaves out the metadata lookup, and the worked example runs offline. The web search does.</>],
   ["Where do the downloaded papers come from?", "Open-access copies and, with the user’s institutional subscription, publishers’ text-and-data-mining APIs. Never from shadow libraries."],
   ["Will it change or delete my files?", <>It never deletes your input PDFs. <em>Delete outputs…</em> moves only what a part wrote to the Trash, from where it can be restored.</>],
-  ["Is it deterministic?", "Given the same PDFs, version and language model, yes: draws and resamplings use fixed seeds, and the model each paper was read with is recorded, since another model splits sentences differently."],
+  ["Is it deterministic?", "Given the same PDFs, version and language model, yes: draws and resamplings use fixed seeds. No extraction starts without its one language model, en_core_web_sm, and the version each paper was read with is recorded."],
   ["How is the extracted data licensed?", "The software is AGPL-3.0. The data are not covered by it: text quoted from a paper keeps that paper’s own license, recorded in papers.csv. Check it before sharing the sentences of a database."],
 ];
 

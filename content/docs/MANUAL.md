@@ -72,6 +72,9 @@ from the terminal.
   installer.
 - Tk, for the windows only: included with python.org Python; `brew install python-tk@3.13`;
   `sudo apt install python3-tk`.
+- On Ubuntu, also `sudo apt install python3-venv`, for the first command below.
+
+MME works the same on macOS, Windows and Ubuntu: the same commands, windows, files and results.
 
 **From PyPI:**
 
@@ -88,6 +91,42 @@ git clone https://github.com/YounesMoukhlij/MoukhlijMatExtract.git && cd Moukhli
 make install            # .venv/, requirements.txt, the project, the language model
 make install-locked     # instead: the exact versions of requirements.lock, to reproduce published results
 ```
+
+Windows has no `make`. In the project folder, with the environment active:
+
+```bash
+pip install -r requirements.txt -e .
+python -m spacy download en_core_web_sm
+```
+
+Then use the installed commands (`mme-gui`, `mme-local` …) wherever this manual writes `make …`.
+
+**Among your programs:** `mme-gui --install-app`, once. It adds MoukhlijMatExtract, with its icon, to
+`~/Applications` (macOS), to the Start menu and the Desktop (Windows), or to the applications (Ubuntu).
+
+**Good to know before a long step.** The main window says this when it opens, until “Don't show this message again” is
+ticked; its button **Good to know** says it again. It starts with the **API keys** to enter: each website, ✓ once its key
+is there, and the button **API keys…** to enter them. It also looks at your computer, and warns in red when Tesseract is
+missing, when less than 10 GB are free, when the results are in a cloud folder (OneDrive, Dropbox …), or when the
+computer cannot be kept awake.
+
+- **Windows:**
+  - Close the result files in Excel before a step ends. Windows does not let a program replace an open file: MME waits
+    for you, 10 minutes at most; if the file stays open, that save is not made and the earlier file stays.
+  - Pause Windows Update before a step of many hours: it can restart the computer. After a restart, start the step again;
+    it goes on from what was saved.
+- **Ubuntu:** install `python3-venv`, `python3-tk` and `tesseract-ocr`. The keep-awake switch needs `systemd-inhibit`,
+  which Ubuntu has.
+- **macOS and Ubuntu:** close a result file before a step ends. Excel, Numbers or LibreOffice keeps showing the old values,
+  and saving there would put them back over the new ones.
+- **Every system:**
+  - Enter your API keys, one per website (Elsevier, Wiley, OpenAlex, Springer Nature …). Nearly all are free. The search
+    works without them, but finds and downloads fewer papers.
+  - Leave the laptop open and plugged in: closing the lid, or an empty battery, can stop the step.
+  - Open the program once: two copies on the same job can spoil its results.
+  - A thousand PDFs take about 5 GB.
+  - Check a value against its sentence and its page before you publish it: some are read wrong.
+  - Keep the PDFs for your own research: each publisher's licence says what is allowed.
 
 **Check the installation:**
 
@@ -170,6 +209,21 @@ A job's DOIs go to its own list (`search.doi_list` in the job file): `mme-dois -
 - overwrite a database it cannot read.
 
 A rebuild (`--rebuild`) first moves the present database to `<output>/previous_<date>/`.
+
+**Reading a database again without its PDFs.** A database made over months was read by several versions of the program.
+Each value keeps its sentence, so today's rules can be applied to all of them:
+
+```
+python -m mme.extraction.reread <results folder>            # writes a copy in <results folder>/reread/
+python -m mme.extraction.reread <results folder> --accept   # the copy takes the database's place
+```
+
+- The first command changes nothing in the database. In the copy, `reread_report.md` counts the values before and after,
+  and `reread_changes.csv` lists every value corrected or taken out, with its sentence and the reason.
+- An article held twice (two files, the same DOI and title) counts once.
+- `--accept` keeps the files as they were in `previous_<date>/`. It refuses if papers were added since the copy was made.
+- It cannot give a value to another material, read a value the database does not have, or read a table's cell again: that
+  takes the PDF.
 
 ---
 
@@ -348,7 +402,8 @@ beside a PDF yourself, under the same name, is read too.
 ```bash
 mme-rank                                              # every database found, every component apart
 mme-rank --rank-by ionic-conductivity                 # by ionic conductivity at room temperature
-mme-rank --kind arrhenius                             # one kind of energy only (§ 7)
+mme-rank --all-values                                 # every value in range, not only the strict ones (below)
+mme-rank --kind migration_barrier                     # another kind of energy than arrhenius (§ 7)
 mme-rank --origin experimental --attribution this-work   # measured values, from the papers' own work
 mme-rank --component bulk --element Na --top 20
 mme-rank --domain cathode --source WebScraping/web_output_cathode
@@ -359,9 +414,14 @@ mme-rank --bootstrap 5000                             # more resamplings for the
 mme-rank --open                                       # and open the HTML report
 ```
 
+**Strict by default.** Only materials that hold the ion said to move in them, with 3 values or more from 2 papers or more,
+of one kind of energy (`arrhenius`, unless `--kind` names another) or, for a conductivity, at a temperature the paper
+states. For a cathode or an anode the material need not hold the ion (graphite). A small database may have no such
+material: `--all-values`, or *Strict* unticked in the window, ranks every value in range.
+
 **How a material is ranked:**
 - **Components:** bulk, grain boundary and total are ranked apart, never mixed.
-- **Its value:** by default the confidence-weighted median of its values.
+- **Its value:** by default the median of its values, each counting the same.
 - **Its class:** read from the criteria file.
 - **A composition not fully stated:** a doped sample without its amount (`Ga-doped Li7La3Zr2O12`) and a series without
   its x (`Li1+xAlxTi2-x(PO4)3`) are entries of their own, marked in `checks`. `--stated-composition-only` (*Only
@@ -373,14 +433,26 @@ mme-rank --open                                       # and open the HTML report
   ranked again each time. `rank_95` is the 95 % interval of a material's rank, and `p_top10` the share of
   resamplings that put it in the top 10.
 - **Evidence tier:** A = 3 values or more from 2 papers or more; B = 2 values or more; C = a single value. A
-  tier-C material has no spread of its own: its interval only shows how the others move. Read the two together.
+  tier-C material has no spread of its own, so how sure its rank is cannot be said: `rank_95` is “one value”.
 
 **The Arrhenius cross-check.** When a paper gives a material's conductivity at two temperatures or more, they
 yield an activation energy of their own. Both conventions are fitted: ln(σT) and ln σ against 1/T. A reported
 value that neither fit matches within 0.05 eV (or 20 %) is flagged: the check "Arrhenius fit disagrees" beside
 the material, and `arrhenius_check` beside each value. Cited values and room temperature alone are not checked.
-`python -m LocalExtraction.arrhenius <database>` lists the disagreements. It flags a value to look at; it never
-removes one.
+`python -m mme.extraction.arrhenius <database>` lists the disagreements. It flags a value to look at; it never
+removes one. It says which of the two lines the reported value is closest to (they differ by about 0.03 eV at room
+temperature), the R² of that line, and whether the slope changes along it. Conductivities that lie on no line (R² below
+0.90) are of different samples and check nothing.
+
+**The physics check.** The values one paper gives of one material are set against each other:
+- **Nernst–Einstein:** a conductivity and a diffusion coefficient at the same temperature give the density of mobile
+  ions, σ·kB·T/(q²·D). It has to be between 10^19 and 10^24 per cm³. Chemical diffusion coefficients are not compared.
+- **Prefactor:** an activation energy and the conductivity at room temperature give the σ0 of σT = σ0·exp(−Ea/kBT).
+  An attempt frequency of 10^13 Hz gives about 10^4.4 S·K/cm; between 10^0 and 10^10 is accepted.
+
+A value that no other of its paper agrees with is flagged, in the Verify tab and as `physics_check` in the ranking's
+`values.csv`. Either number may be the wrong one, so nothing is removed. The limits are conventions of this program,
+explained in `mme/extraction/physics.py`. `python -m mme.extraction.physics <database>` lists the flags.
 
 **Checking the values by hand — the Verify tab** (windows 1 and 2):
 - **What it shows:** every value with its sentence, beside the page of the PDF it was read from (the sentence marked
@@ -451,8 +523,7 @@ removes one.
   that is now read with another temperature, label or material keeps what you said, as a correction. When it is not
   sure which value a check was of, or it was marked wrong as another material, the value is to check again and the tab
   tells what you said before.
-- **In the ranking and the ML datasets** (activation energies; the checks of the other properties are kept, but not
-  read by them yet): a value marked wrong takes no part; a corrected one takes part as corrected; "Verified
+- **In the ranking and the ML datasets**, for the property ranked or exported: a value marked wrong takes no part; a corrected one takes part as corrected; "Verified
   values only" (`--verified-only`) ranks the checked values alone. Each table says how many of a material's
   values were checked (`verified`).
 
@@ -549,7 +620,9 @@ Each database folder holds linked tables, as CSV files, one workbook (`database.
 | `plausibility` | `in range`, or `check: <why>` (out of range; electrons; a material of another domain; a doped sample stored as its parent; an energy that is not of ion migration). The ranking leaves out `check:` values unless `--include-flagged` |
 | `needs_check` | `no`, or `yes: <reasons>`: the values most worth a person's look (unusual formula, material from another sentence, table text, low confidence …) |
 | `energy_kind` | activation energies only. `arrhenius` (long-range: impedance, molecular dynamics, PFG-NMR), `migration_barrier` (static barrier of one hop: NEB), `bvse`, `local_hop` (NMR relaxation, QENS), `vtf`, `rotation`, `charge_transfer`, `electron_transfer`, `reaction`, `unspecified`. Different kinds are different quantities |
-| `data_origin`, `attribution`, `transport_component`, `mobile_ion`, `temperature` | measured or computed, own or cited, bulk / grain boundary / total / surface, the moving ion, the temperature (range) |
+| `diffusion_kind` | diffusion coefficients only. `tracer`, `self` (NMR, molecular dynamics), `jump`, `chemical` (GITT, Warburg), `prefactor` (D0), `unspecified`. A chemical one holds the thermodynamic factor: never set it against the others |
+| `data_origin`, `attribution`, `transport_component`, `mobile_ion`, `temperature` | measured or computed, own or cited, bulk / grain boundary / total / surface, the moving ion, the temperature (range) the paper states |
+| `assumed_temperature`, `assumed_pressure` | the default taken when the paper states none; `NONE` when it does |
 | `basis` | for each answer above: `stated (…)` with the words, `paper (…)`, `assumed (…)` with the reason. `n_assumed` counts the assumed ones |
 | `material_link` | how the value was tied to its material. `paragraph_topic` and `previous_sentence` (taken from the context) are the least reliable |
 | `sentence`, `page`, `section`, `source` | where to check the value in the paper |
@@ -608,6 +681,9 @@ mme-eval gold                           # the annotated papers as a public datas
   median of your room-temperature conductivities is set against the median of theirs.
 - **What it gives:** how many of their materials your database holds, the share of those whose values agree
   within 0.1, 0.5 and 1 decade, and every material in `Evaluation/reference/against_<folder>.csv`.
+- **The same papers:** a second table takes only the curated entries whose very paper is in your database, and says how
+  many were found, with the same value or another (`same_papers_<folder>.csv`). This is the fairest measure of what the
+  extraction misses.
 - **What it does not give:** precision, since a curated database is not exhaustive.
 - **Values compared:** these databases record conductivities, not activation energies.
 
@@ -661,6 +737,13 @@ mme-rank --source LocalExtraction/reproduced --domain <its domain> <the filters 
 - Each PDF is saved with a sidecar file recording its source, URL, licence and retrieval date. robots.txt and rate
   limits are respected.
 
+**The papers behind a result** (`mme-web pdfs SelectingTopMaterial/results/values.csv --top 20`):
+- **What:** the PDF of every paper behind the 20 best materials, in `source_pdfs/` of the database: copied when it is
+  still there, downloaded again from the legal sources when it was deleted. “Delete the extracted PDFs…” leaves it alone.
+- **`source_pdfs.csv`:** one line per paper: found or not, its address, and `same_file`, whether it is the very file the
+  values were read from. Another version of a paper can have other pages.
+- **Before you publish:** open each of them and check the value and its material.
+
 **How much was reached** (`mme-web coverage`, or **Coverage…** in the Web scraping window):
 - **By job:** for each job file, the papers found, screened, proposed, downloaded (with the share of those
   proposed), left without a legal copy, and extracted, with the activation energies its database holds.
@@ -707,7 +790,7 @@ Every option of each: [COMMANDS.md](COMMANDS.md).
 | A small window with the program's name says “Please wait” | the program is busy with the step it names; it goes away by itself when that is done |
 | “Nothing new to extract”, and a PDF is damaged or incomplete | every other PDF is already in the database; delete the file it names, and the next download gets it again |
 | A small window says “Stopping — saving the work” | you pressed Stop (or Ctrl-C): what was finished is being saved; wait until it goes away, a large database can take a minute |
-| The web search finds few papers | `mme-web run --check`; add API keys where you have them (see `core/WebScraping/averageScrap/README.md`) |
+| The web search finds few papers | `mme-web run --check`; add API keys where you have them (see `mme/web/averageScrap/README.md`) |
 | "The database … was written by an earlier version" | answer the question it asks: bring it up to date, or `--rebuild` |
 | A value looks wrong | its `sentence` and `page` show where it was read; `basis` shows what was assumed |
 | Stop a long run | Ctrl-C or the window's Stop: what is done is kept, and the next run goes on from there |

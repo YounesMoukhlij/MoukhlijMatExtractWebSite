@@ -1,6 +1,6 @@
 # Evaluation — how accurate is the extraction?
 
-`mme-eval` (or `python -m Evaluation`) measures how accurately MoukhlijMatExtract extracts **activation
+`mme-eval` (or `python -m mme.evaluation`) measures how accurately MoukhlijMatExtract extracts **activation
 energies, ionic and electronic conductivities and diffusion coefficients**, and every other property chosen in
 the extraction settings, against values checked by a person. It reads the databases of parts 1 and 2 and writes into `~/MoukhlijMatExtract/Evaluation/`.
 
@@ -33,8 +33,13 @@ existing workbook is never replaced without asking: in a terminal `mme-eval shee
 it (renamed `<name>.<date>.xlsx`), and so does the Evaluate window; `--force` keeps it, `--delete-old` deletes it,
 without asking. The old workbook is touched only once the new one is whole: if drawing fails, it stays as it was.
 
-Only papers whose PDF is **still on this computer** are drawn: a paper is checked against its PDF, so one deleted
-to free the disk is left out (the About sheet says how many). "open the PDF" in the Papers sheet, and on every row of
+A paper is checked against its PDF. One **deleted since the extraction** to free the disk is downloaded again, from the
+legal sources of the job, into `<workbook>_pdfs/`: every paper can be drawn, not only those whose PDF happens to be
+left. The `pdf_is` column of the Papers sheet says whether it is the very file the values were read from (its
+checksum) or another one, whose page numbers can differ. A paper that cannot be downloaded again is replaced by the next
+one at random, and listed in the **Not found** sheet: report how many in the article. With `--no-download`, and for a
+folder that belongs to no job (your own PDFs), only the papers whose PDF is still on this computer are drawn (the
+About sheet says how many are not). "open the PDF" in the Papers sheet, and on every row of
 the Values sheet, opens that file itself, where the last extraction read it.
 
 Every property is evaluated, not only the four transport quantities: the Values sheet lists the values of every
@@ -43,6 +48,12 @@ group, …), and the **Properties** sheet lists each one with its unit — the f
 (`run_manifest.json`) and those with values. The four keep their own units and tolerances; another property is
 compared in the unit the extraction normalizes it to (Å, eV, GPa, …) within 1 %, or as the same text for a word
 (a space group). The benchmark keeps to the four, the quantities every tool it compares looks for.
+
+In the database of a job, only the **scientific articles about batteries** are drawn (`subject.py`): an article, a
+preprint, a review or a conference paper whose title, or whose abstract twice at least, names a battery, its electrodes or
+a conductor of its ions. A search also brings papers of other fields, which leave nothing to check. The rule never looks at
+the values extracted, so the recall stays honest; the scores are those of battery articles, and the article must say so.
+`--any-subject` draws from every paper. Your own PDFs (part 1) are not sorted.
 
 Only papers with a recorded legal copy, and your own PDFs (part 1), are drawn, so the scores never rest on a copy
 of unknown origin (`legal.py`). `--all-papers` draws from every paper.
@@ -157,21 +168,21 @@ them as "failed", and running `mme-eval reference` again tries them again.
 
 The toolkit most used to build materials databases from papers (Mavračić et al., *J. Chem. Inf. Model.* 61,
 4280 (2021)), given models for activation energies and conductivities the way the battery database of Huang &
-Cole (*Sci. Data* 7, 260 (2020)) taught it its properties — `Evaluation/baselines/chemdataextractor_baseline.py`
+Cole (*Sci. Data* 7, 260 (2020)) taught it its properties — `mme/evaluation/baselines/chemdataextractor_baseline.py`
 (in the source code; it imports nothing of MoukhlijMatExtract). It needs older packages, so it runs in its own
 environment:
 
 ```bash
 python3.11 -m venv cde-venv
 cde-venv/bin/pip install chemdataextractor2==2.4.1     # large: its neural models are downloaded at first use
-cde-venv/bin/python Evaluation/baselines/chemdataextractor_baseline.py <folder of the annotated PDFs> -o cde.csv
+cde-venv/bin/python mme/evaluation/baselines/chemdataextractor_baseline.py <folder of the annotated PDFs> -o cde.csv
 mme-eval score --predictions cde.csv
 ```
 
 On the papers of the curated benchmark (§ 6), the same file scores it beside MoukhlijMatExtract:
 
 ```bash
-cde-venv/bin/python Evaluation/baselines/chemdataextractor_baseline.py Evaluation/reference/papers -o cde_reference.csv
+cde-venv/bin/python mme/evaluation/baselines/chemdataextractor_baseline.py Evaluation/reference/papers -o cde_reference.csv
 mme-eval reference --no-fetch --predictions cde_reference.csv
 ```
 

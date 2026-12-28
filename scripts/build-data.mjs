@@ -49,7 +49,7 @@ const read = (file, needed) => {
   return table.rows;
 };
 
-// The identity of a value, as core/LocalExtraction/verification.py computes it (value_id, row_id).
+// The identity of a value, as mme/extraction/verification.py computes it (value_id, row_id).
 const space = /[\s\x1c-\x1f\x85]+/g;
 const strip = (s) => s.replace(space, " ").trim();
 function g(x, digits) { // Python's f"{x:.6g}"
@@ -92,6 +92,9 @@ function elementsOf(formula, composition) {
 const papers = new Map(read(join(database, "papers.csv"), ["paper_id", "title", "authors", "journal", "doi", "publication_year"]).map((p) => [p.paper_id, p]));
 // MME writes what it lacks in words ("not printed in the PDF's metadata"): an empty field here.
 const known = (text = "") => (/^not /i.test(text.trim()) ? "" : text.trim());
+// "NONE" is MME's word for "the paper does not say". The default it then takes is in a column of its own (assumed_temperature);
+// the table shows it, and `assumed` says that it is one.
+const stated = (text = "") => (text.trim() === "NONE" ? "" : text.trim());
 const out = [];
 const tally = { checked: 0, corrected: 0, wrong: 0, stray: 0 };
 for (const spec of tables) {
@@ -119,8 +122,9 @@ for (const spec of tables) {
     if (options.example) // extracted offline, so without authors and journal: the credit both licences ask for
       Object.assign(paper, Object.values(examplePapers).find((p) => p.doi === paper.doi) ?? stop(`${row.paper_id} is not an example paper`));
     out.push({
-      property: spec.table, material_formula: row.material_formula, value: row[spec.column], unit: spec.unit, temperature: row.temperature,
-      transport_component: row.transport_component, mobile_ion: spec.table === "electronic_conductivity" ? "" : row.mobile_ion,
+      property: spec.table, material_formula: row.material_formula, value: row[spec.column], unit: spec.unit,
+      temperature: stated(row.temperature) || stated(row.assumed_temperature),
+      transport_component: row.transport_component, mobile_ion: spec.table === "electronic_conductivity" ? "" : stated(row.mobile_ion),
       data_origin: row.data_origin, attribution: row.attribution, energy_kind: row.energy_kind ?? "", structure: row.structure,
       elements: elementsOf(row.material_formula, row.composition).join(" "), page: row.page, source: row.source,
       assumed: assumed.join(" "), confidence: row.confidence, needs_check: row.needs_check,

@@ -47,7 +47,9 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
         <div className="max-w-3xl">
           <Callout tone="warn" title="These are results of the November 2026 development version">
             They come from small samples, and they are not a benchmark of the version you install today. A new benchmark is
-            planned: <Link href="/docs/evaluation-protocol" className={link}>its protocol</Link> is already written. Until its
+            planned: <Link href="/docs/evaluation-protocol" className={link}>its protocol</Link> is already written. The rules that read
+            values and the ranking have changed since (<Link href="/changelog" className={link}>changelog</Link>, December 2026), and
+            nobody has measured the effect yet. Until the new
             results are here, read the figures below as an indication.
           </Callout>
         </div>
@@ -219,10 +221,10 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
             </Callout>
             <div>
               <p className="text-[0.95rem] leading-relaxed text-ink-2">
-                For activation energies, the ranking leaves out what you marked wrong and uses what you corrected. To rank only
-                the values you checked:
+                The ranking and the datasets for machine learning leave out what you marked wrong and use what you corrected, for
+                every property. To rank only the values you checked, however few each material has:
               </p>
-              <CodeBlock className="mt-4" code="mme-rank --verified-only --open" />
+              <CodeBlock className="mt-4" code="mme-rank --verified-only --all-values --open" />
             </div>
           </div>
         </div>
@@ -259,7 +261,7 @@ export default async function ValidationPage({ params }: { params: Promise<{ lan
         <div className="max-w-3xl">
           <CodeBlock
             title="mme-eval"
-            code={`mme-eval sheet       # draws papers at random and makes a workbook to fill in
+            code={`mme-eval sheet       # draws battery articles at random and makes a workbook to fill in
 mme-eval score       # the scores, with 95 % intervals`}
           />
           <p className="mt-6 text-[0.95rem] leading-relaxed text-ink-2">

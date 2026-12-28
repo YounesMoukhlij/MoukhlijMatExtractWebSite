@@ -9,6 +9,154 @@ All notable changes to MoukhlijMatExtract are recorded here. The format follows
 The first public release. The sections below it, by date, are the development versions that led to it; they were never
 published.
 
+### One package, `mme` (December 2026)
+- The code is one Python package, in the folder `mme/`: `mme.extraction` (it was LocalExtraction), `mme.web`
+  (WebScraping), `mme.classification` (Classification), `mme.ranking` (SelectingTopMaterial), `mme.evaluation`
+  (Evaluation), `mme.datasets` (MLDataset), `mme.app` (mme_gui) and `mme.home` (mme_home). Names such as “Evaluation”
+  were too general for a package other programs import.
+- The commands (`mme`, `mme-local`, `mme-web` …), the `make` targets and the folders of `~/MoukhlijMatExtract` keep their
+  names: nothing of a user's data moves.
+- After this update: run `pip install -e .` once in the project folder (`make` does it by itself), and `make app` for the
+  Mac app. A script of yours that imported `LocalExtraction` imports `mme.extraction`.
+
+### The result of each step, in a window (December 2026)
+- When a step ends — Fetch DOIs, search, download, extraction, re-screen, “Test again”, classification, the Materials
+  Project check, ranking, ML datasets, the evaluation, the AI opinion — a window opens with its result: the numbers, the
+  main findings, the buttons for what comes next. Finished, stopped or failed, it says so.
+- Steps that follow one another share the window, a tab each: a download followed by its extraction shows both. The next
+  step does not wait for it to be closed.
+- The list of the papers not downloaded opens from the result of the download (“Papers not downloaded…”), no longer by
+  itself.
+- An extraction that failed is said to have failed; it was said to have found nothing new.
+- “⏱ Progress details” gives the result in short once the step ends — the numbers, the first findings, or why it failed.
+  It said only “Done”, and how long it took.
+- The result of a search says how many new articles it found, how many were accepted and refused, and why: off the topic,
+  no free copy known, retracted, already in the list. A stopped search says the same; its count could be lost (0 found).
+- The result of a download says why articles were not downloaded and, once stopped, how many were not tried yet. Any other
+  step stopped or failed says how far it went.
+- An extraction stopped before its first article no longer says that every PDF is in the database.
+
+### macOS, Windows and Ubuntu (December 2026)
+- “Good to know”, the window shown at the start, asks for the API keys first, on every system: each website, ✓ once its
+  key is there, and the button to enter them.
+- “Good to know”, in the main window: what to be careful of on Windows, Ubuntu or macOS before a long step, and what is
+  missing on this computer (Tesseract, free space …). Shown at the start until told not to, and by its button.
+- Windows: the text is asked to be sharp on screens scaled above 100 %.
+- `mme-gui --install-app` adds the program, with its icon, to the Start menu and the Desktop of Windows and to the
+  applications of Ubuntu, as it did on macOS.
+- Windows: a result file open in Excel is waited for, and a database is saved whole or not at all; the computer stays
+  awake for the whole run; no black console window flashes; the Downloads folder is found where Windows puts it.
+- Ubuntu: the windows are as wide as the text needs, no button is cut; the information sign is drawn; the Downloads folder
+  is found in any language.
+- Windows and Ubuntu: the titles of the columns are no longer cut, and a file with no program to open it says so
+  instead of an error.
+- Every system: `mme-web gui` opens the window again (it stopped with an error).
+- The tests of the windows run on Ubuntu too; they were skipped there.
+
+### Wiley's limit, and machine learning in every job (December 2026)
+- Wiley allows 60 requests in 10 minutes. The program keeps to it across all its windows and commands, no longer in
+  each on its own: one request every 10.5 seconds. A Wiley paper whose turn has not come is looked for at the other
+  sources first, so the rest of the list is not held up.
+- When Wiley answers “too many requests”, it is asked again after 10 minutes; it was left out for the rest of the run.
+- The 19 job files with no keyword on machine learning have eight each (prediction, interatomic potentials, screening).
+
+### Evaluation: battery articles only (December 2026)
+- “Make the Excel file” draws only from the scientific articles about batteries of a job's database: articles, preprints,
+  reviews and conference papers, by their title and abstract, never by the values extracted. `mme-eval sheet
+  --any-subject` draws from every paper. The About sheet says how many papers were not drawn.
+
+### Evaluation: every paper can be drawn (December 2026)
+- “Make the Excel file” (Evaluate…, `mme-eval sheet`) draws from every paper with a recorded legal copy, no longer only
+  from those whose PDF is still on the computer: a deleted PDF is downloaded again, from the legal sources of the job,
+  into `<workbook>_pdfs/`. The Papers sheet says whether it is the same file (`pdf_is`).
+- A paper that cannot be downloaded again is replaced by the next one at random and listed in the Not found sheet.
+- The window shows how far the downloads are, and a Stop button ends them; what was downloaded is kept.
+  `mme-eval sheet --no-download` draws as before.
+- `mme-web pdfs` looks for eight papers at the same time.
+
+### Reading of tables (December 2026)
+- A salt of a polymer electrolyte whose last digit a table cut off (“LiClO 4” read as LiClO) is no longer taken for a
+  solid electrolyte.
+- The pre-factor of an Arrhenius law (“σ 0 (S/cm)”, “pre-exponential factor”) is no longer read as an ionic
+  conductivity: it has the unit of one, but it is the limit at infinite temperature.
+- A table whose header is printed on several lines (“Bulk” above “σ RT” above “(S cm−1)”) is read. The table itself is
+  stored as it is printed. A table already read is read as before.
+
+### Papers behind a result (December 2026)
+- `mme-web pdfs <values.csv of a ranking> --top 20` puts the PDFs of the best materials in one folder: copied, or downloaded
+  again from the legal sources when they were deleted, with a report of what was not found.
+
+### Speed and documents (December 2026)
+- The answers of the local model are added to their file one by one; the whole file was written again for each.
+- The pages of a PDF that cannot hold a table (nothing drawn on them, no “Table” in their text) are no longer read for
+  one, and a page leaves the memory once read. The tables found are the same.
+- The guides no longer give an old number of search sources.
+
+### Evaluation (December 2026)
+- `mme-eval reference --against <database>` also says how many entries of OBELiX and Liverpool were found in their very
+  papers, when the database has them.
+- The random draw and the 95 % intervals use the seed of the written protocol, 20261114, when none is given (it was 7). A
+  workbook made before keeps its own seed. The intervals of a score made again can move a little; the scores do not.
+
+### Safety of the keys and of the files (December 2026)
+- No API key is written in a log, a report or an error message: the text of a failed request held its whole address.
+- The tables, the checks made by hand and the annotation workbook are on the disk before they take the place of the old
+  ones: a power cut leaves the old file or the new one, never an empty one.
+
+### Values read and ranked (December 2026)
+These change what an extraction reads and what a ranking gives.
+- When OpenAlex does not know a paper, or cannot be reached, its DOI is the one its file is named after, or one printed on
+  the first page: it could be that of a paper it cites. Reading a database again corrects those it has.
+- An ionic conductivity the paper states at 100 °C or more is flagged above 10 S/cm, no longer above 0.1 S/cm: 0.2 S/cm at
+  300 °C is a normal value of Na3Zr2Si2PO12. `docs/LIMITATIONS.md` says what each limit rests on.
+- `python -m mme.extraction.reread <database>` reads the stored sentences again with today's rules, without the PDFs, into
+  a copy with a report and the list of changes; `--accept` puts the copy in the database's place, with its `data_dictionary.csv`.
+- “4,2 × 10−4 S/cm” and “0,34 eV”, with a decimal comma, are read.
+- An article counts once: a second file of an article the database has (the same DOI and title: the German and the
+  international edition of Angewandte Chemie) is recorded in `papers.csv` with `same_paper_as`, and gives no values.
+- A power of ten whose number was not read is no value: “7.25 ∙10−4 S/cm” and “(4.25 ± 0.15) × 10−5 S/cm” are read whole
+  (they were 10−4 and 10−5), and the “× 10−4” of a column title is left out.
+- The error in brackets after a number is passed over: “3.1(2) × 10−4 S/cm” is 3.1 × 10−4 (it was read as 10−4), and
+  “0.34(5) eV” is read. “10−9.7 cm2/s” is a power of ten (it was read as 7 and 10 cm2/s). nS/cm, named ionic or electronic
+  resistivities in Ω cm, and diffusion coefficients in mm2/s, µm2/s, nm2/ns or Å2/ps are read too.
+- “10−12 mS/cm” is the power of ten it is, no longer the range 10 to 12. “10–14 mS/cm”, with a dash, stays a range, and
+  `needs_check` names the values where the two cannot be told apart.
+- A “±” or a “×” that the PDF lost is put back: “0.34  0.05 eV” is 0.34 ± 0.05 eV (the error was read as the value) and
+  “2.210-5 S/cm” is 2.2 × 10−5 S/cm.
+- A value whose mobile ion neither the paper nor the formula names is of no ion (`mobile_ion` NONE), where it was taken
+  for Li+. The values an earlier version called Li+ for that reason are left out of the Li+ rankings and datasets too.
+- No extraction starts without the spaCy model `en_core_web_sm`, and no other model is used: the same PDF gives the same
+  values on every computer.
+- The lines of a table are found about 19 times faster, with the same result.
+- **The ranking is strict by default:** only materials that hold the mobile ion, with 3 values or more from 2 papers or
+  more, of one kind of energy (`arrhenius`) or, for a conductivity, at a temperature the paper states. `--all-values`, or
+  *Strict* unticked in the window, ranks every value in range as before.
+- The value that stands for a material is the plain median of its values: the extraction's confidence, which does not
+  tell right values from wrong ones, weighs nothing any more.
+- A material that rests on one value has no rank interval (“one value”), where it had a narrow, certain-looking one.
+- The checks by hand of the conductivities and of the diffusion coefficients count in the ranking and in the ML datasets,
+  where “checked by hand only” let every one of them through.
+- The Arrhenius cross-check is about 5 times faster, with the same result.
+- **A physics check:** the conductivity, the diffusion coefficient and the activation energy a paper gives of one
+  material are set against each other, by the Nernst–Einstein relation and by the prefactor they imply. A value that none
+  agrees with is flagged (Verify tab, `physics_check` in `values.csv`, `python -m mme.extraction.physics`).
+- The Arrhenius cross-check says which line it used, ln(σT) or ln(σ), with its R² and whether the slope changes along it.
+  Conductivities that lie on no line no longer judge a value.
+- **A diffusion coefficient says which one it is:** the new column `diffusion_kind` tells tracer, self, jump and chemical
+  diffusion apart, and a prefactor D0 is flagged. Older databases get the column from their own sentences.
+- The salts of liquid, gel and polymer electrolytes (LiPF6, LiTFSI, NaClO4, Zn(CF3SO3)2, …) are flagged and left out of
+  the rankings: the conductivity given with one is that of its solution. “Ta:LLZO” is read as a doped sample.
+- More energies that are not of an ion's migration are told apart and kept out of the rankings: the steps of a catalysed
+  reaction (water splitting, CO2 or N2 reduction), adatoms of a growing film, polarons, traps and dopant ionization, the
+  SEI and the charge-transfer resistance.
+- A doped sample whose composition the paper does not write (“Ga-doped Li7La3Zr2O12”) is a material of its own in the
+  classification, the ML datasets and the duplicate check, as it was in the ranking. It took the class and the key of
+  its parent, and so gave its values to it; it keeps the class.
+- **`temperature` and `pressure` hold only what the paper states.** The default taken when it states none is in two new
+  columns, `assumed_temperature` and `assumed_pressure`. A database of an earlier version is brought up to date from its
+  `basis` column, without reading a PDF. The windows and the exports write “(assumed)” after a default, and the ML
+  datasets have `temperature_basis`.
+
 ### Evaluation and documents (December 2026)
 - `mme-eval score` also gives precision, recall and F1 field by field; `mme-eval agree`, Cohen's kappa field by field.
 - The documents say what the program does: bootstrap intervals only, no calibration scores, the current commands,
@@ -40,6 +188,9 @@ published.
   uses them once they are added to its `search.sources`.
 - **A job file that searches every source gets the ones added later**, as it already did for the download sources; one
   that left some out keeps its choice, and a new source you untick stays off (`search.sources_known`).
+- **“Test again…”** (the Candidates tab) and `mme-web run --retry` put back in line the papers that failed, were closed or
+  were rejected, with new tries. The second copy of a paper that could not be had (its preprint, say) is tried in its
+  place, after it, and never both.
 - **Eight university repositories are searched**, for their theses and the articles their researchers deposited:
   Maryland and Virginia Tech (United States), Cambridge (United Kingdom), Toronto and Calgary (Canada), Aalto (Finland),
   NTU (Singapore) and UNSW (Australia). Their files are downloaded from the repository itself. Free, no key.

@@ -91,9 +91,13 @@ indication until an annotation replaces them.
   the quantities the rules are built for (activation energies and ionic conductivities are ranked); other
   properties (`properties.csv`) are extracted on a best-effort basis. The evaluation workbook lists them too, but
   no precision has been measured for them.
-- **Units.** Energies in eV, meV, kJ/mol, kcal/mol; conductivities in S/cm, mS/cm, µS/cm, S/m, mS/m, µS/m and
-  inverse ohms (Ω⁻¹ cm⁻¹, mho/cm); diffusion coefficients in cm²/s and m²/s. A value in another unit, or
-  with its unit only in a figure axis, is not read.
+- **Units.** Energies in eV, meV, kJ/mol, kcal/mol; conductivities in S/cm, mS/cm, µS/cm, nS/cm, the same
+  per metre, and inverse ohms (Ω⁻¹ cm⁻¹, mho/cm); a resistivity in Ω cm or kΩ cm when it is called ionic, electronic, bulk,
+  total, grain-boundary or of the electrolyte (its inverse is kept); diffusion coefficients in cm²/s and m²/s, and
+  in mm²/s, µm²/s, nm²/s, nm²/ns or Å²/ps (…) when the sentence names them so and speaks of no heat, viscosity or water.
+  The error in brackets of "0.34(5) eV" is passed over, and "10−3.4 S/cm" is read as a power.
+  Not read: a logarithm ("log σ = −3.4"), a product σT (S K cm⁻¹), an activation energy in kelvins or joules, S/dm, and
+  a value with its unit only in a figure axis.
 - **Composition series.** "Li6+xP1-xGexS5I", and mixtures such as "xLi2S–(100−x)P2S5" or
   "(100−x)(0.75Li2S·0.25P2S5)·xLiBH4", are resolved to one compound when the sentence (or the one before
   it) fixes x, when the paper's own label of the series comes with x, when a sentence pairs several values
@@ -137,14 +141,29 @@ neither is any paper the log of an earlier downloader records as coming from a s
 
 The `confidence` column is a heuristic score, not a calibrated probability. On 60 values read by hand
 (2026-11-09) it separated right from wrong values only weakly (mean 0.66 for right values, 0.56 for wrong
-ones). The `plausibility` column flags values outside the range known for ion conductors, or carried by
+ones). The `plausibility` column flags values outside the range usual for ion conductors, or carried by
 electrons rather than an ion. The `needs_check` column says "yes", with the reasons, for a value worth a
 look: out of range, unusual formula, doped sample, material from another sentence, table text, low
 confidence. On those 60 values it flagged 4 of 12 wrong ones and 11 of 39 right ones; on the web database,
 about a third of the values. It points at the values most worth checking, not a verdict: no value is
 removed for a flag, and an unflagged value can be wrong.
 
+**The limits are conventions of this program**, chosen to catch misreadings; no paper sets them. What they rest on:
+
+| Limit | Why there | What it can flag wrongly |
+|---|---|---|
+| Activation energy 0.05–1.5 eV | Twice the thermal energy at room temperature (0.026 eV), and a barrier that leaves no measurable conduction there | An insulator studied hot (above 1.5 eV) |
+| Ionic conductivity up to 0.1 S/cm | Three times the 0.032 S/cm of Na2.88Sb0.88W0.12S4, called the highest at room temperature in 2019 ([Hayashi et al.](https://doi.org/10.1038/s41467-019-13178-2)) | The best Ag+ and Cu+ conductors |
+| … up to 10 S/cm when 100 °C or more is stated | Nernst-Einstein gives 6.5 S/cm at 300 °C for 2 × 10²² ions per cm³ moving as fast as in a liquid (10⁻⁴ cm²/s) | — |
+| Ionic conductivity from 1e-12 S/cm, electronic 1e-14–1e4 S/cm, diffusion 1e-16–1e-3 cm²/s | Wide on purpose: about what a laboratory measures, up to a good electronic conductor and beyond a liquid | Values computed or extrapolated to low temperature |
+
+The classes of the ranking (`criteria*.toml`: below 0.25 eV, above 1 mS/cm, …) are conventions too. A study that uses
+them says so, or sets its own in a copy of the file (`--criteria`).
+
 ## 6 · Platforms
 
-Tested on macOS (Python 3.13) by hand, and by the continuous-integration tests on Linux (Python 3.11–3.13),
-Windows and macOS (Python 3.13). The windows need Tk; on Linux, `python3-tk`.
+Used daily on macOS (Python 3.13). On Ubuntu (Python 3.11–3.13), Windows and macOS (Python 3.13), the whole test suite,
+windows included, runs at each change (continuous integration). The windows need Tk; on Linux, `python3-tk`.
+
+Not tried by hand: other Linux distributions, and Windows screens scaled above 100 %. There the text is drawn by Windows at the size of the screen
+(Windows 10 version 1809 and later); on an earlier Windows it may be a little blurred.

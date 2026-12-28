@@ -50,7 +50,8 @@ brew install python-tk@3.13     # only if your Python comes from Homebrew`,
     terminal: <>Open <b className="text-ink">Terminal</b>: press Ctrl + Alt + T.</>,
     python: <>Install Python 3.11, 3.12 or 3.13, if <Kbd>python3 --version</Kbd> shows an older one.</>,
     code: `sudo apt install tesseract-ocr  # reads scanned pages
-sudo apt install python3-tk     # draws the windows`,
+sudo apt install python3-tk     # draws the windows
+sudo apt install python3-venv   # makes the .venv folder of step 02`,
     after: null,
   },
   {
@@ -76,7 +77,7 @@ const install = (s: (typeof systems)[number]) =>
   ]);
 
 const inSource = `mme-local extract -i "$PWD/resources/examples/papers" -o "$PWD/resources/examples/output/database" --offline
-mme-rank --source "$PWD/resources/examples/output/database" --out "$PWD/resources/examples/output/ranking"
+mme-rank --source "$PWD/resources/examples/output/database" --out "$PWD/resources/examples/output/ranking" --all-values
 mme-classify --source "$PWD/resources/examples/output/database" --out "$PWD/resources/examples/output/classes"`;
 
 const row = records.find((r) => r.material === "Li6.25La3Zr2Fe0.25O12" && r.property === "Ea")!;
@@ -97,7 +98,7 @@ const parts = [
   {
     n: "1",
     title: "Extract your own PDFs",
-    gui: "Copy your PDFs into ~/MoukhlijMatExtract/LocalExtraction/papers/, open 1 · Local extraction and press Start extraction. When it ends, the Verify tab opens: each value beside the page it was read from.",
+    gui: "Copy your PDFs into ~/MoukhlijMatExtract/LocalExtraction/papers/, open 1 · Local extraction and press Start extraction. When it ends, a window gives the result; the Verify tab shows each value beside the page it was read from.",
     code: `mme-local                                   # the new PDFs of LocalExtraction/papers/
 mme-local extract -i ~/Desktop/articles     # another folder
 mme-local --domain cathode -i /path/to/pdfs -o LocalExtraction/output_cathode`,
@@ -105,7 +106,7 @@ mme-local --domain cathode -i /path/to/pdfs -o LocalExtraction/output_cathode`,
   {
     n: "2",
     title: "Find and extract papers from the web",
-    gui: "Open 2 · Web scraping and give your contact e-mail. Press 2 · Search, review the Candidates, then 3 · Download and 4 · Extract; the Options can make each step follow the one before. 1 · Fetch DOIs, optional, first collects more papers for the same keywords. Search settings… edits the job file in a form; API keys… adds optional keys.",
+    gui: "Open 2 · Web scraping and give your contact e-mail. Press 2 · Search, review the Candidates, then 3 · Download and 4 · Extract; the Options can make each step follow the one before. 1 · Fetch DOIs, optional, first collects more papers for the same keywords. When a step ends, a window says how many papers were found, accepted, refused or not downloaded, and why. Search settings… edits the job file in a form. API keys… adds your keys: they are optional, nearly all free, and open many more papers.",
     code: `mme-web run --check               # test the network, the API keys and the folders
 mme-web                           # search, download and extract, as the job file says
 mme-web run --limit 50            # at most 50 papers in this run
@@ -120,9 +121,10 @@ mme-web run --job configs/cathode/cathode.yaml --output WebScraping/web_output_c
   {
     n: "4",
     title: "Rank the materials",
-    gui: "Open 4 · Ranking and press Rank. Each mobile ion and transport component is ranked apart; the HTML report opens in the browser.",
+    gui: "Open 4 · Ranking and press Rank. Each mobile ion and transport component is ranked apart, with an HTML report. The ranking is strict by default: only materials with 3 values or more, from 2 papers or more. Untick Strict to rank every value in range.",
     code: `mme-rank --open                   # rank by activation energy, and open the report
-mme-rank --kind arrhenius --origin experimental --top 20
+mme-rank --all-values             # every value in range, for a small database
+mme-rank --origin experimental --top 20
 mme-rank --rank-by ionic-conductivity                     # by conductivity at room temperature
 mme-rank --source ~/MoukhlijMatExtract/Classification/by_property/crystal_structure/garnet/all_values`,
   },
@@ -269,7 +271,8 @@ export default async function GetStartedPage({ params }: { params: Promise<{ lan
             </details>
             <p className={`mt-4 ${text}`}>
               <Kbd>--offline</Kbd> means that MME does not look up the papers’ titles and authors online. <Kbd>$PWD</Kbd> stands
-              for the folder you are in; keep it, because MME needs the full path.
+              for the folder you are in; keep it, because MME needs the full path. <Kbd>--all-values</Kbd> ranks every value: by
+              default MME ranks only the materials with 3 values or more from 2 papers or more, and two papers give none.
             </p>
           </section>
 
@@ -324,12 +327,32 @@ export default async function GetStartedPage({ params }: { params: Promise<{ lan
             <H2 id="open" n="07">Next: the windows and your own PDFs</H2>
             <p className={`mt-4 ${text}`}>You can now leave the commands. This one opens the main window:</p>
             <CodeBlock className="mt-4" code="mme-gui" />
+            <p className={`mt-4 ${text}`}>
+              To open it later without a terminal, run <Kbd>mme-gui --install-app</Kbd> once. It adds MME, with its icon, to the
+              Applications folder (macOS), the Start menu and the Desktop (Windows) or the applications (Ubuntu).
+            </p>
             <ol className={`mt-5 list-decimal space-y-2 ps-5 marker:text-muted ${text}`}>
               <li>On its first start, MME offers to create its folder, <Kbd>~/MoukhlijMatExtract</Kbd>, in your home folder. Accept.</li>
               <li>Copy your PDFs into <Kbd>LocalExtraction/papers/</Kbd>, inside that folder. MME never changes or deletes them.</li>
               <li>In the main window, open <em>1 · Local extraction</em> and press <em>Start extraction</em>.</li>
               <li>Open the <em>Verify</em> tab to <Link href="/validation#verify" className={link}>check the values against the papers</Link>.</li>
             </ol>
+            <div className="mt-6">
+              <Callout tone="note" title="Before a step of several hours">
+                <ul className="list-disc space-y-1.5 ps-5">
+                  <li>Leave the laptop open and plugged in. MME keeps it awake, but a closed lid or an empty battery can stop the step.</li>
+                  <li>
+                    Close the result files in Excel or LibreOffice. On Windows, MME cannot replace an open file: it waits 10 minutes,
+                    then gives up that save.
+                  </li>
+                  <li>On Windows, pause Windows Update: it can restart the computer. A step started again goes on from what was saved.</li>
+                  <li>Open MME once: two copies on the same job can spoil its results.</li>
+                </ul>
+                <p className="mt-3">
+                  The button <em>Good to know</em> of the main window says this too, and warns when something is missing on your computer.
+                </p>
+              </Callout>
+            </div>
             <p className={`mt-6 ${text}`}>Everything is kept in that one folder:</p>
             <pre tabIndex={0} className="mt-4 overflow-x-auto rounded-[20px] bg-surface p-4 font-mono text-[0.78rem] leading-[1.7] text-ink-2 shadow-[var(--shadow)]">{`~/MoukhlijMatExtract/
 ├── configs/                     job files of the web search: electrolyte/, cathode/, anode/ (yours to edit)
@@ -353,6 +376,7 @@ export default async function GetStartedPage({ params }: { params: Promise<{ lan
                   [<Kbd key="1">command not found: mme-…</Kbd>, <>enter the <Kbd>.venv</Kbd> folder again: the second command of step 02, from the same folder</>],
                   ...(site.pypiPublished ? [] : [[<Kbd key="0">No matching distribution found for moukhlijmatextract</Kbd>, "the package is not on PyPI yet: install it as in step 02"]]),
                   [<Kbd key="2">Can&apos;t find model &apos;en_core_web_sm&apos;</Kbd>, <Kbd key="2b">python -m spacy download en_core_web_sm</Kbd>],
+                  ["The ranking is empty: “none of the values read passes the filters”", <>the ranking is strict by default: add <Kbd>--all-values</Kbd>, or untick <em>Strict</em> in the window</>],
                   ["PowerShell refuses to run “activate”", <>Windows blocks scripts by default: see the note in <a className={link} href="https://docs.python.org/3/library/venv.html#how-venvs-work">Python’s own documentation</a></>],
                   ["Scanned PDFs give no values", "install Tesseract (step 01)"],
                   ["No window opens, or “No module named _tkinter”", "install Tk (step 01), then make the .venv folder again; the commands work without Tk"],
@@ -392,9 +416,9 @@ export default async function GetStartedPage({ params }: { params: Promise<{ lan
             <H2 id="reproduce" n="10">To repeat a published result</H2>
             <div className={`mt-4 space-y-3 ${text}`}>
               <p>
-                Use the same version of MME and the same language model. MME uses scispaCy’s <Kbd>en_core_sci_sm</Kbd> when it is
-                installed, else <Kbd>en_core_web_sm</Kbd>, else a plain sentence splitter, which ties fewer values to their
-                material and says so. Each paper records the model it was read with.
+                Use the same version of MME. It reads every paper with one language model, <Kbd>en_core_web_sm</Kbd>, and does not
+                start an extraction without it, so the same PDFs give the same values on every computer. Each paper records the
+                version of MME and of the model it was read with.
               </p>
               {site.pypiPublished && <p>To install one exact version: <Kbd>pip install moukhlijmatextract=={site.version}</Kbd>.</p>}
               <p>

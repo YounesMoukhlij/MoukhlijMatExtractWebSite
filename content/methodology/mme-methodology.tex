@@ -32,7 +32,7 @@
 
 % --- What to change when the document is updated ---------------------------------------------------------------------
 \newcommand{\mmeversion}{1.0.0}
-\newcommand{\mmetests}{1,503}
+\newcommand{\mmetests}{1,698}
 \newcommand{\docdate}{December 2026}
 
 \hypersetup{
@@ -185,7 +185,7 @@ of an eV lower at usual temperatures. MME keeps the convention of the paper, and
     option (Section~\ref{sec:opinion}). The same files, version and language model give the same values.
   \item[Every value keeps its source.] The page, section, sentence, table cell or caption is stored beside the number.
   \item[What is assumed is said.] When a paper does not state a condition, the likeliest answer is stored and marked
-    \code{assumed}, with the reason.
+    as assumed, with the reason.
   \item[Doubt is flagged, never hidden.] A doubtful value is marked and kept. It is not deleted.
   \item[Like is compared with like.] Mobile ions, transport components and kinds of energy are never mixed.
   \item[Legal copies only.] Papers come from the user's own files or from lawful open copies.
@@ -311,8 +311,9 @@ The rules on access are strict:
 \subsection{Text}
 The text of a PDF is read in reading order, page by page, and divided into sections. A page that yields fewer than 50
 characters is treated as a scan: it is rendered at 400\,dpi, denoised, sharpened and read by optical character
-recognition (Tesseract). Sentences are split and parsed with spaCy. The language model used is recorded for each paper,
-because another model can split sentences differently.
+recognition (Tesseract). Sentences are split and parsed with spaCy and its model \code{en\_core\_web\_sm}. No extraction
+starts without this model and no other is used, because another one can split sentences differently. Its version is recorded
+for each paper.
 
 \subsection{The publisher's XML}
 For open-access papers, the full text in XML (JATS format) is retrieved from Europe PMC when it exists, and read
@@ -321,7 +322,7 @@ are citations, and where the rows and columns of a table lie. The PDF still prov
 
 \subsection{Tables and captions}
 Two kinds of tables are read: those drawn with ruling lines, and those without, found under their caption by the
-alignment of their columns. Headers on two lines are joined, and units in brackets or after a slash are recognised. A
+alignment of their columns. Headers on several lines are joined, and units in brackets or after a slash are recognised. A
 row takes its material from a column of formulas or, in a table of a composition series, from its value of $x$.
 Captions of figures are read as text. The points of a plot are not read automatically (see
 Section~\ref{sec:digitize}).
@@ -336,12 +337,16 @@ Values are converted to one unit per quantity, and the original form is kept.
 Quantity & Units read & Stored in \\
 \midrule
 Activation energy & eV, meV, $\mathrm{kJ\,mol^{-1}}$, $\mathrm{kcal\,mol^{-1}}$ & eV per ion \\
-Conductivities & S, mS, \textmu S per cm or per m; $\Omega^{-1}\,\mathrm{cm^{-1}}$; $\mathrm{mho\,cm^{-1}}$ &
+Conductivities & S, mS, \textmu S, nS per cm or per m; $\Omega^{-1}\,\mathrm{cm^{-1}}$; $\mathrm{mho\,cm^{-1}}$; a named
+  resistivity in $\Omega\,\mathrm{cm}$, inverted &
   $\mathrm{S\,cm^{-1}}$ \\
-Diffusion coefficient & $\mathrm{cm^2\,s^{-1}}$, $\mathrm{m^2\,s^{-1}}$ & $\mathrm{cm^2\,s^{-1}}$ \\
+Diffusion coefficient & $\mathrm{cm^2}$, $\mathrm{m^2}$, $\mathrm{mm^2}$, \textmu$\mathrm{m^2}$ or $\mathrm{nm^2}$ per s; $\mathrm{nm^2\,ns^{-1}}$; \AA$^2\,\mathrm{ps^{-1}}$ & $\mathrm{cm^2\,s^{-1}}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+The error in brackets after a number, as in ``0.34(5)\,eV'', is passed over. The prefactor of an Arrhenius law has the unit
+of a conductivity but is not read as one.
 
 % =====================================================================================================================
 \section{Tying a value to its material}
@@ -358,8 +363,8 @@ Formulas and common names (LLZO, LATP, LGPS and others) are converted to one spe
   \item[Doped samples.] ``Ta-doped LLZO'' is a material of its own, stored as \emph{Ta-doped} \ce{Li7La3Zr2O12} and
     never counted with its parent. An amount written before the dopant (``12.5\% Zr-doped'') is part of the name. When
     the paper does not give the amount, the material is marked \emph{dopant amount not stated}.
-  \item[Roles that are never the sample.] The electrode of a cell, a reagent, a filler or the salt of a polymer
-    electrolyte takes no value. A value left without a material is kept apart, in \code{unassigned\_values.csv}.
+  \item[Roles that are never the sample.] The electrode of a cell, a reagent, a filler or the salt of a liquid,
+    gel or polymer electrolyte takes no value. A value left without a material is kept apart, in \code{unassigned\_values.csv}.
 \end{description}
 
 \subsection{Choosing the material of a value}
@@ -424,8 +429,10 @@ energy of the same material, so the two must not be ranked together.
   \item \textbf{Origin:} experimental or simulation.
   \item \textbf{Attribution:} the paper's own result, or a value it cites.
   \item \textbf{Mobile ion:} \ce{Li+}, \ce{Na+}, \ce{K+}, \ce{Ag+}, \ce{Mg^{2+}}, \ce{O^{2-}}, \ce{F-} and others, or
-    electrons.
+    electrons. None is given when neither the paper nor the formula names one.
   \item \textbf{Conditions:} temperature (K) and pressure (GPa). Processing temperatures are not conditions.
+  \item \textbf{Kind of diffusion coefficient:} tracer, self, jump or chemical, or a prefactor $D_0$. A chemical
+    coefficient holds the thermodynamic factor and is never set against the others.
   \item \textbf{Structure:} crystal system, family, polymorph and space group, when known.
 \end{itemize}
 
@@ -433,7 +440,9 @@ energy of the same material, so the two must not be ranked together.
 Each field is looked for in the sentence of the value, then in the sentences before it, the caption or table it points
 to, and the methods of the paper. The column \code{basis} records the level at which it was found. If the paper is
 silent, the likeliest value is stored and marked \code{assumed}; for example, a conductivity measured on a pellet is
-taken as the total. The column \code{n\_assumed} counts such fields.
+taken as the total. The column \code{n\_assumed} counts such fields. For temperature and pressure, the columns
+\code{temperature} and \code{pressure} hold only what the paper states; the default is in \code{assumed\_temperature} and
+\code{assumed\_pressure}.
 
 These defaults are frequent. On 208 papers on solid electrolytes, 72\,\% of the temperatures, 91\,\% of the transport
 components, 99\,\% of the pressures and 23\,\% of the origins of the activation energies were assumed. A conclusion
@@ -462,9 +471,10 @@ where $n$ is the number of times the value appears, $a=1$ if the abstract or con
 an explicit link ties it to its material.
 
 \subsection{Plausibility and values to check}
-The column \code{plausibility} marks a value outside the range known for ion conductors
+The column \code{plausibility} marks a value outside the range usual for ion conductors
 (Table~\ref{tab:ranges}), carried by electrons, or of a material that does not belong to the domain, such as an
-electrode in an electrolyte database. The ranking leaves such values out unless asked.
+electrode in an electrolyte database. The ranking leaves such values out unless asked. The limits are conventions of MME,
+chosen to catch misreadings; no paper sets them.
 \begin{table}[!htb]
 \centering\small
 \caption{Ranges outside which a value is marked for checking.}
@@ -474,7 +484,7 @@ electrode in an electrolyte database. The ranking leaves such values out unless 
 Quantity & Lowest & Highest \\
 \midrule
 Activation energy & $0.05\eV$ & $1.5\eV$ \\
-Ionic conductivity & $10^{-12}\Scm$ & $10^{-1}\Scm$ \\
+Ionic conductivity & $10^{-12}\Scm$ & $10^{-1}\Scm$ ($10\Scm$ if stated at 100\,\textcelsius{} or more) \\
 Electronic conductivity & $10^{-14}\Scm$ & $10^{4}\Scm$ \\
 Diffusion coefficient & $10^{-16}\,\mathrm{cm^2\,s^{-1}}$ & $10^{-3}\,\mathrm{cm^2\,s^{-1}}$ \\
 \bottomrule
@@ -497,9 +507,25 @@ The reported value $E_\mathrm{rep}$ is \emph{consistent} when the closer fit sat
 \begin{equation}
   |E_\mathrm{fit}-E_\mathrm{rep}| \le \max\bigl(0.05\eV,\;0.20\,E_\mathrm{rep}\bigr).
 \end{equation}
-Otherwise it is marked for checking. Cited values are not tested. In November 2026, 11 values of the web database could
+Otherwise it is marked for checking, with the line used, its $R^2$ and whether the slope changes along it. Conductivities
+that lie on no line ($R^2<0.90$) test nothing. Cited values are not tested. In November 2026, 11 values of the web database could
 be tested and 6 were inconsistent. One was a NASICON value read as 2.4\,eV, where the conductivities of the paper give
 0.30\,eV.
+
+\subsection{Physics check}
+\label{sec:physics}
+The values that one paper gives of one material are set against each other. A conductivity and a diffusion coefficient at
+the same temperature give, by the Nernst--Einstein relation, the density $n$ of the mobile ions of charge $q$; an activation
+energy and the conductivity near room temperature give the prefactor of Equation~\eqref{eq:arrhenius}:
+\begin{equation}
+  \frac{n}{H} = \frac{\sigma\,\kB T}{q^2 D},
+  \qquad
+  A = \sigma T\,\exp\!\left(\frac{\Ea}{\kB T}\right),
+\end{equation}
+where $H$ is the Haven ratio. The accepted ranges are $10^{19}$ to $10^{24}\,\mathrm{cm^{-3}}$ for $n/H$, and $10^{0}$ to
+$10^{10}\,\mathrm{S\,K\,cm^{-1}}$ for $A$; an attempt frequency of $10^{13}\,\mathrm{Hz}$ gives about $10^{4.4}$. These limits
+are conventions of MME. Chemical diffusion coefficients are not used. A value that no other of its paper agrees with is
+flagged. The flag does not say which of the two numbers is wrong, and nothing is removed.
 
 \subsection{Comparison between papers}
 A value is also set against what other papers report for the same composition, ion, component, origin and kind of
@@ -516,8 +542,8 @@ Far does not mean wrong: a denser or purer sample may well be far. Nothing is re
 In the \emph{Verify} tab, each value is shown beside the page it was read from, with its sentence marked. The person
 accepts it, rejects it or corrects it. These verdicts are stored outside the database, so rebuilding the database never
 loses them. The tab can list first the activation energies behind the best-ranked materials, so that a person checks what
-matters most to the result, then ranks again. The ranking and the ML datasets use those of the activation energies: a rejected value takes no part, and a
-corrected one takes part as corrected.
+matters most to the result, then ranks again. The ranking and the ML datasets use these verdicts for every property: a
+rejected value takes no part, and a corrected one takes part as corrected.
 
 \subsection{An optional second opinion from a language model}
 \label{sec:opinion}
@@ -596,17 +622,19 @@ confidence. The ranking can use two quantities:
 \begin{itemize}
   \item the \textbf{activation energy}, the lowest first;
   \item the \textbf{ionic conductivity at room temperature} (20--30\,\textcelsius), the highest first, on a logarithmic
-    scale. A conductivity quoted without a temperature is taken at room temperature and marked so. It can be left out.
+    scale.
 \end{itemize}
 
+The ranking is \textbf{strict by default}. It keeps only materials that hold the mobile ion and have at least three values
+from at least two papers, of one kind of energy (\code{arrhenius}) or, for a conductivity, at a temperature the paper states.
+For cathodes and anodes the material need not hold the ion, since a host such as graphite does not. A small database may
+have no such material. The option \code{-{}-all-values} then ranks every value in range; a conductivity quoted without a
+temperature is taken at room temperature and marked so.
+
 \subsection{One value for each material}
-By default (\emph{consensus} policy), a material is represented by the median of its values, weighted by their
-confidence. With the values sorted, $v_1\le\dots\le v_n$, and weights $c_i$,
-\begin{equation}
-  \tilde{v} = v_k, \qquad k=\min\Bigl\{j:\ \sum_{i\le j} c_i > \tfrac{1}{2}\sum_{i=1}^{n} c_i\Bigr\},
-\end{equation}
-or the mean of the two neighbouring values when exactly half of the weight is reached between them. One outlier does not
-decide. The \emph{optimistic} policy takes the best value, and the \emph{conservative} policy the worst.
+By default (\emph{consensus} policy), a material is represented by the median of its values, each counting the same. The
+confidence score weighs nothing here, because it does not tell right values from wrong ones (Section~\ref{sec:confidence}).
+One outlier does not decide. The \emph{optimistic} policy takes the best value, and the \emph{conservative} policy the worst.
 
 \subsection{Classes}
 \begin{table}[!htb]
@@ -633,8 +661,8 @@ The values of every material are resampled with replacement 1,000 times \cite{ef
 materials are ranked again each time. Two figures result: the 95\,\% interval of the rank (the 2.5th to the 97.5th
 percentile), and the share of resamplings that place the material in the top ten.
 
-A material with a single value has no spread of its own, so its interval shows only how the others move. The
-\emph{evidence tier} makes this visible: A for three values or more from at least two papers, B for two values or more,
+A material with a single value has no spread of its own, so it is given no interval: the table says ``one value''. The
+\emph{evidence tier} sums up what a material rests on: A for three values or more from at least two papers, B for two values or more,
 C for a single value. The interval and the tier should be read together.
 
 % =====================================================================================================================
@@ -656,7 +684,9 @@ by row: two rows of the same material in both sets would inflate the score.
 \section{Evaluation of the accuracy}
 \label{sec:evaluation}
 \subsection{Annotation and scores}
-Papers are drawn at random, with a fixed seed, among all the papers of a database, including those that gave no value.
+Papers are drawn at random, with a fixed seed, including those that gave no value. In a database made from the web, only the
+scientific articles about batteries are drawn, by their title, abstract and kind of document, never by the values extracted;
+the scores describe these articles. A PDF deleted since the extraction is downloaded again from its legal sources.
 A person marks each extracted value as correct, partly correct or wrong, and adds the values that were missed. Let TP
 be the values marked correct, FP those marked partly correct or wrong, and FN those partly correct or missed. Then
 \begin{equation}
@@ -725,8 +755,8 @@ G, after correcting what F showed & 82 & 41\,\% (31--52\,\%) & 57\,\% (47--67\,\
 
 The number itself was read correctly in 95\,\% of 80 values of an earlier round. Most errors lie in \emph{what the
 number is a value of}: a doped sample stored as its parent, a composite stored as its ceramic, or another member of a
-series. The handling of doped samples in Section~\ref{sec:material} was changed after this measurement, and its effect
-has not been measured yet.
+series. The handling of doped samples in Section~\ref{sec:material}, the reading of numbers and tables, and the strict ranking
+of Section~\ref{sec:ranking} came after this measurement. Their effect has not been measured yet.
 
 \textbf{Recall.} The entries of two curated databases of lithium electrolytes were looked for in the values extracted
 from the same papers (Table~\ref{tab:recall}, 8 November 2026).
@@ -803,7 +833,7 @@ To reproduce a database from the same PDFs:
 \code{python -m spacy download en\_core\_web\_sm}\\
 \code{mme-local -{}-input <PDFs> -{}-output <folder> -{}-offline -{}-domain electrolyte}\\
 \code{mme-classify -{}-source <folder>}\\
-\code{mme-rank -{}-source <folder> -{}-kind arrhenius -{}-origin experimental}
+\code{mme-rank -{}-source <folder> -{}-origin experimental}
 \end{minipage}\end{quote}
 The values are the same, although the order of the rows depends on the number of PDFs read at once. Downloads cannot be
 repeated exactly, because open copies appear and disappear. The record of the search and the job file should therefore be
@@ -836,7 +866,7 @@ MME is free software under the GNU Affero General Public License, version 3 or l
 
 \begin{tabularx}{\textwidth}{@{}P{2.8cm}Y@{}}
 Source code & \url{https://github.com/YounesMoukhlij/MoukhlijMatExtract} \\
-Package & \code{moukhlijmatextract}, not yet published on PyPI (24 December 2026) \\
+Package & \code{moukhlijmatextract}, not yet published on PyPI (28 December 2026) \\
 Website & \url{https://younesmoukhlij.github.io/MoukhlijMatExtractWebSite/} \\
 Contact & Younes Moukhlij, \href{mailto:younes.moukhlij@usms.ac.ma}{younes.moukhlij@usms.ac.ma} \\
 ORCID & \url{https://orcid.org/0009-0005-7348-7942} \\

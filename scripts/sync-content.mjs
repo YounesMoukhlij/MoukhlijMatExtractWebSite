@@ -21,8 +21,8 @@ for (const name of readdirSync(join(source, "docs")).filter((n) => n.endsWith(".
   cpSync(join(source, "docs", name), join(target, "docs", name));
   console.log(`docs/${name}`);
 }
-for (const name of ["CHANGELOG.md", "CITATION.cff", "resources/examples/expected_values.csv", "core/Evaluation/README.md"]) {
-  const out = name === "core/Evaluation/README.md" ? "docs/EVALUATION.md" : name.split("/").pop();
+for (const name of ["CHANGELOG.md", "CITATION.cff", "resources/examples/expected_values.csv", "mme/evaluation/README.md"]) {
+  const out = name === "mme/evaluation/README.md" ? "docs/EVALUATION.md" : name.split("/").pop();
   cpSync(join(source, name), join(target, out));
   console.log(out);
 }
