@@ -24,7 +24,7 @@ zipFolder(zip, work, name);
 const pdf = resolve("public", "downloads", `${name}.pdf`);
 try {
   // the date of the document, not of the build: the same .tex gives the same PDF
-  const env = { ...process.env, SOURCE_DATE_EPOCH: "1798070400", FORCE_SOURCE_DATE: "1" };
+  const env = { ...process.env, SOURCE_DATE_EPOCH: "1798416000", FORCE_SOURCE_DATE: "1" };
   execFileSync("latexmk", ["-pdf", "-interaction=nonstopmode", "-halt-on-error", `${name}.tex`], { cwd: folder, stdio: "pipe", env });
 } catch (error) {
   console.error(error.code === "ENOENT" ? "latexmk not found: install TeX Live or MacTeX." : String(error.stdout).slice(-3000));

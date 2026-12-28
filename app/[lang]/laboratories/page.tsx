@@ -24,6 +24,7 @@ const online: React.ReactNode[][] = [
   [<b key="d" className="text-ink">Classify, rank, make a dataset</b>, "no", "nothing"],
   [<><b className="text-ink">Classify or rank</b>, with <span className="whitespace-nowrap"><Kbd>--materials-project</Kbd></span></>, "yes", "the formulas of your materials, to the Materials Project with your own key; for the classification, also to the open crystal database COD, and to any paid one whose key you saved"],
   [<b key="g" className="text-ink">Ask for an AI opinion in the Verify tab</b>, "no", <>nothing: the model runs on your computer, with the program Ollama. Only installing Ollama and downloading a model (3 to 20 GB) use the internet. This option is off until you turn it on</>],
+  [<b key="e" className="text-ink">Draw papers to measure the accuracy</b>, "sometimes", <>if a PDF of the web search was deleted since its extraction, its DOI and your contact e-mail, to the legal sources that hold it. With <Kbd>--no-download</Kbd>, nothing</>],
   [<b key="f" className="text-ink">Search the web for papers</b>, "yes", "your keywords and DOIs, to the search services you chose; then requests for the papers, to the sites that hold them. Your contact e-mail goes with every one of these requests"],
 ];
 
@@ -127,12 +128,13 @@ export default async function LaboratoriesPage({ params }: { params: Promise<{ l
         <DataTable
           head={["System", "Python", "How it was tested"]}
           rows={[
-            [<b key="m" className="text-ink">macOS</b>, "3.13", "by hand, and by automatic tests"],
-            [<b key="l" className="text-ink">Linux</b>, "3.11, 3.12, 3.13", "by automatic tests"],
-            [<b key="w" className="text-ink">Windows</b>, "3.13", "by automatic tests"],
+            [<b key="m" className="text-ink">macOS</b>, "3.13", "used daily, and by automatic tests"],
+            [<b key="l" className="text-ink">Linux (Ubuntu)</b>, "3.11, 3.12, 3.13", "by automatic tests, windows included"],
+            [<b key="w" className="text-ink">Windows</b>, "3.13", "by automatic tests, windows included"],
           ]}
         />
         <p className="mt-5 max-w-3xl text-[0.95rem] leading-relaxed text-ink-2">
+          The commands, the windows and the files are the same on the three systems. Other Linux distributions have not been tried.
           MME also needs Tesseract to read scanned pages, and Tk to draw its windows.{" "}
           <Link href="/get-started" className={link}>Install it in a few steps</Link>.
         </p>

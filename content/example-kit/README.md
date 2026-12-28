@@ -10,12 +10,15 @@ and from inside it:
 
 ```bash
 mme-local    extract -i "$PWD/papers" -o "$PWD/output/database" --offline
-mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking"
+mme-rank     --source "$PWD/output/database" --out "$PWD/output/ranking" --all-values
 mme-classify --source "$PWD/output/database" --out "$PWD/output/classes"
 ```
 
 MME's commands work from `~/MoukhlijMatExtract`, so a relative path is read from there: `$PWD/` gives the full
 path of this folder (in PowerShell too). It takes about a minute.
+
+`--all-values` ranks every value in range. Without it the ranking is strict: it keeps only the materials with 3 values or
+more from 2 papers or more, and two papers give none.
 
 ## What should come out
 

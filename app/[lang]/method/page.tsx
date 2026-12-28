@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   });
 }
 
-// The 76 sources of SOURCES in the project's core/WebScraping/averageScrap/job.py, by kind.
+// The 76 sources of SOURCES in the project's mme/web/averageScrap/job.py, by kind.
 const searchSources: [string, string[]][] = [
   ["Indexes, publishers and open repositories", [
     "OpenAlex", "arXiv", "Crossref", "Semantic Scholar", "Europe PMC", "OpenAIRE", "DOAJ", "CORE", "Springer Nature",
@@ -88,7 +88,7 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
         id="reading"
         number="2"
         title="Reading a paper"
-        lead="Text, tables, captions and equations are read from the PDF; scanned pages are read with OCR. For open-access papers, the publisher’s XML is read when Europe PMC has it. Sentences are split and parsed with spaCy — scispaCy’s en_core_sci_sm when installed, otherwise en_core_web_sm — and every paper records the model it was read with."
+        lead="Text, tables, captions and equations are read from the PDF; scanned pages are read with OCR. For open-access papers, the publisher’s XML is read when Europe PMC has it. Sentences are split and parsed with spaCy and one model, en_core_web_sm; no extraction starts without it, and every paper records its version."
         className="border-t border-rule"
       >
         <div className="grid gap-4 md:grid-cols-2">
@@ -97,7 +97,7 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
               Both tables drawn with ruling lines and those printed without — most journals’ — found under their
               “Table N” caption by the alignment of their columns. Headers on two lines (σ<sub>bulk</sub> over
-              (S cm⁻¹)) are joined; units in brackets or after a slash are read. A row gets its material from a column
+              (S cm⁻¹)), or on more, are joined; units in brackets or after a slash are read. A row gets its material from a column
               of formulas or, in a table of a series, from its value of x. On 120 random web papers, adding
               unruled tables took the values read from tables from 13 to 62.
             </p>
@@ -121,9 +121,10 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
           <Card>
             <h3 className="font-display text-xl text-ink">Units</h3>
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
-              Energies in eV, meV, kJ mol⁻¹, kcal mol⁻¹; conductivities in S cm⁻¹, mS cm⁻¹, µS cm⁻¹, S m⁻¹, mS m⁻¹,
-              µS m⁻¹ and inverse ohms (Ω⁻¹ cm⁻¹, mho cm⁻¹); diffusion coefficients in cm² s⁻¹ and m² s⁻¹. Every
-              value is converted, and its raw form kept.
+              Energies in eV, meV, kJ mol⁻¹, kcal mol⁻¹; conductivities in S, mS, µS or nS per cm or per m, and in inverse
+              ohms (Ω⁻¹ cm⁻¹, mho cm⁻¹); named resistivities in Ω cm, inverted; diffusion coefficients in cm² s⁻¹, m² s⁻¹,
+              mm² s⁻¹, µm² s⁻¹, nm² ns⁻¹ or Å² ps⁻¹. An error in brackets, “0.34(5) eV”, is passed over. Every value is
+              converted, and its raw form kept.
             </p>
           </Card>
           <Card className="md:col-span-2">
@@ -154,7 +155,8 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             </p>
             <p>
               <b className="text-ink">Roles that are never the sample</b> take no value: an electrode of a cell
-              (“NCA//Li”), a reagent (“NaH₂PO₄ as a phosphate source”), a filler, the salt of a polymer electrolyte.
+              (“NCA//Li”), a reagent (“NaH₂PO₄ as a phosphate source”), a filler, the salt of a liquid, gel or polymer
+              electrolyte.
               Such values are kept apart, in <Kbd>unassigned_values.csv</Kbd>.
             </p>
             <p>
@@ -219,6 +221,24 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             </Card>
           </div>
         </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <Card>
+            <h3 className="font-semibold text-ink">Stated and assumed conditions</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">
+              <Kbd>temperature</Kbd> and <Kbd>pressure</Kbd> hold only what the paper states. The default taken when it states
+              none is kept apart, in <Kbd>assumed_temperature</Kbd> and <Kbd>assumed_pressure</Kbd>. A value whose mobile ion
+              neither the paper nor the formula names is given none.
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-semibold text-ink">Kind of diffusion coefficient</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">
+              <Kbd>diffusion_kind</Kbd> tells <em>tracer</em>, <em>self</em>, <em>jump</em> and <em>chemical</em> diffusion
+              apart, and a prefactor D₀. A chemical coefficient (GITT, Warburg) holds the thermodynamic factor and cannot be
+              set against the others.
+            </p>
+          </Card>
+        </div>
       </Section>
 
       <Section
@@ -239,8 +259,8 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
           <Card>
             <h3 className="font-mono text-sm text-ink">plausibility</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              <em>in range</em>, or <em>check:</em> for a number outside what ion conductors show, or a value carried by
-              electrons rather than an ion.
+              <em>in range</em>, or <em>check:</em> for a number outside the usual range, or a value carried by electrons rather
+              than an ion. The limits are <Link className="text-accent underline decoration-accent/35 underline-offset-2 hover:decoration-accent" href="/docs/limitations">conventions of MME</Link>, set to catch misreadings.
             </p>
           </Card>
           <Card>
@@ -257,8 +277,18 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
               When a paper gives conductivities at several temperatures, MME fits ln σT and ln σ against 1/T and compares
               the slope with the activation energy the paper reports. A gap above 0.05 eV and 20 % is marked beside the
-              value. In November 2026, 6 of the 11 checkable values of the web database were inconsistent — among them a NASICON value read as
+              value, with the line used, its R² and whether the slope changes along it. Points that lie on no line (R² below
+              0.90) check nothing. In November 2026, 6 of the 11 checkable values of the web database were inconsistent — among them a NASICON value read as
               2.4 eV whose own conductivities give 0.30 eV.
+            </p>
+          </Card>
+          <Card>
+            <h3 className="font-display text-xl text-ink">The physics check</h3>
+            <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
+              The values one paper gives of one material must agree with each other. By the Nernst–Einstein relation, a
+              conductivity and a diffusion coefficient give a density of mobile ions; MME accepts 10¹⁹ to 10²⁴ per cm³. An
+              activation energy and the conductivity at room temperature give a prefactor; MME accepts 10⁰ to 10¹⁰ S K cm⁻¹.
+              These wide limits are its own conventions. A value that no other agrees with is flagged; either number may be the wrong one.
             </p>
           </Card>
           <Card>
@@ -275,8 +305,8 @@ export default async function MethodPage({ params }: { params: Promise<{ lang: s
             <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">
               Each activation energy, conductivity or diffusion coefficient is shown beside the PDF page it was read
               from, its sentence marked. A person marks it correct, wrong, or corrects it. The verdicts are kept outside
-              the database, so a rebuild never loses them; the ranking uses those of the activation energies
-              (<Kbd>--verified-only</Kbd> ranks checked values alone). It can list first the values behind the top
+              the database, so a rebuild never loses them; the ranking and the datasets use them, for every property
+              (<Kbd>--verified-only</Kbd> keeps the checked values alone). It can list first the values behind the top
               candidates.
             </p>
           </Card>
@@ -361,14 +391,20 @@ mme-rank --source ~/MoukhlijMatExtract/Classification/by_property/crystal_struct
               conductivity at room temperature (20–30 °C), the highest first (<Kbd>--rank-by ionic-conductivity</Kbd>).
             </p>
             <p>
-              <b className="text-ink">One value per material.</b> By default, the confidence-weighted median of its values
-              of that component (<em>consensus</em>): one outlier does not decide. <em>optimistic</em> takes the best,{" "}
+              <b className="text-ink">Strict by default.</b> A material is ranked only if it holds the mobile ion and has three
+              values or more, from two papers or more, of one kind of energy (<Kbd>arrhenius</Kbd>) or, for a conductivity, at a
+              temperature the paper states. An electrode need not hold the ion: graphite does not. A small database may have no
+              such material: <Kbd>--all-values</Kbd>, or <em>Strict</em> unticked in the window, ranks every value in range.
+            </p>
+            <p>
+              <b className="text-ink">One value per material.</b> By default, the median of its values of that component, each
+              counting the same (<em>consensus</em>): one outlier does not decide. <em>optimistic</em> takes the best,{" "}
               <em>conservative</em> the worst.
             </p>
             <p>
               <b className="text-ink">How sure each rank is.</b> 1,000 resamplings of every material’s values (fixed seed)
               give <Kbd>rank_95</Kbd>, the 95 % interval of each rank, and <Kbd>p_top10</Kbd>, the share of resamplings that
-              put it in the top ten.
+              put it in the top ten. A material with a single value has neither: the table says “one value”.
             </p>
             <p>
               <b className="text-ink">Evidence tier.</b> A — three values or more from two papers or more; B — two values or
@@ -394,7 +430,8 @@ mme-rank --source ~/MoukhlijMatExtract/Classification/by_property/crystal_struct
             <CodeBlock
               code={`mme-rank --element Na                 # only the sodium conductors
 mme-rank --origin experimental --top 20
-mme-rank --kind arrhenius             # one kind of energy only
+mme-rank --all-values                 # not only the strict ones
+mme-rank --kind migration_barrier     # another kind of energy
 mme-rank --family garnet              # one family
 mme-rank --rank-by ionic-conductivity # the highest conductivity first
 mme-rank --domain cathode --source ~/MoukhlijMatExtract/WebScraping/web_output_cathode`}

@@ -6,31 +6,32 @@ hand. How to use the commands, in order, and how to reproduce a result: [MANUAL.
 
 | Command | Same as | make | What it does |
 |---|---|---|---|
-| [`mme`](#mme) | `python -m mme_gui.commands` | `make help` | every command in one: mme help, mme commands, mme <part> … |
-| [`mme-gui`](#mme-gui) | `python -m mme_gui` | `make gui` | opens the main window: one button per part |
-| [`mme-local`](#mme-local) | `python -m LocalExtraction extract` | `make local` | reads your PDFs into a database |
-| [`mme-local gui`](#mme-local-gui) | `python -m LocalExtraction gui` | `make local-gui` | the same, in its window |
-| [`mme-dois`](#mme-dois) | `python -m WebScraping.Fetch_DOIs.get_dois` | `make doi` | 1 · Fetch DOIs: collects the DOIs of the topic |
-| [`mme-web`](#mme-web) | `python -m WebScraping run` | `make web` | search, review, download and extract |
-| [`mme-web gui`](#mme-web-gui) | `python -m WebScraping gui` | `make web-gui` | the same, in its window |
-| [`mme-web update`](#mme-web-update) | `python -m WebScraping update` | `make update` | every job run before, searched for the papers published since |
-| [`mme-web coverage`](#mme-web-coverage) | `python -m WebScraping coverage` | `make coverage` | how far each job's papers went, and by publisher |
-| [`mme-classify`](#mme-classify) | `python -m Classification` | `make classify` | sorts the materials by crystal and structure family |
-| [`mme-classify gui`](#mme-classify-gui) | `python -m Classification gui` | `make classify-gui` | the same, in its window |
-| [`mme-rank`](#mme-rank) | `python -m SelectingTopMaterial` | `make rank` | ranks the materials by activation energy |
-| [`mme-rank gui`](#mme-rank-gui) | `python -m SelectingTopMaterial gui` | `make rank-gui` | the same, in its window |
-| [`mme-ml-export`](#mme-ml-export) | `python -m MLDataset` | `make ml-export` | prepares a dataset for machine learning into Ready for ML/ |
-| [`mme-ml-export gui`](#mme-ml-export-gui) | `python -m MLDataset gui` | `make ml-gui` | the same, step by step in its window |
-| [`mme-eval sheet`](#mme-eval-sheet) | `python -m Evaluation sheet` | `make eval-sheet` | draws papers, writes the workbook to annotate |
-| [`mme-eval score`](#mme-eval-score) | `python -m Evaluation score` | `make eval-score` | precision, recall, F1 against the annotations |
-| [`mme-eval agree`](#mme-eval-agree) | `python -m Evaluation agree` | `make eval-agree` | agreement of two annotators |
-| [`mme-eval benchmark`](#mme-eval-benchmark) | `python -m Evaluation benchmark` | `make eval-benchmark` | MME against a keyword baseline and other tools, same papers |
-| [`mme-eval gold`](#mme-eval-gold) | `python -m Evaluation gold` | `make eval-gold` | the annotated papers as a public gold-standard dataset |
-| [`mme-eval reference`](#mme-eval-reference) | `python -m Evaluation reference` | `make eval-reference` | recall against curated databases (OBELiX, Liverpool) |
+| [`mme`](#mme) | `python -m mme.app.commands` | `make help` | every command in one: mme help, mme commands, mme <part> … |
+| [`mme-gui`](#mme-gui) | `python -m mme.app` | `make gui` | opens the main window: one button per part |
+| [`mme-local`](#mme-local) | `python -m mme.extraction extract` | `make local` | reads your PDFs into a database |
+| [`mme-local gui`](#mme-local-gui) | `python -m mme.extraction gui` | `make local-gui` | the same, in its window |
+| [`mme-dois`](#mme-dois) | `python -m mme.web.Fetch_DOIs.get_dois` | `make doi` | 1 · Fetch DOIs: collects the DOIs of the topic |
+| [`mme-web`](#mme-web) | `python -m mme.web run` | `make web` | search, review, download and extract |
+| [`mme-web gui`](#mme-web-gui) | `python -m mme.web gui` | `make web-gui` | the same, in its window |
+| [`mme-web update`](#mme-web-update) | `python -m mme.web update` | `make update` | every job run before, searched for the papers published since |
+| [`mme-web pdfs`](#mme-web-pdfs) | `python -m mme.web pdfs` | `make source-pdfs` | the PDFs behind a ranking, in one folder |
+| [`mme-web coverage`](#mme-web-coverage) | `python -m mme.web coverage` | `make coverage` | how far each job's papers went, and by publisher |
+| [`mme-classify`](#mme-classify) | `python -m mme.classification` | `make classify` | sorts the materials by crystal and structure family |
+| [`mme-classify gui`](#mme-classify-gui) | `python -m mme.classification gui` | `make classify-gui` | the same, in its window |
+| [`mme-rank`](#mme-rank) | `python -m mme.ranking` | `make rank` | ranks the materials by activation energy |
+| [`mme-rank gui`](#mme-rank-gui) | `python -m mme.ranking gui` | `make rank-gui` | the same, in its window |
+| [`mme-ml-export`](#mme-ml-export) | `python -m mme.datasets` | `make ml-export` | prepares a dataset for machine learning into Ready for ML/ |
+| [`mme-ml-export gui`](#mme-ml-export-gui) | `python -m mme.datasets gui` | `make ml-gui` | the same, step by step in its window |
+| [`mme-eval sheet`](#mme-eval-sheet) | `python -m mme.evaluation sheet` | `make eval-sheet` | draws papers, writes the workbook to annotate |
+| [`mme-eval score`](#mme-eval-score) | `python -m mme.evaluation score` | `make eval-score` | precision, recall, F1 against the annotations |
+| [`mme-eval agree`](#mme-eval-agree) | `python -m mme.evaluation agree` | `make eval-agree` | agreement of two annotators |
+| [`mme-eval benchmark`](#mme-eval-benchmark) | `python -m mme.evaluation benchmark` | `make eval-benchmark` | MME against a keyword baseline and other tools, same papers |
+| [`mme-eval gold`](#mme-eval-gold) | `python -m mme.evaluation gold` | `make eval-gold` | the annotated papers as a public gold-standard dataset |
+| [`mme-eval reference`](#mme-eval-reference) | `python -m mme.evaluation reference` | `make eval-reference` | recall against curated databases (OBELiX, Liverpool) |
 
 ## mme
 
-*Every command* — every command in one: mme help, mme commands, mme <part> …. Same as `python -m mme_gui.commands`; with make: `make help`.
+*Every command* — every command in one: mme help, mme commands, mme <part> …. Same as `python -m mme.app.commands`; with make: `make help`.
 
 ```text
 usage: mme [-h] [--version] {help,commands,gui,local,web,dois,rank,classify,eval,ml-export} ...
@@ -42,15 +43,14 @@ positional arguments:
   {help,commands,gui,local,web,dois,rank,classify,eval,ml-export}
     help                Every command at a glance, with the typical runs
     commands            Every command with all of its options
-    gui                 Runs mme_gui (mme-gui); add --help for its options
-    local               Runs LocalExtraction (mme-local); add --help for its options
-    web                 Runs WebScraping (mme-web); add --help for its options
-    dois                Runs WebScraping.Fetch_DOIs.get_dois (mme-dois); add --help for its
-                        options
-    rank                Runs SelectingTopMaterial (mme-rank); add --help for its options
-    classify            Runs Classification (mme-classify); add --help for its options
-    eval                Runs Evaluation (mme-eval); add --help for its options
-    ml-export           Runs MLDataset (mme-ml-export); add --help for its options
+    gui                 Runs mme.app (mme-gui); add --help for its options
+    local               Runs mme.extraction (mme-local); add --help for its options
+    web                 Runs mme.web (mme-web); add --help for its options
+    dois                Runs mme.web.Fetch_DOIs.get_dois (mme-dois); add --help for its options
+    rank                Runs mme.ranking (mme-rank); add --help for its options
+    classify            Runs mme.classification (mme-classify); add --help for its options
+    eval                Runs mme.evaluation (mme-eval); add --help for its options
+    ml-export           Runs mme.datasets (mme-ml-export); add --help for its options
 
 options:
   -h, --help            show this help message and exit
@@ -59,7 +59,7 @@ options:
 
 ## mme-gui
 
-*The one window* — opens the main window: one button per part. Same as `python -m mme_gui`; with make: `make gui`.
+*The one window* — opens the main window: one button per part. Same as `python -m mme.app`; with make: `make gui`.
 
 ```text
 usage: mme-gui [-h] [--version] [--install-app]
@@ -69,13 +69,15 @@ Open the MoukhlijMatExtract window: one button per part.
 options:
   -h, --help     show this help message and exit
   --version      show program's version number and exit
-  --install-app  macOS: make ~/Applications/MoukhlijMatExtract.app, which opens this window with
-                 the program's own name and icon in the Dock (not “python”)
+  --install-app  add MoukhlijMatExtract to the programs of this computer, with its own name and
+                 icon, to open this window without a terminal:
+                 ~/Applications/MoukhlijMatExtract.app (macOS), the Start menu and the Desktop
+                 (Windows), the applications menu (Linux)
 ```
 
 ## mme-local
 
-*1 · Local extraction* — reads your PDFs into a database. Same as `python -m LocalExtraction extract`; with make: `make local`.
+*1 · Local extraction* — reads your PDFs into a database. Same as `python -m mme.extraction extract`; with make: `make local`.
 
 ```text
 usage: mme-local extract [-h] [--input INPUT] [--output OUTPUT] [--workers WORKERS] [--verbose]
@@ -103,7 +105,7 @@ options:
 
 ## mme-local gui
 
-*1 · Local extraction* — the same, in its window. Same as `python -m LocalExtraction gui`; with make: `make local-gui`.
+*1 · Local extraction* — the same, in its window. Same as `python -m mme.extraction gui`; with make: `make local-gui`.
 
 ```text
 usage: mme-local gui [-h] [--input INPUT] [--output OUTPUT] [--workers WORKERS] [--verbose]
@@ -129,7 +131,7 @@ options:
 
 ## mme-dois
 
-*2 · Web scraping* — 1 · Fetch DOIs: collects the DOIs of the topic. Same as `python -m WebScraping.Fetch_DOIs.get_dois`; with make: `make doi`.
+*2 · Web scraping* — 1 · Fetch DOIs: collects the DOIs of the topic. Same as `python -m mme.web.Fetch_DOIs.get_dois`; with make: `make doi`.
 
 ```text
 usage: mme-dois [-h] [--version] [--count N] [--job JOB] [--max MAX] [--out OUT] [--refresh]
@@ -160,13 +162,13 @@ options:
 
 ## mme-web
 
-*2 · Web scraping* — search, review, download and extract. Same as `python -m WebScraping run`; with make: `make web`.
+*2 · Web scraping* — search, review, download and extract. Same as `python -m mme.web run`; with make: `make web`.
 
 ```text
 usage: mme-web run [-h] [--job JOB] [--output OUTPUT] [--workers WORKERS] [--verbose]
                    [--stage {discover,fetch,extract}] [--yes] [--limit LIMIT] [--dois [FILE]]
-                   [--check] [--probe-doi PROBE_DOI] [--rescreen] [--refresh] [--snowball]
-                   [--update] [--rebuild]
+                   [--check] [--probe-doi PROBE_DOI] [--rescreen] [--retry KIND [KIND ...]]
+                   [--refresh] [--snowball] [--update] [--rebuild]
 
 options:
   -h, --help            show this help message and exit
@@ -197,6 +199,11 @@ options:
                         screened before and not downloaded yet (after a word was changed, or
                         screen.propose_closed set to true). A yes or no set by hand in the review
                         list is decided again too
+  --retry KIND [KIND ...]
+                        First put back in line the papers given up on: failed, closed (no free
+                        copy found, or three tries failed) and/or rejected (decided again with the
+                        settings of now; the second copy of a paper that could not be had is tried
+                        in its place). A no set by hand stays
   --refresh             Search again the queries already searched (by default a query a source
                         answered in the last 30 days is skipped)
   --snowball            Also follow the citations of the papers kept, for this run
@@ -213,7 +220,7 @@ options:
 
 ## mme-web gui
 
-*2 · Web scraping* — the same, in its window. Same as `python -m WebScraping gui`; with make: `make web-gui`.
+*2 · Web scraping* — the same, in its window. Same as `python -m mme.web gui`; with make: `make web-gui`.
 
 ```text
 usage: mme-web gui [-h] [--job JOB] [--output OUTPUT] [--workers WORKERS] [--verbose]
@@ -233,7 +240,7 @@ options:
 
 ## mme-web update
 
-*2 · Web scraping* — every job run before, searched for the papers published since. Same as `python -m WebScraping update`; with make: `make update`.
+*2 · Web scraping* — every job run before, searched for the papers published since. Same as `python -m mme.web update`; with make: `make update`.
 
 ```text
 usage: mme-web update [-h] [--yes] [--all] [--workers WORKERS] [--verbose]
@@ -249,9 +256,30 @@ options:
   --verbose, -v         Enable debug-level logging
 ```
 
+## mme-web pdfs
+
+*2 · Web scraping* — the PDFs behind a ranking, in one folder. Same as `python -m mme.web pdfs`; with make: `make source-pdfs`.
+
+```text
+usage: mme-web pdfs [-h] [--top N] [--job JOB] [--output OUTPUT] [--folder FOLDER] [--verbose]
+                    LIST
+
+positional arguments:
+  LIST                 A CSV with a paper_id column: the values.csv of a ranking, or your own
+
+options:
+  -h, --help           show this help message and exit
+  --top N              Only the papers of the N best materials (the rank column)
+  --job JOB            Job file: its papers folder and its download sources (default:
+                       configs/electrolyte/sse.yaml)
+  --output, -o OUTPUT  The database the papers are in (default: the job's own)
+  --folder FOLDER      Where to put the PDFs (default: source_pdfs/ in the database)
+  --verbose, -v        Enable debug-level logging
+```
+
 ## mme-web coverage
 
-*2 · Web scraping* — how far each job's papers went, and by publisher. Same as `python -m WebScraping coverage`; with make: `make coverage`.
+*2 · Web scraping* — how far each job's papers went, and by publisher. Same as `python -m mme.web coverage`; with make: `make coverage`.
 
 ```text
 usage: mme-web coverage [-h] [--output OUTPUT] [--verbose]
@@ -264,7 +292,7 @@ options:
 
 ## mme-classify
 
-*3 · Classification* — sorts the materials by crystal and structure family. Same as `python -m Classification`; with make: `make classify`.
+*3 · Classification* — sorts the materials by crystal and structure family. Same as `python -m mme.classification`; with make: `make classify`.
 
 ```text
 usage: mme-classify [-h] [--version] [--source DIR [DIR ...]] [--out DIR] [--force]
@@ -294,7 +322,7 @@ The window: mme-classify gui. MoukhlijMatExtract (MME) — Created by Younes Mou
 
 ## mme-classify gui
 
-*3 · Classification* — the same, in its window. Same as `python -m Classification gui`; with make: `make classify-gui`.
+*3 · Classification* — the same, in its window. Same as `python -m mme.classification gui`; with make: `make classify-gui`.
 
 ```text
 usage: mme-classify gui [-h] [--source DIR [DIR ...]] [--out DIR] [--no-write]
@@ -314,20 +342,20 @@ MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-rank
 
-*4 · Ranking* — ranks the materials by activation energy. Same as `python -m SelectingTopMaterial`; with make: `make rank`.
+*4 · Ranking* — ranks the materials by activation energy. Same as `python -m mme.ranking`; with make: `make rank`.
 
 ```text
 usage: mme-rank [-h] [--source DIR [DIR ...]] [--rank-by {activation-energy,ionic-conductivity}]
                 [--out DIR] [--criteria FILE] [--domain {electrolyte,cathode,anode}]
-                [--policy {consensus,optimistic,conservative}] [--by-phase]
+                [--policy {consensus,optimistic,conservative}] [--by-phase] [--all-values]
                 [--origin {experimental,simulation}] [--attribution {this-work,cited}] [--ion ION]
                 [--component NAME]
                 [--kind {arrhenius,migration_barrier,bvse,local_hop,vtf,unspecified}]
                 [--family NAME] [--element SYMBOL [SYMBOL ...]] [--min-confidence 0-1]
                 [--materials-project] [--verified-only] [--stated-temperature-only]
-                [--stated-composition-only]
-                [--include-flagged] [--bootstrap N] [--top N] [--format FORMAT [FORMAT ...]]
-                [--no-files] [--open] [--quiet] [--no-color] [--force] [--version]
+                [--stated-composition-only] [--include-flagged] [--bootstrap N] [--top N]
+                [--format FORMAT [FORMAT ...]] [--no-files] [--open] [--quiet] [--no-color]
+                [--force] [--version]
 
 Ranks the materials of the MoukhlijMatExtract database by activation energy (the lowest first, the
 default) or by ionic conductivity at room temperature (the highest first, --rank-by ionic-
@@ -356,17 +384,21 @@ options:
                         (criteria_anode.toml), unless --criteria names a file (default:
                         electrolyte)
   --policy {consensus,optimistic,conservative}
-                        Which value stands for a material that has several: consensus =
-                        confidence-weighted median of the material's values; optimistic = best
-                        value reported for the material (lowest Ea, highest conductivity);
-                        conservative = worst value reported for the material (highest Ea, lowest
-                        conductivity) (default: the one of the criteria file)
+                        Which value stands for a material that has several: consensus = median of
+                        the material's values; optimistic = best value reported for the material
+                        (lowest Ea, highest conductivity); conservative = worst value reported for
+                        the material (highest Ea, lowest conductivity) (default: the one of the
+                        criteria file)
   --by-phase            Rank the phases of a composition apart (cubic / tetragonal, β / γ) when
                         the database names them
   --force, -f           Rank again even when nothing has changed since the last ranking written
   --version             show program's version number and exit
 
 which values take part:
+  --all-values          Rank every value in range. By default the ranking is strict: only
+                        materials that hold the mobile ion and have 3 values or more from 2 papers
+                        or more, of one kind of energy (arrhenius, unless --kind names another)
+                        or, for a conductivity, at a temperature the paper states
   --origin {experimental,simulation}
                         Only measured values, or only computed ones
   --attribution {this-work,cited}
@@ -381,8 +413,8 @@ which values take part:
                         Rank one kind of energy only (the energy_kind column): arrhenius (the
                         slope of long-range transport: impedance, molecular dynamics),
                         migration_barrier (a static barrier of one hop, NEB), bvse, local_hop (NMR
-                        relaxation), vtf. Different kinds are different quantities; by default all
-                        take part
+                        relaxation), vtf. Different kinds are different quantities: arrhenius by
+                        default, all of them with --all-values
   --family NAME         Only the materials of this crystal family, as 3 · Classification gives it
                         (garnet, NASICON, argyrodite, "no known crystal family", …). Run the
                         classification first: the extraction knows the family of some materials
@@ -400,10 +432,10 @@ which values take part:
                         this option
   --stated-temperature-only
                         Ranking by ionic conductivity: only the conductivities whose temperature
-                        the paper states (at room temperature). By default those quoted without a
-                        temperature take part too, taken to be at room temperature and marked
-                        "room temperature assumed" (a value of a high-temperature phase can be
-                        among them)
+                        the paper states (at room temperature). It is the default; with --all-
+                        values, those quoted without a temperature take part too, taken to be at
+                        room temperature and marked "room temperature assumed" (a value of a high-
+                        temperature phase can be among them)
   --stated-composition-only
                         Only the materials of a definite composition: leaves out the doped samples
                         whose amount the paper does not state (Ga-doped Li7La3Zr2O12) and the
@@ -433,12 +465,12 @@ Younes Moukhlij.
 
 ## mme-rank gui
 
-*4 · Ranking* — the same, in its window. Same as `python -m SelectingTopMaterial gui`; with make: `make rank-gui`.
+*4 · Ranking* — the same, in its window. Same as `python -m mme.ranking gui`; with make: `make rank-gui`.
 
 ```text
 usage: mme-rank gui [-h] [--source DIR [DIR ...]]
                     [--rank-by {activation-energy,ionic-conductivity}] [--out DIR]
-                    [--criteria FILE]
+                    [--criteria FILE] [--all-values]
 
 The window of the selection.
 
@@ -453,11 +485,12 @@ options:
   --out, -o DIR         Folder to write the ranking into (default: SelectingTopMaterial/results,
                         or results_ionic_conductivity for a ranking by conductivity)
   --criteria FILE       Criteria file to use instead of the one shipped
+  --all-values          Open with “Strict” unticked: every value in range ranked
 ```
 
 ## mme-ml-export
 
-*5 · ML datasets* — prepares a dataset for machine learning into Ready for ML/. Same as `python -m MLDataset`; with make: `make ml-export`.
+*5 · ML datasets* — prepares a dataset for machine learning into Ready for ML/. Same as `python -m mme.datasets`; with make: `make ml-export`.
 
 ```text
 usage: mme-ml-export [-h] [--version] [--list] [--settings SETTINGS] [--family FAMILY]
@@ -504,7 +537,7 @@ options:
   --no-needs-check      Leave out the values marked worth a look too
   --min-confidence MIN_CONFIDENCE
                         Smallest extraction confidence kept (0 to 1)
-  --verified-only       Activation energies checked by hand only
+  --verified-only       Only the values checked by hand
   --keep-duplicates     Keep a value repeated in its paper or quoted from another paper (default:
                         counted once, its original kept)
   --per-value           dataset.csv with one row per value, not per material
@@ -520,7 +553,7 @@ export --family NASICON --target Ea --ion all · mme-ml-export gui
 
 ## mme-ml-export gui
 
-*5 · ML datasets* — the same, step by step in its window. Same as `python -m MLDataset gui`; with make: `make ml-gui`.
+*5 · ML datasets* — the same, step by step in its window. Same as `python -m mme.datasets gui`; with make: `make ml-gui`.
 
 ```text
 usage: mme-ml-export gui [-h] [--version]
@@ -537,11 +570,11 @@ MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-eval sheet
 
-*Evaluation* — draws papers, writes the workbook to annotate. Same as `python -m Evaluation sheet`; with make: `make eval-sheet`.
+*Evaluation* — draws papers, writes the workbook to annotate. Same as `python -m mme.evaluation sheet`; with make: `make eval-sheet`.
 
 ```text
 usage: mme-eval sheet [-h] [--source DIR [DIR ...]] [--papers N] [--seed SEED] [--out FILE]
-                      [--force | --delete-old] [--all-papers]
+                      [--force | --delete-old] [--all-papers] [--any-subject] [--no-download]
 
 Draws papers at random from the databases — with and without extracted values, so recall is
 measured honestly — and writes a workbook with every value extracted from them, to mark correct /
@@ -554,13 +587,19 @@ options:
                         Results folder(s) to draw from, the most trusted first (default:
                         LocalExtraction/local_output and WebScraping/web_output, whichever exist)
   --papers, -n N        How many papers to draw (default: 60; 50–100 is usual for a publication)
-  --seed SEED           Seed of the random draw (default: 7)
+  --seed SEED           Seed of the random draw (default: 20261114)
   --out, -o FILE        Workbook to write (default: Evaluation/annotation.xlsx)
   --force               Replace an existing workbook; the old one is kept as <name>.<date>.xlsx
   --delete-old          Replace an existing workbook and delete the old one (and the checks in it)
   --all-papers          Draw from every paper. By default only the papers with a legal copy
                         recorded (or your own PDFs, part 1) are drawn, so the scores never rest on
                         a copy of unknown origin
+  --any-subject         Draw from the papers of any subject. By default, in the database of a job,
+                        only the scientific articles about batteries are drawn (by title, abstract
+                        and kind of document, never by the values extracted)
+  --no-download         Draw only from the papers whose PDF is still on this computer. By default
+                        every paper can be drawn, and the PDFs deleted since the extraction are
+                        downloaded again, from the legal sources of the job, into <workbook>_pdfs/
 
 Typical use: mme-eval sheet → annotate Evaluation/annotation.xlsx (its Guide sheet says how) →
 mme-eval score. After changing the program and extracting again: mme-eval score --source
@@ -570,7 +609,7 @@ reference. MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-eval score
 
-*Evaluation* — precision, recall, F1 against the annotations. Same as `python -m Evaluation score`; with make: `make eval-score`.
+*Evaluation* — precision, recall, F1 against the annotations. Same as `python -m mme.evaluation score`; with make: `make eval-score`.
 
 ```text
 usage: mme-eval score [-h] [--gold FILE] [--source DIR [DIR ...]] [--out DIR] [--seed SEED]
@@ -588,7 +627,7 @@ options:
                         Score the values now in these results folders (a newer run) instead of
                         those the workbook was made from
   --out, -o DIR         Folder of the report (default: Evaluation/scores)
-  --seed SEED           Seed of the bootstrap (default: 7)
+  --seed SEED           Seed of the bootstrap (default: 20261114)
   --predictions, -p CSV [CSV ...]
                         Other tools' values for the same papers (ChemDataExtractor, …), each a CSV
                         with paper_id, property, material, value [, unit, component, origin,
@@ -603,7 +642,7 @@ reference. MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-eval agree
 
-*Evaluation* — agreement of two annotators. Same as `python -m Evaluation agree`; with make: `make eval-agree`.
+*Evaluation* — agreement of two annotators. Same as `python -m mme.evaluation agree`; with make: `make eval-agree`.
 
 ```text
 usage: mme-eval agree [-h] first second
@@ -626,7 +665,7 @@ reference. MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-eval benchmark
 
-*Evaluation* — MME against a keyword baseline and other tools, same papers. Same as `python -m Evaluation benchmark`; with make: `make eval-benchmark`.
+*Evaluation* — MME against a keyword baseline and other tools, same papers. Same as `python -m mme.evaluation benchmark`; with make: `make eval-benchmark`.
 
 ```text
 usage: mme-eval benchmark [-h] [--gold FILE] [--source DIR [DIR ...]] [--tool NAME=CSV]
@@ -649,7 +688,7 @@ options:
                         confidence]); repeat for several
   --no-baseline         Leave the keyword baseline out
   --out, -o DIR         Folder of the benchmark (default: Evaluation/benchmark)
-  --seed SEED           Seed of the bootstrap (default: 7)
+  --seed SEED           Seed of the bootstrap (default: 20261114)
 
 Typical use: mme-eval sheet → annotate Evaluation/annotation.xlsx (its Guide sheet says how) →
 mme-eval score. After changing the program and extracting again: mme-eval score --source
@@ -659,7 +698,7 @@ reference. MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-eval gold
 
-*Evaluation* — the annotated papers as a public gold-standard dataset. Same as `python -m Evaluation gold`; with make: `make eval-gold`.
+*Evaluation* — the annotated papers as a public gold-standard dataset. Same as `python -m mme.evaluation gold`; with make: `make eval-gold`.
 
 ```text
 usage: mme-eval gold [-h] [--gold FILE] [--second FILE] [--name NAME] [--out DIR]
@@ -685,7 +724,7 @@ reference. MoukhlijMatExtract (MME) — Created by Younes Moukhlij.
 
 ## mme-eval reference
 
-*Evaluation* — recall against curated databases (OBELiX, Liverpool). Same as `python -m Evaluation reference`; with make: `make eval-reference`.
+*Evaluation* — recall against curated databases (OBELiX, Liverpool). Same as `python -m mme.evaluation reference`; with make: `make eval-reference`.
 
 ```text
 usage: mme-eval reference [-h] [--db {liverpool,obelix} [{liverpool,obelix} ...]] [--no-fetch]
